@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}{{ name }} · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <div class="flex flex-wrap items-center gap-3">
+    <a class="inline-flex h-11 items-center gap-1 rounded-lg bg-surface px-3 text-sm text-text-muted shadow-sm hover:bg-surface-container" href="/customers"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Back to customers</a>
+    <nav aria-label="Breadcrumb" class="flex items-center gap-1 text-xs text-text-muted">
+      <a class="hover:text-primary-container" href="/customers">Customers</a>
+      <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+      <span class="font-semibold text-text">{{ name }}</span>
+    </nav>
+  </div>
+
+  <div class="rounded-xl bg-surface p-6 shadow-sm">
+    <div class="flex flex-col justify-between gap-6 xl:flex-row xl:items-start">
+      <div class="flex items-start gap-4">
+        <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-stat-gradient-navy-start to-primary-container font-title text-2xl font-semibold text-white">{{ initials }}</div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-title text-2xl font-semibold text-text">{{ name }}</h1>
+            {% if overdue_days > 0 %}<span class="inline-flex items-center gap-1 rounded-full bg-error-container px-2.5 py-0.5 text-xs font-semibold text-on-error-container"><span class="material-symbols-outlined text-[14px]">warning</span> Overdue</span>{% else %}<span class="rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success">Active</span>{% endif %}
+          </div>
+          <div class="mt-2 flex flex-col gap-1 text-sm text-text-muted sm:flex-row sm:flex-wrap sm:gap-x-4">
+            <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">phone_iphone</span> {{ phone }} <a aria-label="Call {{ name }}" class="rounded p-1 text-primary hover:bg-surface-container" href="tel:{{ tel }}"><span class="material-symbols-outlined text-[16px]">call</span></a></span>
+            <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">mail</span> {{ email }}</span>
+            <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">store</span> {{ address }}</span>
+          </div>
+          <p class="mt-2 text-xs text-text-muted">Customer since {{ since }} • {{ sales_count }} sales</p>
+        </div>
+      </div>
+      <div class="flex flex-col gap-3 xl:items-end">
+        <div class="grid grid-cols-3 gap-2 rounded-xl bg-surface-container-low p-2">
+          <div class="rounded-lg bg-surface px-3 py-2"><span class="block text-xs font-medium text-error">Balance owed</span><span class="font-title text-xl font-bold text-error">{{ balance }}</span>{% if overdue_days > 0 %}<span class="block text-[11px] font-semibold text-error">{{ overdue_days }} days overdue</span>{% endif %}</div>
+          <div class="rounded-lg bg-surface px-3 py-2"><span class="block text-xs text-text-muted">Total bought</span><span class="font-title text-xl font-bold text-text">{{ total_bought }}</span></div>
+          <div class="rounded-lg bg-surface px-3 py-2"><span class="block text-xs text-text-muted">Total paid</span><span class="font-title text-xl font-bold text-text">{{ total_paid }}</span></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button class="flex h-11 items-center gap-1 rounded-lg bg-surface-container px-4 text-sm font-semibold text-text hover:bg-surface-container-high" data-amount="{{ open_amount }}" data-name="{{ name }}" data-pay data-sale="{{ open_sale }}" type="button"><span class="material-symbols-outlined text-[18px] text-success">payments</span> Record repayment</button>
+          <a class="flex h-11 items-center gap-1 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-dark" href="#"><span class="material-symbols-outlined text-[18px]">add_shopping_cart</span> New sale</a>
+          <div class="relative">
+            <button aria-label="More actions" class="flex h-11 w-11 items-center justify-center rounded-lg bg-surface-container text-text-muted hover:text-text" id="more-button" type="button"><span class="material-symbols-outlined text-[20px]">more_vert</span></button>
+            <div class="absolute right-0 top-12 z-30 hidden w-52 rounded-xl bg-surface py-1 text-sm shadow-xl" id="more-menu">
+              <a class="flex min-h-[44px] items-center gap-2 px-3 text-text hover:bg-surface-container-low" href="/customers/new"><span class="material-symbols-outlined text-[18px] text-text-muted">edit</span> Edit details</a>
+              <button class="flex min-h-[44px] w-full items-center gap-2 px-3 text-left text-text hover:bg-surface-container-low" type="button"><span class="material-symbols-outlined text-[18px] text-text-muted">pause_circle</span> Make inactive</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+
+    <div class="flex flex-col gap-6 xl:col-span-7">
+
+      <div class="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm">
+        <div class="flex items-center gap-2"><span class="material-symbols-outlined text-[20px] text-error">warning</span><h2 class="font-title text-base font-semibold text-text">Sales on credit</h2></div>
+        {% for d in debts %}
+        <div class="flex flex-col gap-3 rounded-xl bg-surface-container-low p-4 {% if !d.settled() %}border-l-4 border-l-error{% endif %}">
+          <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-title font-semibold text-text">Sale {{ d.sale }}</span>
+                {% if d.settled() %}<span class="rounded-full bg-success/10 px-2 py-0.5 text-xs font-semibold text-success">Paid in full</span>{% else %}<span class="rounded-full bg-error-container px-2 py-0.5 text-xs font-semibold text-on-error-container">{{ d.overdue_days }} days overdue</span>{% endif %}
+              </div>
+              <p class="text-xs text-text-muted">{{ d.items }} • due {{ d.due }}</p>
+            </div>
+            <div class="sm:text-right"><span class="block text-xs text-text-muted">Balance</span><span class="font-title text-xl font-bold {% if d.settled() %}text-success{% else %}text-error{% endif %}">{{ d.owed_text() }}</span></div>
+          </div>
+          <div>
+            <div class="mb-1 flex justify-between text-xs text-text-muted"><span>Paid {{ d.paid_text() }}</span><span>Sale total {{ d.total_text() }}</span></div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-surface-container-high"><div class="h-full bg-success" style="width: {{ d.paid_percent() }}%"></div></div>
+          </div>
+          {% if !d.settled() %}
+          <div class="flex justify-end">
+            <button class="flex h-11 items-center gap-1 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary hover:bg-primary-dark" data-amount="{{ d.owed }}" data-name="{{ name }}" data-pay data-sale="{{ d.sale }}" type="button"><span class="material-symbols-outlined text-[16px]">payments</span> Record repayment</button>
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-base font-semibold text-text">Details</h2>
+          <a aria-label="Edit details" class="flex h-11 w-11 items-center justify-center rounded-lg text-text-muted hover:bg-surface-container" href="/customers/new"><span class="material-symbols-outlined text-[18px]">edit</span></a>
+        </div>
+        <div class="grid grid-cols-1 gap-4 rounded-xl bg-surface-container-low p-4 md:grid-cols-2">
+          {% for field in details %}
+          <div><span class="block text-xs text-text-muted">{{ field.label }}</span><span class="text-sm font-medium text-text">{{ field.value }}</span></div>
+          {% endfor %}
+        </div>
+        <div class="flex items-start gap-2 rounded-xl bg-accent-soft/40 p-3">
+          <span class="material-symbols-outlined mt-0.5 text-[20px] text-warning">sticky_note_2</span>
+          <div><span class="block text-xs font-bold text-text">Notes</span><p class="text-sm text-on-surface-variant">{{ notes }}</p><span class="text-[11px] text-text-muted">Updated {{ notes_by }}</span></div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm">
+        <h2 class="font-title text-base font-semibold text-text">History</h2>
+        <div class="relative flex flex-col gap-4 pl-6">
+          <div class="absolute bottom-3 left-2.5 top-3 w-0.5 bg-surface-container-high"></div>
+          {% for item in activity %}
+          <div class="relative">
+            <div class="absolute -left-6 top-1 flex h-5 w-5 items-center justify-center rounded-full text-white ring-4 ring-surface {% if item.kind == "payment" %}bg-success{% else if item.kind == "reminder" %}bg-primary-container{% else %}bg-secondary{% endif %}">
+              <span class="material-symbols-outlined text-[12px]">{% if item.kind == "payment" %}payments{% else if item.kind == "reminder" %}sms{% else %}receipt{% endif %}</span>
+            </div>
+            <div class="rounded-lg bg-surface-container-low p-3">
+              <div class="flex flex-col justify-between gap-1 sm:flex-row"><span class="text-sm font-semibold text-text">{{ item.title }}</span><span class="text-[11px] text-text-muted">{{ item.when }}</span></div>
+              <p class="mt-0.5 text-sm text-text-muted">{{ item.text }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-6 xl:col-span-5">
+      <div class="flex flex-col gap-3 rounded-xl bg-surface p-5 shadow-sm">
+        <div><h2 class="font-title text-base font-semibold text-text">Reminders sent</h2><p class="text-xs text-text-muted">Text messages sent by the system for this customer.</p></div>
+        {% for r in reminders %}
+        <div class="flex flex-col gap-1 rounded-xl bg-surface-container-low p-3">
+          <div class="flex items-center justify-between"><span class="text-[11px] text-text-muted">{{ r.when }} • Text message</span><span class="text-[11px] font-semibold text-success">{{ r.status }}</span></div>
+          <p class="text-sm text-text">{{ r.text }}</p>
+        </div>
+        {% endfor %}
+        <p class="text-xs text-text-muted">The final wording and the text message provider are not decided yet.</p>
+      </div>
+    </div>
+  </div>
+
+  {% include "customers/repayment_modal.html" %}
+
+</div>
+<script src="/static/js/repayment.js" defer></script>
+<script src="/static/js/profile.js" defer></script>
+{% endblock %}
