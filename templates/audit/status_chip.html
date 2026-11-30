@@ -1,0 +1,9 @@
+{% if row.tone == "pin" %}
+<span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary-dark"><span class="material-symbols-outlined text-[14px]">shield</span> {{ row.status }}</span>
+{% else if row.tone == "flag" %}
+<span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-on-tertiary-fixed"><span class="material-symbols-outlined text-[14px]">report_problem</span> {{ row.status }}</span>
+{% else if row.tone == "blocked" %}
+<span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-error-container px-2.5 py-0.5 text-xs font-semibold text-on-error-container"><span class="material-symbols-outlined text-[14px]">block</span> {{ row.status }}</span>
+{% else %}
+<span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success"><span class="material-symbols-outlined text-[14px]">check_circle</span> {{ row.status }}</span>
+{% endif %}
