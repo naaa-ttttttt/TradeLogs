@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Add customer · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <div class="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+    <div class="flex flex-col gap-1">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-1 text-xs text-text-muted">
+        <a class="hover:text-primary-container" href="/customers">Customers</a>
+        <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+        <span class="font-semibold text-text">Add customer</span>
+      </nav>
+      <div class="mt-1 flex items-center gap-3">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary"><span class="material-symbols-outlined text-[28px]">person_add</span></div>
+        <div>
+          <h1 class="font-title text-2xl font-semibold text-text">Add customer</h1>
+          <p class="text-sm text-text-muted">Create a customer record for sales, credit and debt reminders.</p>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <a class="flex h-11 items-center rounded-lg bg-surface px-4 text-sm font-semibold text-text shadow-sm hover:bg-surface-container" href="/customers">Cancel</a>
+      <button class="flex h-11 items-center gap-1 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-dark" data-save type="button"><span class="material-symbols-outlined text-[18px]">check_circle</span> <span data-save-label>Save customer</span></button>
+    </div>
+  </div>
+
+  <div class="rounded-xl bg-accent-soft p-4 shadow-sm" id="duplicate-alert">
+    <div class="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+      <div class="flex items-start gap-3">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-warning/20 text-warning"><span class="material-symbols-outlined text-[22px]">warning</span></div>
+        <div>
+          <span class="font-title font-semibold text-text">This phone number is already on file</span>
+          <p class="text-sm text-text">{{ existing.name }} ({{ existing.phone }}) has been a customer since {{ existing.since }} and owes {{ existing.balance }}.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <a class="flex h-11 items-center gap-1 rounded-lg bg-surface px-3 text-xs font-semibold text-text shadow-sm hover:bg-surface-container-low" href="/customers/profile"><span class="material-symbols-outlined text-[16px] text-primary">open_in_new</span> View {{ existing.name }}</a>
+        <button class="h-11 rounded-lg px-3 text-xs font-medium text-text hover:bg-warning/20" data-dismiss-duplicate type="button">Continue anyway</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+
+    <div class="flex flex-col gap-6 lg:col-span-8">
+
+      <section class="flex flex-col gap-4 rounded-xl bg-surface p-6 shadow-sm">
+        <div>
+          <h2 class="font-title text-base font-semibold text-text">Basic details</h2>
+          <p class="text-sm text-text-muted">Contact details used on receipts and debt reminders.</p>
+        </div>
+        <label class="flex flex-col gap-1 text-xs font-semibold text-text">Full name <span class="font-normal text-text-muted">Required</span>
+          <input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-normal text-text outline-none focus:ring-2 focus:ring-primary-container" placeholder="For example Adebayo Ogunlesi" type="text" value="Ngozi Eze">
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-semibold text-text">Phone number <span class="font-normal text-text-muted">Required</span>
+          <input class="h-11 rounded-lg bg-accent-soft/30 px-3 text-sm font-normal text-text outline-none focus:ring-2 focus:ring-warning" type="tel" value="0803 451 8920">
+          <span class="font-normal text-warning">Matches an existing customer.</span>
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-semibold text-text">Email <span class="font-normal text-text-muted">Optional</span>
+          <input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-normal text-text outline-none focus:ring-2 focus:ring-primary-container" placeholder="name@example.com" type="email">
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-semibold text-text">Address <span class="font-normal text-text-muted">Optional</span>
+          <textarea class="rounded-lg bg-surface-container-low p-3 text-sm font-normal text-text outline-none focus:ring-2 focus:ring-primary-container" placeholder="Shop, street, area and state" rows="2"></textarea>
+        </label>
+      </section>
+
+      <section class="flex flex-col gap-4 rounded-xl bg-surface p-6 shadow-sm">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="font-title text-base font-semibold text-text">Extra details</h2>
+            <p class="text-sm text-text-muted">Fields your organisation added for its customers.</p>
+          </div>
+          <a class="flex h-11 items-center text-xs font-semibold text-primary hover:underline" href="/customers/fields">Manage fields</a>
+        </div>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {% for f in fields %}
+          {% if f.visible %}
+          <label class="flex flex-col gap-1 text-xs font-semibold text-text">{{ f.label }} <span class="font-normal text-text-muted">{% if f.required %}Required{% else %}Optional{% endif %}</span>
+            {% if f.kind == "text" %}
+            <input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-normal text-text outline-none focus:ring-2 focus:ring-primary-container" type="text">
+            {% else if f.kind == "number" %}
+            <input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-normal text-text outline-none focus:ring-2 focus:ring-primary-container" inputmode="numeric" type="number">
+            {% else if f.kind == "date" %}
+            <input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-normal text-text outline-none focus:ring-2 focus:ring-primary-container" type="date">
+            {% else if f.kind == "dropdown" %}
+            <select class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-normal text-text outline-none focus:ring-2 focus:ring-primary-container"><option value="">Choose one</option>{% for o in f.options %}<option>{{ o }}</option>{% endfor %}</select>
+            {% else %}
+            <select class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-normal text-text outline-none focus:ring-2 focus:ring-primary-container"><option value="">Not set</option><option>Yes</option><option>No</option></select>
+            {% endif %}
+            <span class="font-normal text-text-muted">{{ f.hint }}</span>
+          </label>
+          {% endif %}
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-3 rounded-xl bg-surface p-6 shadow-sm">
+        <div>
+          <h2 class="font-title text-base font-semibold text-text">Notes</h2>
+          <p class="text-sm text-text-muted">Anything staff should know when serving this customer.</p>
+        </div>
+        <div class="flex items-start gap-2 rounded-lg bg-surface-container-low p-3 text-text-muted">
+          <span class="material-symbols-outlined mt-0.5 text-[18px] text-info">info</span>
+          <span class="text-xs">Do not write medical or health information here. Use notes for buying habits and payment arrangements only.</span>
+        </div>
+        <textarea aria-label="Notes" class="rounded-lg bg-surface-container-low p-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" placeholder="For example: pays every Friday, prefers delivery in the morning" rows="4"></textarea>
+      </section>
+    </div>
+
+    <div class="flex flex-col gap-6 lg:col-span-4">
+      <div class="flex flex-col gap-3 rounded-xl bg-surface p-5 shadow-sm">
+        <div class="flex items-center justify-between rounded-lg bg-surface-container-low p-3">
+          <span class="flex items-center gap-1 text-sm font-semibold text-text"><span class="material-symbols-outlined text-[18px] text-warning">content_copy</span> Possible duplicate</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-full bg-sidebar text-sm font-bold text-white">NE</div>
+          <div><span class="block font-title font-semibold text-text">{{ existing.name }}</span><span class="text-xs text-text-muted">Customer since {{ existing.since }}</span></div>
+        </div>
+        <div class="flex flex-col gap-1 rounded-lg bg-surface-container-low p-3 text-xs">
+          <div class="flex justify-between"><span class="text-text-muted">Phone</span><span class="font-semibold text-text">{{ existing.phone }}</span></div>
+          <div class="flex justify-between"><span class="text-text-muted">Balance owed</span><span class="font-semibold text-error">{{ existing.balance }}</span></div>
+        </div>
+        <a class="flex h-11 items-center justify-center gap-1 rounded-lg bg-surface-container-low text-sm font-medium text-text hover:bg-surface-container" href="/customers/profile"><span class="material-symbols-outlined text-[16px]">visibility</span> Open their profile</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script src="/static/js/customer_form.js" defer></script>
+{% endblock %}
