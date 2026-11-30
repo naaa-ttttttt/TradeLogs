@@ -1,0 +1,40 @@
+<div aria-labelledby="repayment-title" aria-modal="true" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 p-4" id="repayment-modal" role="dialog">
+  <div class="w-full max-w-lg rounded-xl bg-surface p-6 shadow-xl">
+    <div class="mb-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[22px]">payments</span></div>
+        <div>
+          <h3 class="font-title text-base font-semibold text-text" id="repayment-title">Record a repayment</h3>
+          <p class="text-xs text-text-muted">Part or full payment. The balance updates after saving.</p>
+        </div>
+      </div>
+      <button aria-label="Close" class="flex h-11 w-11 items-center justify-center rounded-lg text-text-muted hover:bg-surface-container-low" data-close-repayment type="button"><span class="material-symbols-outlined text-[20px]">close</span></button>
+    </div>
+    <form class="flex flex-col gap-4" id="repayment-form">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <label class="flex flex-col gap-1 text-xs font-semibold text-text">Customer
+          <input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-normal text-text outline-none" id="rep-name" readonly type="text">
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-semibold text-text">Sale
+          <input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-normal text-text outline-none" id="rep-sale" readonly type="text">
+        </label>
+      </div>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <label class="flex flex-col gap-1 text-xs font-semibold text-text">Amount paid (₦)
+          <input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-semibold text-text outline-none focus:ring-2 focus:ring-primary-container" id="rep-amount" inputmode="numeric" min="1" required type="number">
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-semibold text-text">How they paid
+          <select class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-normal text-text outline-none focus:ring-2 focus:ring-primary-container"><option>Cash</option><option>Bank transfer</option><option>Card</option></select>
+        </label>
+      </div>
+      <p class="rounded-lg bg-surface-container-low p-3 text-sm text-text" id="rep-after">Enter the amount paid.</p>
+      <label class="flex flex-col gap-1 text-xs font-semibold text-text">Note (optional)
+        <input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-normal text-text outline-none focus:ring-2 focus:ring-primary-container" placeholder="For example a transfer reference" type="text">
+      </label>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button class="h-11 rounded-lg bg-surface-container-low px-4 text-sm font-medium text-text hover:bg-surface-container" data-close-repayment type="button">Cancel</button>
+        <button class="flex h-11 items-center gap-1 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary hover:bg-primary-dark" type="submit"><span class="material-symbols-outlined text-[18px]">check_circle</span> Save repayment</button>
+      </div>
+    </form>
+  </div>
+</div>
