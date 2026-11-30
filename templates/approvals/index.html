@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <div class="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-container text-on-primary shadow-sm"><span class="material-symbols-outlined text-[24px]">verified_user</span></div>
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="font-title text-2xl font-semibold text-text">Approvals inbox</h1>
+          <span class="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-on-tertiary-fixed">{{ items.len() }} waiting</span>
+        </div>
+        <p class="text-sm text-text-muted">Sensitive requests that need a second decision before money moves.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="rounded-xl bg-surface p-4 shadow-sm">
+      <span class="text-xs uppercase tracking-wider text-text-muted">Waiting</span>
+      <div class="mt-1 font-title text-3xl font-semibold text-primary-container">{{ items.len() }}</div>
+    </div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm">
+      <span class="text-xs uppercase tracking-wider text-text-muted">Approved today</span>
+      <div class="mt-1 font-title text-3xl font-semibold text-success">{{ approved_today }}</div>
+    </div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm">
+      <span class="text-xs uppercase tracking-wider text-text-muted">Rejected today</span>
+      <div class="mt-1 font-title text-3xl font-semibold text-error">{{ rejected_today }}</div>
+    </div>
+  </div>
+
+  <div class="flex flex-col items-stretch justify-between gap-3 rounded-xl bg-surface p-3 shadow-sm md:flex-row md:items-center">
+    <div class="relative max-w-md flex-1">
+      <span class="material-symbols-outlined absolute left-3 top-3 text-[18px] text-text-muted">search</span>
+      <input class="h-11 w-full rounded-lg bg-surface-container-low pl-9 pr-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="approval-search" placeholder="Search by person or request" type="text">
+    </div>
+    <div class="flex items-center gap-1 overflow-x-auto">
+      <button aria-pressed="true" class="h-11 whitespace-nowrap rounded-lg bg-surface-container-low px-3 text-xs font-semibold text-on-surface-variant hover:bg-surface-container aria-pressed:bg-primary-container aria-pressed:text-on-primary" data-filter="all" type="button">All ({{ items.len() }})</button>
+      <button aria-pressed="false" class="h-11 whitespace-nowrap rounded-lg bg-surface-container-low px-3 text-xs font-semibold text-on-surface-variant hover:bg-surface-container aria-pressed:bg-primary-container aria-pressed:text-on-primary" data-filter="payroll" type="button">Payroll and pay ({{ payroll_count }})</button>
+      <button aria-pressed="false" class="h-11 whitespace-nowrap rounded-lg bg-surface-container-low px-3 text-xs font-semibold text-on-surface-variant hover:bg-surface-container aria-pressed:bg-primary-container aria-pressed:text-on-primary" data-filter="expenses" type="button">Expenses ({{ expenses_count }})</button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+
+    <div class="flex flex-col gap-4 xl:col-span-7">
+      {% for item in items %}
+      <div class="rounded-xl bg-surface p-5 shadow-sm {% if item.selected %}ring-2 ring-primary-container{% endif %} {% if item.locked %}opacity-90{% endif %}" data-approval data-kind="{{ item.kind }}">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft font-title text-sm font-semibold text-primary">{{ item.initials }}</div>
+            <div class="min-w-0">
+              <span class="rounded-full bg-surface-container px-2.5 py-0.5 text-xs font-semibold text-on-surface-variant">{{ item.kind_label }}</span>
+              <h2 class="mt-1.5 font-title text-base font-semibold text-text">{{ item.title }}</h2>
+              <p class="mt-0.5 text-sm text-text-muted">Requested by <strong class="font-medium text-text">{{ item.requested_by }}</strong> ({{ item.requester_role }}) • {{ item.when }}</p>
+            </div>
+          </div>
+          {% if item.selected %}
+          <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary-container"><span class="h-1.5 w-1.5 animate-pulse rounded-full bg-primary-container"></span> Open</span>
+          {% else if item.locked %}
+          <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-surface-container px-2.5 py-1 text-xs font-medium text-text-muted"><span class="material-symbols-outlined text-[14px]">lock_clock</span> On hold</span>
+          {% else %}
+          <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-on-tertiary-fixed"><span class="material-symbols-outlined text-[14px]">timer</span> Waiting</span>
+          {% endif %}
+        </div>
+
+        <div class="mt-4 flex flex-col justify-between gap-3 rounded-lg bg-surface-container-low p-3.5 sm:flex-row sm:items-center">
+          {% if let Some(before) = item.before %}
+          <div class="flex items-center gap-4">
+            <div><span class="block text-[11px] uppercase tracking-wider text-text-muted">Now</span><span class="text-sm text-text line-through">{{ before }}</span></div>
+            <span class="material-symbols-outlined text-[18px] text-text-muted">arrow_forward</span>
+            {% if let Some(after) = item.after %}
+            <div><span class="block text-[11px] uppercase tracking-wider text-success">Proposed</span><span class="font-title font-bold text-success">{{ after }}</span></div>
+            {% endif %}
+            {% if let Some(change) = item.change %}
+            <span class="rounded bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">{{ change }}</span>
+            {% endif %}
+          </div>
+          {% else %}
+          <p class="text-sm text-on-surface-variant">{{ item.note }}</p>
+          {% endif %}
+        </div>
+
+        <div class="mt-4 flex items-center justify-between gap-3">
+          {% if item.before.is_some() %}<span class="text-xs text-text-muted">{{ item.note }}</span>{% else %}<span></span>{% endif %}
+          {% if item.locked %}
+          <button class="flex h-11 cursor-not-allowed items-center gap-1 rounded-lg bg-surface-container px-4 text-sm font-semibold text-text-muted" disabled type="button"><span class="material-symbols-outlined text-[16px]">lock</span> Waiting on a rule</button>
+          {% else if item.selected %}
+          <span class="flex h-11 items-center gap-1 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-sm">Viewing now <span class="material-symbols-outlined text-[16px]">dock_to_left</span></span>
+          {% else %}
+          <button class="flex h-11 items-center gap-1 rounded-lg bg-surface-container px-4 text-sm font-semibold text-text hover:bg-surface-container-high" type="button">Review <span class="material-symbols-outlined text-[16px]">arrow_forward</span></button>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="flex flex-col gap-6 rounded-xl bg-surface p-6 shadow-md xl:sticky xl:top-20 xl:col-span-5">
+      <div>
+        <div class="flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-primary-container"><span class="material-symbols-outlined text-[16px]">person_outline</span> Salary change review</div>
+        <h3 class="mt-1 font-title text-xl font-semibold text-text">{{ review.person }}</h3>
+      </div>
+
+      <div class="flex items-center justify-between rounded-xl bg-surface-container-low p-3.5">
+        <div class="flex items-center gap-3">
+          <div class="flex h-9 w-9 items-center justify-center rounded-full bg-sidebar text-xs font-bold text-white">{{ review.requester_initials }}</div>
+          <div><span class="block text-sm font-semibold text-text">{{ review.requester }}</span><span class="text-xs text-text-muted">{{ review.requester_role }}</span></div>
+        </div>
+        <span class="text-xs text-text-muted">{{ review.when }}</span>
+      </div>
+
+      <div class="flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-text-muted">What changes</span>
+          <span class="rounded bg-success/10 px-2 py-0.5 text-xs font-semibold text-success">{{ review.change_text }}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex flex-col gap-3 rounded-xl bg-surface-container-low p-3.5">
+            <span class="text-xs font-medium text-text-muted">Now</span>
+            <div><span class="block text-[11px] text-text-muted">Base salary</span><span class="font-title font-semibold text-text">{{ review.salary_before }}</span><span class="text-[11px] text-text-muted"> /month</span></div>
+            <div><span class="block text-[11px] text-text-muted">Job title</span><span class="text-sm font-medium text-text">{{ review.title_before }}</span></div>
+          </div>
+          <div class="flex flex-col gap-3 rounded-xl bg-success/10 p-3.5">
+            <span class="text-xs font-semibold text-success">Proposed</span>
+            <div><span class="block text-[11px] text-success">Base salary</span><span class="font-title font-bold text-success">{{ review.salary_after }}</span><span class="text-[11px] text-success"> /month</span></div>
+            <div><span class="block text-[11px] text-success">Job title</span><span class="text-sm font-semibold text-text">{{ review.title_after }}</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <span class="flex items-center gap-1 text-xs font-semibold text-text"><span class="material-symbols-outlined text-[16px] text-primary-container">notes</span> Reason given</span>
+        <div class="rounded-lg bg-surface-container-low p-3 text-sm italic text-on-surface-variant">"{{ review.justification }}"</div>
+      </div>
+
+      <label class="flex flex-col gap-1.5 text-xs text-text-muted">
+        <span class="flex items-center justify-between"><span>Reason for rejecting</span><span>Only needed if you reject</span></span>
+        <textarea class="w-full rounded-lg bg-surface-container-low p-2.5 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" placeholder="Say why you are declining this change" rows="2"></textarea>
+      </label>
+
+      <div class="flex items-center gap-3">
+        <button class="flex h-11 flex-1 items-center justify-center gap-1 rounded-lg bg-error-container text-sm font-semibold text-on-error-container hover:opacity-90" type="button"><span class="material-symbols-outlined text-[18px]">close</span> Reject</button>
+        <button class="flex h-11 flex-[2] items-center justify-center gap-2 rounded-lg bg-primary-container text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-dark" data-open-pin type="button"><span class="material-symbols-outlined text-[18px]">lock_open</span> Approve with PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <div aria-labelledby="approve-pin-title" aria-modal="true" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 p-4" id="pin-modal" role="dialog">
+    <div class="relative flex w-full max-w-sm flex-col items-center rounded-2xl bg-surface p-8 text-center shadow-xl">
+      <button aria-label="Close" class="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-lg text-text-muted hover:bg-surface-container" data-close-pin type="button"><span class="material-symbols-outlined text-[20px]">close</span></button>
+      <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[28px]">pin</span></div>
+      <h4 class="font-title text-base font-bold text-text" id="approve-pin-title">Enter your PIN to approve</h4>
+      <p class="mb-5 mt-1 text-sm text-text-muted">Salary change for <strong class="text-text">{{ review.person }}</strong>: {{ review.salary_before }} to {{ review.salary_after }}.</p>
+      <input aria-label="PIN" class="mb-5 h-14 w-40 rounded-xl bg-surface-container-low text-center font-title text-2xl tracking-[0.5em] text-text outline-none focus:ring-2 focus:ring-primary-container" inputmode="numeric" maxlength="4" type="password">
+      <div class="grid w-full grid-cols-2 gap-2">
+        <button class="h-11 rounded-lg bg-surface-container-low text-sm font-medium text-text hover:bg-surface-container" data-close-pin type="button">Cancel</button>
+        <button class="h-11 rounded-lg bg-primary-container text-sm font-semibold text-on-primary hover:bg-primary-dark" data-close-pin type="button">Approve</button>
+      </div>
+      <p class="mt-4 text-xs text-text-muted">Wrong-PIN and lockout rules are not decided yet.</p>
+    </div>
+  </div>
+
+</div>
+<script src="/static/js/approvals.js" defer></script>
+{% endblock %}
