@@ -1,4 +1,4 @@
-use askama::Template;
+use askama_axum::Template;
 
 // one request waiting for a decision
 pub struct ApprovalItem {
