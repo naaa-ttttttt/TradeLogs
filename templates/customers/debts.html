@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Debts and overdue · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <div class="flex flex-col gap-1">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-1 text-xs text-text-muted">
+      <a class="hover:text-primary-container" href="/customers">Customers</a>
+      <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+      <span class="font-semibold text-text">Debts and overdue</span>
+    </nav>
+    <div class="mt-1 flex items-center gap-3">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[24px]">account_balance_wallet</span></div>
+      <div>
+        <h1 class="font-title text-2xl font-semibold text-text">Debts and overdue</h1>
+        <p class="text-sm text-text-muted">Reminders go out by text 3 days before and on the due date. After that, call the customer from this list.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs uppercase tracking-wider text-text-muted">Total owed</span><div class="mt-1 font-title text-3xl font-semibold text-text">{{ total_owed }}</div><span class="text-xs text-text-muted">{{ rows.len() }} open debts</span></div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs font-semibold uppercase tracking-wider text-error">Overdue</span><div class="mt-1 font-title text-3xl font-semibold text-error">{{ overdue_total }}</div><span class="text-xs text-text-muted">{{ overdue_count }} late, {{ critical_count }} over 30 days</span></div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs uppercase tracking-wider text-text-muted">Due soon</span><div class="mt-1 font-title text-3xl font-semibold text-text">{{ soon_total }}</div><span class="text-xs text-text-muted">{{ soon_count }} not late yet</span></div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs uppercase tracking-wider text-text-muted">Repaid this month</span><div class="mt-1 font-title text-3xl font-semibold text-success">{{ repaid_month }}</div><span class="text-xs text-text-muted">{{ repaid_count }} payments</span></div>
+  </div>
+
+  <div class="flex flex-col gap-3 rounded-xl bg-surface p-4 shadow-sm">
+    <div class="flex items-center gap-1 overflow-x-auto">
+      <button aria-pressed="true" class="h-11 shrink-0 rounded-lg px-4 text-sm font-semibold text-text hover:bg-surface-container aria-pressed:bg-primary-container aria-pressed:text-on-primary" data-tab="overdue" type="button">Overdue ({{ overdue_count }})</button>
+      <button aria-pressed="false" class="h-11 shrink-0 rounded-lg px-4 text-sm font-semibold text-text hover:bg-surface-container aria-pressed:bg-primary-container aria-pressed:text-on-primary" data-tab="soon" type="button">Due soon ({{ soon_count }})</button>
+      <button aria-pressed="false" class="h-11 shrink-0 rounded-lg px-4 text-sm font-semibold text-text hover:bg-surface-container aria-pressed:bg-primary-container aria-pressed:text-on-primary" data-tab="all" type="button">All debts ({{ rows.len() }})</button>
+    </div>
+    <div class="flex flex-col gap-2 sm:flex-row">
+      <div class="relative flex-1">
+        <span class="material-symbols-outlined absolute left-3 top-3 text-[18px] text-text-muted">search</span>
+        <input class="h-11 w-full rounded-lg bg-surface-container-low pl-9 pr-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="debt-search" placeholder="Search by customer, phone or sale number" type="text">
+      </div>
+      <select aria-label="Days overdue" class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none" id="aging-filter">
+        <option value="all">Any number of days</option>
+        <option value="1-14">1 to 14 days late</option>
+        <option value="15-30">15 to 30 days late</option>
+        <option value="30plus">Over 30 days late</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="hidden overflow-hidden rounded-xl bg-surface shadow-sm md:block">
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-left">
+        <thead>
+          <tr class="bg-surface-container-low text-xs uppercase tracking-wider text-text-muted">
+            <th class="px-4 py-3">Customer and sale</th><th class="px-4 py-3">Amount owed</th><th class="px-4 py-3">Due date</th><th class="px-4 py-3">Reminder</th><th class="px-4 py-3">Last call note</th><th class="px-4 py-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="text-sm text-text">
+          {% for d in rows %}
+          <tr class="align-top hover:bg-surface-container-low/60" data-days="{{ d.overdue_days }}" data-debt-row data-timing="{% if d.is_overdue() %}overdue{% else %}soon{% endif %}">
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-3">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary">{{ d.initials }}</div>
+                <div class="min-w-0">
+                  <a class="block font-semibold hover:text-primary-container" href="/customers/profile">{{ d.customer }}</a>
+                  <span class="text-xs text-text-muted">Sale {{ d.sale }} • {% if d.phone == "" %}No phone number{% else %}{{ d.phone }}{% endif %}</span>
+                </div>
+              </div>
+            </td>
+            <td class="whitespace-nowrap px-4 py-3"><span class="block font-title font-bold">{{ d.owed_text() }}</span><span class="text-xs text-text-muted">{{ d.paid_text() }} paid of {{ d.total_text() }}</span></td>
+            <td class="whitespace-nowrap px-4 py-3">
+              <span class="block font-medium">{{ d.due }}</span>
+              {% if d.is_overdue() %}<span class="inline-flex items-center rounded-full bg-error-container px-2 py-0.5 text-[11px] font-semibold text-on-error-container">{{ d.timing_label() }}</span>{% else %}<span class="inline-flex items-center rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-on-tertiary-fixed">{{ d.timing_label() }}</span>{% endif %}
+            </td>
+            <td class="px-4 py-3">
+              <span class="text-xs {% if d.reminder_tone == "fail" %}font-semibold text-error{% else %}text-text-muted{% endif %}">{{ d.reminder }}</span>
+              {% if d.reminder_tone == "fail" %}<button class="mt-1 block text-xs font-semibold text-primary hover:underline" type="button">Send again</button>{% endif %}
+            </td>
+            <td class="max-w-[220px] px-4 py-3 text-xs text-text-muted">{{ d.call_note }}</td>
+            <td class="whitespace-nowrap px-4 py-3 text-right">
+              {% if d.phone != "" %}<a aria-label="Call {{ d.customer }}" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-text-muted hover:bg-surface-container hover:text-primary" href="tel:{{ d.tel() }}"><span class="material-symbols-outlined text-[18px]">call</span></a>{% endif %}
+              <button class="inline-flex h-11 items-center rounded-lg bg-primary-container px-3 text-xs font-semibold text-on-primary hover:bg-primary-dark" data-amount="{{ d.owed }}" data-name="{{ d.customer }}" data-pay data-sale="{{ d.sale }}" type="button">Record repayment</button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-3 md:hidden">
+    {% for d in rows %}
+    <div class="flex flex-col gap-2 rounded-xl bg-surface p-4 shadow-sm {% if d.is_overdue() %}border-l-4 border-l-error{% endif %}" data-days="{{ d.overdue_days }}" data-debt-row data-timing="{% if d.is_overdue() %}overdue{% else %}soon{% endif %}">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0"><a class="block truncate font-title font-semibold text-text" href="/customers/profile">{{ d.customer }}</a><span class="text-xs text-text-muted">Sale {{ d.sale }} • due {{ d.due }}</span></div>
+        <div class="text-right"><span class="block font-title text-lg font-bold text-text">{{ d.owed_text() }}</span><span class="text-[11px] text-text-muted">of {{ d.total_text() }}</span></div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        {% if d.is_overdue() %}<span class="rounded-full bg-error-container px-2.5 py-1 text-[11px] font-semibold text-on-error-container">{{ d.timing_label() }}</span>{% else %}<span class="rounded-full bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-on-tertiary-fixed">{{ d.timing_label() }}</span>{% endif %}
+        <span class="text-xs {% if d.reminder_tone == "fail" %}font-semibold text-error{% else %}text-text-muted{% endif %}">{{ d.reminder }}</span>
+      </div>
+      <p class="rounded-lg bg-surface-container-low p-2 text-xs text-text-muted">{{ d.call_note }}</p>
+      <div class="grid grid-cols-2 gap-2">
+        {% if d.phone != "" %}<a class="flex min-h-[44px] items-center justify-center gap-1 rounded-lg bg-surface-container text-sm font-semibold text-text" href="tel:{{ d.tel() }}"><span class="material-symbols-outlined text-[16px]">call</span> Call</a>{% else %}<span class="flex min-h-[44px] items-center justify-center rounded-lg bg-surface-container text-sm text-text-muted">No phone</span>{% endif %}
+        <button class="min-h-[44px] rounded-lg bg-primary-container text-sm font-semibold text-on-primary" data-amount="{{ d.owed }}" data-name="{{ d.customer }}" data-pay data-sale="{{ d.sale }}" type="button">Record repayment</button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <p class="hidden rounded-xl bg-surface p-6 text-center text-sm text-text-muted shadow-sm" id="debt-empty">No debts match.</p>
+
+  {% include "customers/repayment_modal.html" %}
+
+</div>
+<script src="/static/js/repayment.js" defer></script>
+<script src="/static/js/debts.js" defer></script>
+{% endblock %}
