@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Customers · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[24px]">group</span></div>
+      <div>
+        <h1 class="font-title text-2xl font-semibold text-text">Customers</h1>
+        <p class="text-sm text-text-muted">Customer records, balances owed and purchase history.</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <a class="flex h-11 items-center gap-1 rounded-lg bg-surface px-4 text-sm font-semibold text-text shadow-sm hover:bg-surface-container" href="/customers/fields"><span class="material-symbols-outlined text-[18px] text-text-muted">tune</span> Customer fields</a>
+      <a class="flex h-11 items-center gap-1 rounded-lg bg-surface px-4 text-sm font-semibold text-text shadow-sm hover:bg-surface-container" href="/customers/debts"><span class="material-symbols-outlined text-[18px] text-text-muted">account_balance_wallet</span> Debts and overdue</a>
+      <a class="flex h-11 items-center gap-1 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-dark" href="/customers/new"><span class="material-symbols-outlined text-[20px]">person_add</span> Add customer</a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs uppercase tracking-wider text-text-muted">Customers</span><div class="mt-1 font-title text-3xl font-semibold text-text">{{ customers.len() }}</div></div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs uppercase tracking-wider text-text-muted">Total owed to you</span><div class="mt-1 font-title text-3xl font-semibold text-text">{{ total_owed }}</div><span class="text-xs text-text-muted">{{ owing_count }} customers owe money</span></div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs font-semibold uppercase tracking-wider text-error">Overdue</span><div class="mt-1 font-title text-3xl font-semibold text-error">{{ overdue_total }}</div><span class="text-xs text-text-muted">{{ overdue_count }} customers need a call</span></div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs uppercase tracking-wider text-text-muted">Inactive</span><div class="mt-1 font-title text-3xl font-semibold text-text">{{ inactive_count }}</div><span class="text-xs text-text-muted">Kept for their history</span></div>
+  </div>
+
+  <div class="flex flex-col gap-3 rounded-xl bg-surface p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+    <div class="relative flex-1">
+      <span class="material-symbols-outlined absolute left-3 top-3 text-[20px] text-text-muted">search</span>
+      <input class="h-11 w-full rounded-lg bg-surface-container-low pl-10 pr-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="customer-search" placeholder="Search by name or phone number" type="text">
+    </div>
+    <div class="flex items-center gap-1 overflow-x-auto">
+      <button aria-pressed="true" class="h-11 shrink-0 rounded-full bg-surface-container px-4 text-sm font-medium text-text hover:bg-surface-container-high aria-pressed:bg-primary-container aria-pressed:text-on-primary" data-filter="all" type="button">All ({{ customers.len() }})</button>
+      <button aria-pressed="false" class="h-11 shrink-0 rounded-full bg-surface-container px-4 text-sm font-medium text-text hover:bg-surface-container-high aria-pressed:bg-primary-container aria-pressed:text-on-primary" data-filter="owing" type="button">Owing ({{ owing_count }})</button>
+      <button aria-pressed="false" class="h-11 shrink-0 rounded-full bg-surface-container px-4 text-sm font-medium text-text hover:bg-surface-container-high aria-pressed:bg-primary-container aria-pressed:text-on-primary" data-filter="overdue" type="button">Overdue ({{ overdue_count }})</button>
+      <button aria-pressed="false" class="h-11 shrink-0 rounded-full bg-surface-container px-4 text-sm font-medium text-text hover:bg-surface-container-high aria-pressed:bg-primary-container aria-pressed:text-on-primary" data-filter="inactive" type="button">Inactive ({{ inactive_count }})</button>
+    </div>
+  </div>
+
+  <div class="hidden overflow-hidden rounded-xl bg-surface shadow-sm md:block">
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-left">
+        <thead>
+          <tr class="bg-surface-container-low text-xs uppercase tracking-wider text-text-muted">
+            <th class="px-4 py-3">Customer</th><th class="px-4 py-3">Phone</th><th class="px-4 py-3">Balance owed</th><th class="px-4 py-3">Last purchase</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="text-sm text-text">
+          {% for customer in customers %}
+          <tr class="hover:bg-surface-container-low/70" data-customer-row data-owes="{% if customer.owes() %}yes{% else %}no{% endif %}" data-status="{{ customer.status }}">
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-3">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft font-title text-sm font-semibold text-primary">{{ customer.initials }}</div>
+                <a class="font-semibold hover:text-primary-container" href="/customers/profile">{{ customer.name }}</a>
+              </div>
+            </td>
+            <td class="whitespace-nowrap px-4 py-3">{% if customer.phone == "" %}<span class="text-text-muted">No phone number</span>{% else %}{{ customer.phone }}{% endif %}</td>
+            <td class="whitespace-nowrap px-4 py-3">
+              <span class="block font-semibold {% if customer.status == "overdue" %}text-error{% endif %}">{{ customer.balance() }}</span>
+              <span class="text-xs text-text-muted">{{ customer.note }}</span>
+            </td>
+            <td class="px-4 py-3 text-xs text-text-muted">{{ customer.last }}</td>
+            <td class="px-4 py-3">{% include "customers/status_chip.html" %}</td>
+            <td class="whitespace-nowrap px-4 py-3 text-right">
+              {% if customer.phone != "" %}<a aria-label="Call {{ customer.name }}" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-text-muted hover:bg-surface-container hover:text-primary" href="tel:{{ customer.tel() }}"><span class="material-symbols-outlined text-[18px]">call</span></a>{% endif %}
+              <a class="inline-flex h-11 items-center rounded-lg bg-surface-container px-3 text-xs font-semibold text-text hover:bg-surface-container-high" href="/customers/profile">View</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-3 md:hidden">
+    {% for customer in customers %}
+    <div class="flex flex-col gap-2 rounded-xl bg-surface p-4 shadow-sm {% if customer.status == "overdue" %}border-l-4 border-l-error{% endif %}" data-customer-row data-owes="{% if customer.owes() %}yes{% else %}no{% endif %}" data-status="{{ customer.status }}">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex min-w-0 items-center gap-3">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft font-title text-sm font-semibold text-primary">{{ customer.initials }}</div>
+          <div class="min-w-0"><a class="block truncate font-title font-semibold text-text" href="/customers/profile">{{ customer.name }}</a><span class="text-xs text-text-muted">{% if customer.phone == "" %}No phone number{% else %}{{ customer.phone }}{% endif %}</span></div>
+        </div>
+        {% include "customers/status_chip.html" %}
+      </div>
+      <div class="flex items-center justify-between rounded-lg bg-surface-container-low p-3">
+        <div><span class="block text-[11px] uppercase tracking-wider text-text-muted">Balance owed</span><span class="font-title text-lg font-semibold {% if customer.status == "overdue" %}text-error{% else %}text-text{% endif %}">{{ customer.balance() }}</span></div>
+        <span class="text-xs text-text-muted">{{ customer.note }}</span>
+      </div>
+      <span class="text-xs text-text-muted">{{ customer.last }}</span>
+      <div class="grid grid-cols-2 gap-2">
+        {% if customer.phone != "" %}<a class="flex min-h-[44px] items-center justify-center gap-1 rounded-lg bg-surface-container text-sm font-semibold text-text" href="tel:{{ customer.tel() }}"><span class="material-symbols-outlined text-[16px]">call</span> Call</a>{% else %}<span class="flex min-h-[44px] items-center justify-center rounded-lg bg-surface-container text-sm text-text-muted">No phone</span>{% endif %}
+        <a class="flex min-h-[44px] items-center justify-center rounded-lg bg-primary-container text-sm font-semibold text-on-primary" href="/customers/profile">View</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <p class="hidden rounded-xl bg-surface p-6 text-center text-sm text-text-muted shadow-sm" id="customer-empty">No customers match your search.</p>
+  <p class="text-xs text-text-muted">Customers with history are made inactive, never deleted.</p>
+
+</div>
+<script src="/static/js/customers.js" defer></script>
+{% endblock %}
