@@ -1,4 +1,4 @@
-use askama::Template;
+use askama_axum::Template;
 
 // one person who has an account
 pub struct StaffUser {
