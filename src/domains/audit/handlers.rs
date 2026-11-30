@@ -1,4 +1,4 @@
-use askama::Template;
+use askama_axum::Template;
 
 // one line in the audit table, tone picks the status colour
 pub struct AuditRow {
