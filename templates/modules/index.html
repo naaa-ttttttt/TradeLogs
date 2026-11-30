@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex flex-col gap-8">
+
+  <div class="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+    <div class="flex min-w-0 flex-col gap-1">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-1 text-xs text-text-muted">
+        <a class="hover:text-primary-container" href="/settings">Settings</a>
+        <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+        <span class="font-semibold text-text">Modules</span>
+      </nav>
+      <div class="mt-1 flex items-center gap-4">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-container">
+          <span class="material-symbols-outlined text-[24px]">grid_view</span>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-title text-2xl font-semibold text-text">Modules</h1>
+          <p class="text-sm text-text-muted">Show or hide optional modules for {{ business_name }}. Core modules are always on.</p>
+        </div>
+      </div>
+    </div>
+    <div class="inline-flex items-center gap-2 self-start rounded-full bg-surface px-4 py-2 text-xs font-semibold text-text shadow-sm md:self-center">
+      <span class="h-2 w-2 rounded-full bg-primary-container"></span>
+      {{ core.len() }} Core • {{ optional.len() }} Optional
+    </div>
+  </div>
+
+  <section class="flex flex-col gap-4">
+    <div class="flex flex-wrap items-center gap-2">
+      <h2 class="font-title text-xl font-semibold text-text">Core modules</h2>
+      <span class="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-1 text-xs text-primary">
+        <span class="material-symbols-outlined text-[14px]">lock</span> Always on
+      </span>
+    </div>
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+      {% for m in core %}
+      <div class="flex flex-col justify-between gap-6 rounded-xl bg-surface p-6 shadow-sm">
+        <div class="flex items-start gap-4">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-container-low text-primary-container">
+            <span class="material-symbols-outlined text-[22px]">{{ m.icon }}</span>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-title text-base font-semibold text-text">{{ m.name }}</h3>
+            <p class="text-sm text-text-muted">{{ m.description }}</p>
+          </div>
+        </div>
+        <div class="-mx-6 -mb-6 flex items-center justify-between rounded-b-xl bg-surface-container-low/60 px-6 py-4">
+          <span class="inline-flex items-center gap-1 rounded-full bg-surface px-2 py-1 text-xs text-text-muted shadow-sm">
+            <span class="material-symbols-outlined text-[14px] text-primary-container">lock</span> Always on
+          </span>
+          <button aria-label="{{ m.name }} is always on" aria-pressed="true" class="group relative inline-flex h-6 w-11 shrink-0 cursor-not-allowed rounded-full bg-surface-variant p-0.5 opacity-60 aria-pressed:bg-primary-container" disabled type="button">
+            <span class="inline-block h-5 w-5 rounded-full bg-white shadow-sm group-aria-pressed:translate-x-5"></span>
+          </button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-4">
+    <div>
+      <h2 class="font-title text-xl font-semibold text-text">Optional modules</h2>
+      <p class="text-sm text-text-muted">Hide modules you don't need. Your data is never deleted.</p>
+    </div>
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+      {% for m in optional %}
+      <div class="flex flex-col justify-between gap-4 rounded-xl bg-surface p-6 shadow-sm" data-module-card>
+        <div class="flex items-start gap-4">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-container">
+            <span class="material-symbols-outlined text-[22px]">{{ m.icon }}</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="font-title text-base font-semibold text-text">{{ m.name }}</h3>
+              {% if let Some(needs) = m.needs %}
+              <span class="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-xs text-on-tertiary-fixed-variant">
+                <span class="material-symbols-outlined text-[13px]">link</span> {{ needs }}
+              </span>
+              {% endif %}
+            </div>
+            <p class="text-sm text-text-muted">{{ m.description }}</p>
+          </div>
+        </div>
+
+        {% if let Some(reason) = m.locked_reason %}
+        <div class="flex items-center gap-2 rounded-lg bg-error-container px-4 py-2 text-sm font-medium text-on-error-container">
+          <span class="material-symbols-outlined text-[18px] shrink-0">warning</span> {{ reason }}
+        </div>
+        {% endif %}
+
+        <div class="-mx-6 -mb-6 flex items-center justify-between rounded-b-xl bg-surface-container-low/60 px-6 py-4">
+          <span class="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-1 text-xs text-success {% if !m.active %}hidden{% endif %}" data-status-on>
+            <span class="h-1.5 w-1.5 rounded-full bg-success"></span> Active
+          </span>
+          <span class="inline-flex items-center gap-1 rounded-full bg-surface-container px-2 py-1 text-xs text-text-muted {% if m.active %}hidden{% endif %}" data-status-off>
+            <span class="h-1.5 w-1.5 rounded-full bg-outline"></span> Hidden
+          </span>
+
+          {% if m.locked_reason.is_some() %}
+          <button aria-label="{{ m.name }} cannot be switched off right now" aria-pressed="true" class="group relative inline-flex h-6 w-11 shrink-0 cursor-not-allowed rounded-full bg-surface-variant p-0.5 opacity-60 aria-pressed:bg-primary-container" disabled type="button">
+            <span class="inline-block h-5 w-5 rounded-full bg-white shadow-sm group-aria-pressed:translate-x-5"></span>
+          </button>
+          {% else %}
+          <button aria-label="Show or hide {{ m.name }}" aria-pressed="{% if m.active %}true{% else %}false{% endif %}" class="group relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full bg-surface-variant p-0.5 transition-colors aria-pressed:bg-primary-container" data-module="{{ m.name }}" data-module-toggle type="button">
+            <span class="inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform group-aria-pressed:translate-x-5"></span>
+          </button>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div aria-labelledby="hide-module-title" aria-modal="true" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 p-4" id="hide-module-modal" role="dialog">
+    <div class="flex w-full max-w-md flex-col gap-6 rounded-xl bg-surface p-6 shadow-xl">
+      <div class="flex items-start gap-4">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-on-tertiary-fixed-variant">
+          <span class="material-symbols-outlined text-[22px]">visibility_off</span>
+        </div>
+        <div>
+          <h3 class="font-title text-base font-semibold text-text" id="hide-module-title">Hide module?</h3>
+          <p class="text-sm text-text-muted">Your data stays saved. The module is only hidden.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button class="h-11 rounded-lg bg-surface-container-low px-4 text-sm font-medium text-text hover:bg-surface-container" id="hide-module-cancel" type="button">Cancel</button>
+        <button class="h-11 rounded-lg bg-primary-container px-4 text-sm font-medium text-on-primary hover:bg-primary-dark" id="hide-module-confirm" type="button">Hide module</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script src="/static/js/modules.js" defer></script>
+{% endblock %}
