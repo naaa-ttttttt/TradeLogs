@@ -2,6 +2,7 @@ pub mod access;
 pub mod approvals;
 pub mod audit;
 pub mod auth;
+pub mod customers;
 pub mod dashboard;
 pub mod modules;
 pub mod settings;
