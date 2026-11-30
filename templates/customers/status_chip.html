@@ -1,0 +1,9 @@
+{% if customer.status == "overdue" %}
+<span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-error-container px-2.5 py-1 text-[11px] font-semibold text-on-error-container"><span class="h-1.5 w-1.5 rounded-full bg-error"></span> Overdue</span>
+{% else if customer.status == "owing" %}
+<span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-on-tertiary-fixed"><span class="h-1.5 w-1.5 rounded-full bg-warning"></span> Owing</span>
+{% else if customer.status == "inactive" %}
+<span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-surface-container px-2.5 py-1 text-[11px] font-semibold text-text-muted"><span class="h-1.5 w-1.5 rounded-full bg-outline"></span> Inactive</span>
+{% else %}
+<span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-success/10 px-2.5 py-1 text-[11px] font-semibold text-success"><span class="h-1.5 w-1.5 rounded-full bg-success"></span> Active</span>
+{% endif %}
