@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <div class="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+    <div class="flex flex-col gap-1">
+      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1 text-xs text-text-muted">
+        <a class="hover:text-primary-container" href="/settings">Settings</a>
+        <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+        <a class="hover:text-primary-container" href="/settings/users">Users and permissions</a>
+        <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+        <span class="font-medium text-text">{{ person_name }}</span>
+      </nav>
+      <div class="mt-1 flex items-center gap-2">
+        <h1 class="font-title text-2xl font-semibold text-text">Edit permissions</h1>
+        <span class="inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-medium text-success"><span class="h-1.5 w-1.5 rounded-full bg-success"></span> Active</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <a class="flex h-11 items-center rounded-lg bg-surface px-4 text-sm font-medium text-text shadow-sm hover:bg-surface-container" href="/settings/users">Cancel</a>
+      <button class="flex h-11 items-center gap-1 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-dark" data-open-pin type="button">
+        <span class="material-symbols-outlined text-[18px]">verified_user</span> Save changes
+      </button>
+    </div>
+  </div>
+
+  <div class="rounded-xl bg-surface p-6 shadow-sm">
+    <div class="flex items-center gap-4">
+      <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary-soft font-title text-lg font-semibold text-primary">{{ person_initials }}</div>
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-title text-base font-semibold text-text">{{ person_name }}</span>
+          <span class="rounded-full bg-surface-container px-2 py-0.5 text-xs font-medium text-on-surface-variant">{{ job_title }}</span>
+        </div>
+        <div class="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-text-muted">
+          <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">mail</span> {{ email }}</span>
+          <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">call</span> {{ phone }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="mt-4 flex items-start gap-2 rounded-lg bg-primary-soft/60 p-4">
+      <span class="material-symbols-outlined mt-0.5 shrink-0 text-[20px] text-primary">info</span>
+      <p class="text-sm text-on-surface-variant"><strong class="text-text">Job titles are labels.</strong> They do not change what someone can do. The switches below decide that.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+
+    <div class="flex min-w-0 flex-col gap-6 lg:col-span-8">
+
+      <div class="flex flex-col gap-4 rounded-xl bg-surface p-6 shadow-sm">
+        <div>
+          <h2 class="font-title text-base font-semibold text-text">Starter bundle</h2>
+          <p class="text-sm text-text-muted">Start from a bundle, then change single switches below.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {% for b in bundles %}
+          <button aria-pressed="{% if b.selected %}true{% else %}false{% endif %}" class="flex flex-col rounded-xl bg-surface-container-low p-4 text-left hover:bg-surface-container aria-pressed:bg-primary-soft/50 aria-pressed:ring-2 aria-pressed:ring-primary-container" data-bundle type="button">
+            <span class="material-symbols-outlined mb-1 text-[22px] text-text-muted">{{ b.icon }}</span>
+            <span class="text-sm font-semibold text-text">{{ b.name }}</span>
+            <span class="text-xs text-text-muted">{{ b.hint }}</span>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        {% for g in groups %}
+        <div class="overflow-hidden rounded-xl bg-surface shadow-sm">
+          <button aria-controls="panel-{{ g.id }}" aria-expanded="{% if g.open %}true{% else %}false{% endif %}" class="flex min-h-[44px] w-full items-center justify-between px-6 py-4 text-left hover:bg-surface-container-low" data-accordion="{{ g.id }}" type="button">
+            <div class="flex items-center gap-4">
+              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[20px]">{{ g.icon }}</span></div>
+              <div>
+                <span class="font-title text-base font-semibold text-text">{{ g.title }}</span>
+                <p class="text-sm text-text-muted">{{ g.summary }}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-4">
+              <span class="rounded-full bg-surface-container px-2.5 py-0.5 text-xs font-medium text-text">{{ g.on_count() }} of {{ g.rows.len() }} on</span>
+              <span class="material-symbols-outlined text-text-muted" data-chevron>{% if g.open %}expand_less{% else %}expand_more{% endif %}</span>
+            </div>
+          </button>
+          <div class="flex flex-col gap-2 px-6 pb-4 {% if !g.open %}hidden{% endif %}" id="panel-{{ g.id }}">
+            {% for r in g.rows %}
+            <div class="flex items-center justify-between gap-4 rounded-lg p-2 hover:bg-surface-container-low/60">
+              <div class="flex flex-col">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-medium text-text">{{ r.label }}</span>
+                  {% if r.needs_pin %}
+                  <span class="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-on-tertiary-fixed"><span class="material-symbols-outlined text-[13px]">lock</span> Needs PIN</span>
+                  {% endif %}
+                </div>
+                <span class="text-xs text-text-muted">{{ r.hint }}</span>
+              </div>
+              <label class="relative inline-flex shrink-0 cursor-pointer items-center">
+                <input aria-label="{{ r.label }}" class="peer sr-only" {% if r.on %}checked{% endif %} type="checkbox">
+                <span class="block h-6 w-11 rounded-full bg-surface-variant transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-all after:content-[''] peer-checked:bg-primary-container peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-primary-container"></span>
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-4 lg:sticky lg:top-20 lg:col-span-4">
+      <div class="flex flex-col gap-4 rounded-xl bg-surface p-6 shadow-sm">
+        <div class="flex items-center gap-1">
+          <span class="material-symbols-outlined text-[20px] text-primary-container">assignment_turned_in</span>
+          <h3 class="font-title text-base font-semibold text-text">What this person can do</h3>
+        </div>
+        <p class="text-sm text-text-muted">A plain summary for <strong class="text-text">{{ person_name }}</strong>. In this prototype the text is fixed and does not follow the switches.</p>
+        <div class="flex flex-col gap-2">
+          <div class="flex items-start gap-2 rounded-lg bg-surface-container-low/60 p-2">
+            <span class="material-symbols-outlined mt-0.5 shrink-0 text-[18px] text-success">check_circle</span>
+            <div><span class="text-sm font-semibold text-text">Sales</span><p class="text-xs text-on-surface-variant">Can record sales, print receipts and take part payments. Cannot change prices.</p></div>
+          </div>
+          <div class="flex items-start gap-2 rounded-lg bg-surface-container-low/60 p-2">
+            <span class="material-symbols-outlined mt-0.5 shrink-0 text-[18px] text-success">check_circle</span>
+            <div><span class="text-sm font-semibold text-text">Customers</span><p class="text-xs text-on-surface-variant">Can find and add customers. Cannot change credit limits.</p></div>
+          </div>
+          <div class="flex items-start gap-2 rounded-lg bg-surface-container-low/60 p-2">
+            <span class="material-symbols-outlined mt-0.5 shrink-0 text-[18px] text-success">check_circle</span>
+            <div><span class="text-sm font-semibold text-text">Items and stock</span><p class="text-xs text-on-surface-variant">Can look at items and stock levels. Cannot adjust or write off stock.</p></div>
+          </div>
+          <div class="flex items-start gap-2 rounded-lg bg-surface-container-low/60 p-2">
+            <span class="material-symbols-outlined mt-0.5 shrink-0 text-[18px] text-text-muted">block</span>
+            <div><span class="text-sm font-semibold text-text-muted">No access</span><p class="text-xs text-text-muted">Payroll, full finance records, imports, settings and the audit log.</p></div>
+          </div>
+        </div>
+        <div class="flex items-start gap-2 rounded-xl bg-accent-soft/50 p-4">
+          <span class="material-symbols-outlined mt-0.5 shrink-0 text-[20px] text-warning">pin</span>
+          <div>
+            <span class="text-sm font-semibold text-text">PIN safeguards</span>
+            <p class="text-xs text-on-surface-variant"><strong>{{ pin_count }} actions</strong> on this page need an owner or manager PIN before they go through.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div aria-labelledby="pin-title" aria-modal="true" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 p-4" id="pin-modal" role="dialog">
+    <div class="relative flex w-full max-w-md flex-col items-center rounded-2xl bg-surface p-8 text-center shadow-xl">
+      <button aria-label="Close" class="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-lg text-text-muted hover:bg-surface-container" data-close-pin type="button"><span class="material-symbols-outlined text-[20px]">close</span></button>
+      <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[28px]">lock</span></div>
+      <h3 class="font-title text-xl font-semibold text-text" id="pin-title">Confirm with your PIN</h3>
+      <p class="mb-6 mt-1 text-sm text-text-muted">You are changing permissions for <strong class="text-text">{{ person_name }}</strong>. Enter your PIN to confirm.</p>
+      <input aria-label="PIN" class="mb-6 h-14 w-40 rounded-xl bg-surface-container-low text-center font-title text-2xl tracking-[0.5em] text-text outline-none focus:ring-2 focus:ring-primary-container" inputmode="numeric" maxlength="4" type="password">
+      <div class="grid w-full grid-cols-2 gap-2">
+        <button class="h-11 rounded-lg bg-surface-container-low text-sm font-medium text-text hover:bg-surface-container" data-close-pin type="button">Cancel</button>
+        <button class="h-11 rounded-lg bg-primary-container text-sm font-semibold text-on-primary hover:bg-primary-dark" data-close-pin type="button">Confirm and save</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script src="/static/js/permissions.js" defer></script>
+{% endblock %}
