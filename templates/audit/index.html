@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <div class="flex items-center gap-3">
+    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[24px]">history_edu</span></div>
+    <div>
+      <h1 class="flex flex-wrap items-center gap-2 font-title text-2xl font-semibold text-text">
+        Audit log
+        <span class="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-on-tertiary-fixed"><span class="material-symbols-outlined text-[14px]">lock</span> Read-only</span>
+      </h1>
+      <p class="text-sm text-text-muted">A record of who did what and when. Entries cannot be edited or deleted.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs uppercase tracking-wider text-text-muted">Events logged</span><div class="mt-1 font-title text-3xl font-semibold text-text">{{ events_logged }}</div></div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs uppercase tracking-wider text-text-muted">Needs review</span><div class="mt-1 font-title text-3xl font-semibold text-text">{{ needs_review }}</div></div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs uppercase tracking-wider text-text-muted">People active today</span><div class="mt-1 font-title text-3xl font-semibold text-text">{{ people_today }}</div></div>
+  </div>
+
+  <div class="flex flex-col gap-4 rounded-xl bg-surface p-4 shadow-sm">
+    <div class="relative">
+      <span class="material-symbols-outlined absolute left-3 top-3 text-[20px] text-text-muted">search</span>
+      <input class="h-11 w-full rounded-lg bg-surface-container-low pl-10 pr-4 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" placeholder="Search by person, record or keyword" type="text">
+    </div>
+    <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <label class="flex flex-col gap-1 text-xs font-medium text-text-muted">Date range
+        <select class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none"><option>Last 7 days (Nov 24 – Nov 30)</option><option>Today only</option><option>Last 30 days</option></select>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-medium text-text-muted">Person
+        <select class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none"><option>Everyone</option><option>Adaeze Obi</option><option>Chinedu Eze</option><option>Blessing Okonkwo</option><option>Tunde Bakare</option></select>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-medium text-text-muted">Area
+        <select class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none"><option>All areas</option><option>Pay and payroll</option><option>Access and permissions</option><option>Stock</option><option>Sales and prices</option></select>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-medium text-text-muted">Outcome
+        <select class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none"><option>All outcomes</option><option>Done</option><option>Needs review</option><option>Blocked</option></select>
+      </label>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+
+    <div class="overflow-hidden rounded-xl bg-surface shadow-sm xl:col-span-7">
+      <div class="bg-surface-container-low px-4 py-3 text-xs font-semibold uppercase tracking-wider text-text-muted">Showing {{ rows.len() }} recent events</div>
+
+      <div class="hidden overflow-x-auto md:block">
+        <table class="w-full border-collapse text-left">
+          <thead>
+            <tr class="bg-surface-container text-xs uppercase tracking-wider text-text-muted">
+              <th class="px-4 py-3">When</th><th class="px-4 py-3">Who</th><th class="px-4 py-3">What</th><th class="px-4 py-3">Outcome</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border text-sm">
+            {% for row in rows %}
+            <tr class="cursor-pointer hover:bg-surface-container-low {% if row.selected %}bg-primary-soft/40 border-l-4 border-l-primary-container{% endif %}">
+              <td class="whitespace-nowrap px-4 py-3"><span class="block font-medium text-text">{{ row.when }}</span><span class="text-xs text-text-muted">{{ row.day }}</span></td>
+              <td class="px-4 py-3">
+                <div class="flex items-center gap-2">
+                  <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary">{{ row.initials }}</div>
+                  <div class="min-w-0"><p class="truncate font-semibold text-text">{{ row.actor }}</p><p class="truncate text-xs text-text-muted">{{ row.role }}</p></div>
+                </div>
+              </td>
+              <td class="px-4 py-3"><p class="font-semibold text-text">{{ row.action }}</p><p class="text-xs text-text-muted">{{ row.target }}</p></td>
+              <td class="px-4 py-3">{% include "audit/status_chip.html" %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="block divide-y divide-border md:hidden">
+        {% for row in rows %}
+        <div class="p-4 {% if row.selected %}bg-primary-soft/30 border-l-4 border-l-primary-container{% endif %}">
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <span class="text-xs text-text-muted">{{ row.when }}</span>
+            {% include "audit/status_chip.html" %}
+          </div>
+          <p class="text-sm font-semibold text-text">{{ row.action }}</p>
+          <p class="text-xs text-text-muted">{{ row.target }}</p>
+          <p class="mt-2 text-xs text-text-muted">By <strong class="text-text">{{ row.actor }}</strong> ({{ row.role }})</p>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="flex items-center justify-between bg-surface-container-low px-4 py-3">
+        <span class="text-sm text-text-muted">Page 1</span>
+        <div class="flex items-center gap-1">
+          <button class="h-11 rounded-lg bg-surface px-3 text-sm font-medium text-text-muted opacity-50" disabled type="button">Previous</button>
+          <button class="h-11 rounded-lg bg-surface px-3 text-sm font-medium text-text hover:bg-surface-container" type="button">Next</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-col overflow-hidden rounded-xl bg-surface shadow-md xl:col-span-5">
+      <div class="bg-sidebar p-4 text-white">
+        <span class="rounded bg-primary-container px-2 py-0.5 text-xs font-bold text-on-primary">{{ detail.event_number }}</span>
+        <h2 class="mt-2 font-title text-base font-semibold">{{ detail.title }}</h2>
+        <p class="text-xs opacity-70">{{ detail.when_full }}</p>
+      </div>
+      <div class="flex flex-col gap-4 p-4">
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div class="rounded-lg bg-surface-container-low p-3">
+            <span class="mb-1 block text-xs uppercase tracking-wider text-text-muted">Done by</span>
+            <p class="text-sm font-semibold text-text">{{ detail.actor }}</p><p class="text-xs text-text-muted">{{ detail.actor_role }}</p>
+          </div>
+          <div class="rounded-lg bg-surface-container-low p-3">
+            <span class="mb-1 block text-xs uppercase tracking-wider text-text-muted">Approved by</span>
+            <p class="text-sm font-semibold text-text">{{ detail.approver }}</p><p class="text-xs text-primary-dark">{{ detail.approver_note }}</p>
+          </div>
+        </div>
+
+        <div class="rounded-lg bg-surface-container-low p-3">
+          <span class="mb-1 block text-xs uppercase tracking-wider text-text-muted">Reason given</span>
+          <p class="rounded bg-surface p-2.5 text-sm italic text-text">"{{ detail.reason }}"</p>
+        </div>
+
+        <div>
+          <div class="mb-2 flex items-center justify-between">
+            <span class="flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-text"><span class="material-symbols-outlined text-[16px] text-primary-container">difference</span> What changed</span>
+            <span class="text-xs text-text-muted">{{ detail.changes.len() }} fields</span>
+          </div>
+          <div class="flex flex-col gap-2">
+            {% for c in detail.changes %}
+            <div class="overflow-hidden rounded-lg bg-surface-container-low">
+              <div class="px-3 py-1.5 text-xs font-bold text-text">{{ c.field }}</div>
+              <div class="grid grid-cols-2 gap-px">
+                <div class="bg-error-container/50 p-2.5"><span class="mb-0.5 block text-[11px] font-semibold uppercase text-error">Before</span><span class="text-sm text-text-muted line-through">{{ c.before }}</span></div>
+                <div class="bg-success/10 p-2.5"><span class="mb-0.5 block text-[11px] font-semibold uppercase text-success">After</span><span class="text-sm font-bold text-success">{{ c.after }}</span></div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
