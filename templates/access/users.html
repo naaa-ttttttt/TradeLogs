@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <nav aria-label="Breadcrumb" class="flex items-center gap-1 text-xs text-text-muted">
+    <a class="hover:text-primary-container" href="/settings">Settings</a>
+    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+    <span class="font-semibold text-text">Users and permissions</span>
+  </nav>
+
+  <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+    <div class="flex items-start gap-4">
+      <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-container text-on-primary shadow-sm">
+        <span class="material-symbols-outlined text-[28px]">admin_panel_settings</span>
+      </div>
+      <div>
+        <h1 class="font-title text-2xl font-semibold text-text">Users and permissions</h1>
+        <p class="max-w-2xl text-sm text-text-muted">Manage who has an account at {{ business_name }}, what they can do, and who has been invited.</p>
+      </div>
+    </div>
+    <button class="inline-flex h-11 shrink-0 items-center gap-1 self-start rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-dark lg:self-center" data-open-invite type="button">
+      <span class="material-symbols-outlined text-[18px]">person_add</span> Invite user
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="rounded-xl bg-surface p-4 shadow-sm">
+      <span class="text-xs uppercase tracking-wider text-text-muted">People with access</span>
+      <div class="mt-1 font-title text-3xl font-semibold text-text">{{ active_count }}</div>
+    </div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm">
+      <span class="text-xs uppercase tracking-wider text-text-muted">Pending invitations</span>
+      <div class="mt-1 font-title text-3xl font-semibold text-text">{{ invitations.len() }}</div>
+    </div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm">
+      <span class="text-xs uppercase tracking-wider text-text-muted">Deactivated</span>
+      <div class="mt-1 font-title text-3xl font-semibold text-text">{{ deactivated_count }}</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="flex flex-col items-stretch justify-between gap-4 rounded-t-xl bg-surface p-4 shadow-sm lg:flex-row lg:items-center">
+      <div class="flex items-center gap-1 overflow-x-auto">
+        <button aria-pressed="true" class="flex h-11 items-center gap-1 whitespace-nowrap rounded-lg px-4 text-sm font-semibold text-text-muted hover:bg-surface-container-low aria-pressed:bg-primary-container aria-pressed:text-on-primary" data-tab-button="users" type="button">
+          <span class="material-symbols-outlined text-[18px]">group</span> Users
+          <span class="rounded-full bg-surface-container px-2 text-[11px] text-text">{{ users.len() }}</span>
+        </button>
+        <button aria-pressed="false" class="flex h-11 items-center gap-1 whitespace-nowrap rounded-lg px-4 text-sm font-semibold text-text-muted hover:bg-surface-container-low aria-pressed:bg-primary-container aria-pressed:text-on-primary" data-tab-button="invites" type="button">
+          <span class="material-symbols-outlined text-[18px]">outgoing_mail</span> Pending invitations
+          <span class="rounded-full bg-accent-soft px-2 text-[11px] font-bold text-on-tertiary-fixed">{{ invitations.len() }}</span>
+        </button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2" data-user-filters>
+        <div class="relative flex min-w-[200px] flex-1 items-center sm:w-64 sm:flex-none">
+          <span class="material-symbols-outlined absolute left-3 text-[18px] text-text-muted">search</span>
+          <input class="h-11 w-full rounded-lg bg-surface-container-low pl-9 pr-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="user-search" placeholder="Search by name or email" type="text">
+        </div>
+        <select aria-label="Filter by access" class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none" id="access-filter">
+          <option value="all">All access types</option>
+          {% for option in access_options %}
+          <option value="{{ option }}">{{ option }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="rounded-b-xl bg-surface shadow-sm" data-tab-panel="users">
+      <div class="hidden overflow-x-auto md:block">
+        <table class="w-full border-collapse text-left">
+          <thead>
+            <tr class="bg-surface-container-low text-xs uppercase tracking-wider text-text-muted">
+              <th class="px-4 py-3">Name</th>
+              <th class="px-4 py-3">Job title</th>
+              <th class="px-4 py-3">Access</th>
+              <th class="px-4 py-3">Status</th>
+              <th class="px-4 py-3">Last sign-in</th>
+              <th class="px-4 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="text-sm text-text">
+            {% for u in users %}
+            <tr class="hover:bg-surface-container-low/60 {% if !u.active %}opacity-70{% endif %}" data-access="{{ u.access }}" data-user-row>
+              <td class="px-4 py-3">
+                <div class="flex items-center gap-3">
+                  <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft font-title text-sm font-semibold text-primary">{{ u.initials }}</div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1">
+                      <span class="font-title font-semibold {% if !u.active %}line-through{% endif %}">{{ u.name }}</span>
+                      {% if u.is_you %}<span class="rounded bg-primary-soft px-1.5 text-[11px] font-bold text-primary">YOU</span>{% endif %}
+                    </div>
+                    <span class="block truncate text-xs text-text-muted">{{ u.email }} • {{ u.phone }}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="px-4 py-3">{{ u.job_title }}</td>
+              <td class="px-4 py-3"><span class="rounded-full bg-surface-container px-2.5 py-1 text-xs font-medium text-on-surface-variant">{{ u.access }}</span></td>
+              <td class="px-4 py-3">
+                {% if u.active %}
+                <span class="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success"><span class="h-1.5 w-1.5 rounded-full bg-success"></span> Active</span>
+                {% else %}
+                <span class="inline-flex items-center gap-1 rounded-full bg-surface-container px-2 py-0.5 text-xs font-medium text-text-muted"><span class="h-1.5 w-1.5 rounded-full bg-outline"></span> Deactivated</span>
+                {% endif %}
+              </td>
+              <td class="px-4 py-3 text-text-muted">{{ u.last_sign_in }}</td>
+              <td class="px-4 py-3 text-right">
+                <div class="flex items-center justify-end gap-1">
+                  {% if u.is_you %}
+                  <span class="p-2 text-text-muted" title="Your own owner access cannot be changed here"><span class="material-symbols-outlined text-[18px]">lock</span></span>
+                  {% else if u.active %}
+                  <a aria-label="Edit permissions for {{ u.name }}" class="rounded-lg p-2 text-text-muted hover:bg-surface-container hover:text-primary" href="/settings/users/permissions" title="Edit permissions"><span class="material-symbols-outlined text-[18px]">edit</span></a>
+                  <button aria-label="Deactivate {{ u.name }}" class="rounded-lg p-2 text-text-muted hover:bg-surface-container hover:text-error" title="Deactivate" type="button"><span class="material-symbols-outlined text-[18px]">person_off</span></button>
+                  {% else %}
+                  <button aria-label="Reactivate {{ u.name }}" class="rounded-lg p-2 text-text-muted hover:bg-surface-container hover:text-success" title="Reactivate" type="button"><span class="material-symbols-outlined text-[18px]">lock_open</span></button>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-col gap-4 p-4 md:hidden">
+        {% for u in users %}
+        <div class="flex flex-col gap-2 rounded-xl bg-surface-container-low p-4 {% if !u.active %}opacity-70{% endif %}" data-access="{{ u.access }}" data-user-row>
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex min-w-0 items-center gap-3">
+              <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-soft font-title font-semibold text-primary">{{ u.initials }}</div>
+              <div class="min-w-0">
+                <span class="block font-title font-semibold text-text">{{ u.name }}{% if u.is_you %} (you){% endif %}</span>
+                <span class="block truncate text-xs text-text-muted">{{ u.email }}</span>
+              </div>
+            </div>
+            {% if u.active %}
+            <span class="rounded-full bg-success/15 px-2 py-0.5 text-[11px] font-semibold text-success">Active</span>
+            {% else %}
+            <span class="rounded-full bg-surface-container px-2 py-0.5 text-[11px] font-semibold text-text-muted">Deactivated</span>
+            {% endif %}
+          </div>
+          <div class="flex items-center justify-between text-xs text-text-muted">
+            <span>{{ u.job_title }} • Access: <strong class="text-text">{{ u.access }}</strong></span>
+            <span>{{ u.last_sign_in }}</span>
+          </div>
+          {% if u.active && !u.is_you %}
+          <div class="grid grid-cols-2 gap-2">
+            <a class="flex min-h-[44px] items-center justify-center gap-1 rounded-lg bg-surface text-sm font-semibold text-text shadow-sm" href="/settings/users/permissions"><span class="material-symbols-outlined text-[16px] text-primary">edit</span> Edit access</a>
+            <button class="flex min-h-[44px] items-center justify-center gap-1 rounded-lg bg-surface text-sm font-semibold text-error shadow-sm" type="button"><span class="material-symbols-outlined text-[16px]">person_off</span> Deactivate</button>
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="px-4 py-3 text-xs text-text-muted">Showing {{ users.len() }} people</div>
+    </div>
+
+    <div class="hidden rounded-b-xl bg-surface shadow-sm" data-tab-panel="invites">
+      <div class="flex items-start gap-3 bg-accent-soft/50 p-4">
+        <span class="material-symbols-outlined shrink-0 text-[24px] text-warning">info</span>
+        <p class="text-sm text-on-surface-variant">How invitations are sent and how long they last is not decided yet. This tab shows the layout only.</p>
+      </div>
+      <div class="flex flex-col divide-y divide-border">
+        {% for i in invitations %}
+        <div class="flex flex-col justify-between gap-3 p-4 md:flex-row md:items-center">
+          <div class="flex min-w-0 items-center gap-3">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-bold text-on-tertiary-fixed">{{ i.initials }}</div>
+            <div class="min-w-0">
+              <span class="block truncate font-title font-semibold text-text">{{ i.email }}</span>
+              <span class="block text-xs text-text-muted">{{ i.phone }} • {{ i.job_title }} • Access: {{ i.access }}</span>
+              <span class="block text-xs text-text-muted">Invited by {{ i.invited_by }} • Sent {{ i.sent }}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="flex h-11 items-center gap-1 rounded-lg bg-surface-container-low px-4 text-sm font-semibold text-primary hover:bg-primary-soft/40" type="button"><span class="material-symbols-outlined text-[16px]">refresh</span> Resend</button>
+            <button class="flex h-11 items-center gap-1 rounded-lg bg-surface-container-low px-4 text-sm font-medium text-text-muted hover:bg-error-container hover:text-error" type="button"><span class="material-symbols-outlined text-[16px]">close</span> Revoke</button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div aria-labelledby="invite-title" aria-modal="true" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 p-4" id="invite-modal" role="dialog">
+    <div class="w-full max-w-lg rounded-2xl bg-surface p-6 shadow-xl">
+      <div class="mb-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-title text-base font-semibold text-text" id="invite-title">Invite a team member</h3>
+          <p class="text-sm text-text-muted">They will be added to {{ business_name }}.</p>
+        </div>
+        <button aria-label="Close" class="flex h-11 w-11 items-center justify-center rounded-lg text-text-muted hover:bg-surface-container-low" data-close-invite type="button"><span class="material-symbols-outlined text-[20px]">close</span></button>
+      </div>
+      <form class="flex flex-col gap-4" id="invite-form">
+        <label class="flex flex-col gap-1 text-xs font-semibold text-text">Full name
+          <input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-primary-container" placeholder="e.g. Samuel Adeleke" required type="text">
+        </label>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label class="flex flex-col gap-1 text-xs font-semibold text-text">Email
+            <input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-primary-container" placeholder="name@example.com" type="email">
+          </label>
+          <label class="flex flex-col gap-1 text-xs font-semibold text-text">Phone number
+            <input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-primary-container" placeholder="+234 800 000 0000" type="tel">
+          </label>
+        </div>
+        <label class="flex flex-col gap-1 text-xs font-semibold text-text">Job title
+          <input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-primary-container" placeholder="e.g. Cashier" type="text">
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-semibold text-text">Starting access
+          <select class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-primary-container">
+            {% for option in access_options %}<option>{{ option }}</option>{% endfor %}
+          </select>
+          <span class="text-xs font-normal text-text-muted">You can change each permission after they are added.</span>
+        </label>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button class="h-11 rounded-lg px-4 text-sm font-medium text-text hover:bg-surface-container-low" data-close-invite type="button">Cancel</button>
+          <button class="flex h-11 items-center gap-1 rounded-lg bg-primary-container px-6 text-sm font-semibold text-on-primary hover:bg-primary-dark" type="submit"><span class="material-symbols-outlined text-[18px]">send</span> Send invitation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+<script src="/static/js/users.js" defer></script>
+{% endblock %}
