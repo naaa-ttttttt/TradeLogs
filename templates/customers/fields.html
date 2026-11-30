@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Customer fields · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <div class="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+    <div class="flex flex-col gap-1">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-1 text-xs text-text-muted">
+        <a class="hover:text-primary-container" href="/customers">Customers</a>
+        <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+        <span class="font-semibold text-text">Customer fields</span>
+      </nav>
+      <div class="mt-1 flex items-start gap-3">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-container text-on-primary shadow-sm"><span class="material-symbols-outlined text-[26px]">tune</span></div>
+        <div>
+          <h1 class="font-title text-2xl font-semibold text-text">Customer fields</h1>
+          <p class="max-w-2xl text-sm text-text-muted">Add the extra details your business wants to keep for each customer. They appear on the customer profile and the add customer page.</p>
+        </div>
+      </div>
+    </div>
+    <button class="flex h-11 shrink-0 items-center gap-1 self-start rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-dark md:self-center" id="add-field-button" type="button"><span class="material-symbols-outlined text-[18px]">add</span> Add field</button>
+  </div>
+
+  <div class="flex items-start gap-3 rounded-xl bg-accent-soft p-4 shadow-sm">
+    <span class="material-symbols-outlined mt-0.5 text-[22px] text-tertiary">shield</span>
+    <p class="text-sm text-text-muted"><strong class="text-text">Do not use these fields for medical or health information.</strong> Clinical details are never kept in the ordinary customer record.</p>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs uppercase tracking-wider text-text-muted">Fields</span><div class="mt-1 font-title text-3xl font-semibold text-text">{{ fields.len() }}</div></div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs uppercase tracking-wider text-text-muted">Shown on forms</span><div class="mt-1 font-title text-3xl font-semibold text-text">{{ shown_count }}</div></div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs uppercase tracking-wider text-text-muted">Hidden</span><div class="mt-1 font-title text-3xl font-semibold text-text">{{ hidden_count }}</div><span class="text-xs text-text-muted">Their answers are kept</span></div>
+  </div>
+
+  <div class="flex flex-col divide-y divide-border overflow-hidden rounded-xl bg-surface shadow-sm">
+    {% for f in fields %}
+    <div class="flex flex-col justify-between gap-3 p-4 md:flex-row md:items-center">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-semibold text-text">{{ f.label }}</span>
+          {% if f.required %}<span class="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-tertiary">Required</span>{% endif %}
+          <span class="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-medium text-primary-dark">{{ f.kind_label }}{% if f.kind == "dropdown" %} ({{ f.options.len() }} choices){% endif %}</span>
+          <span class="rounded-full bg-surface-container px-2 py-0.5 text-[11px] font-semibold text-text-muted {% if f.visible %}hidden{% endif %}" data-hidden-badge>Hidden, answers kept</span>
+        </div>
+        <p class="text-xs text-text-muted">{{ f.hint }}</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-xs text-text-muted">Show on forms</span>
+        <button aria-label="Show {{ f.label }} on forms" aria-pressed="{% if f.visible %}true{% else %}false{% endif %}" class="group relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full bg-surface-variant p-0.5 transition-colors aria-pressed:bg-primary-container" data-visible-toggle type="button">
+          <span class="inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform group-aria-pressed:translate-x-5"></span>
+        </button>
+        <button aria-label="Edit {{ f.label }}" class="flex h-11 w-11 items-center justify-center rounded-lg text-text-muted hover:bg-surface-container hover:text-primary-container" data-edit-field data-kind="{{ f.kind }}" data-label="{{ f.label }}" type="button"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="text-xs text-text-muted">Hiding a field never deletes what customers already answered. The order of fields is not editable yet.</p>
+
+  <div aria-labelledby="drawer-title" aria-modal="true" class="fixed inset-0 z-[60] hidden justify-end bg-black/50" id="field-drawer" role="dialog">
+    <div class="flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto bg-surface shadow-2xl">
+      <div class="flex items-start justify-between p-6">
+        <div>
+          <h2 class="font-title text-xl font-semibold text-text" id="drawer-title">Add custom field</h2>
+          <p class="mt-1 text-sm text-text-muted">A new detail for customer profiles and forms.</p>
+        </div>
+        <button aria-label="Close" class="flex h-11 w-11 items-center justify-center rounded-lg text-text-muted hover:bg-surface-container-low" data-close-drawer-fields type="button"><span class="material-symbols-outlined text-[20px]">close</span></button>
+      </div>
+      <div class="flex flex-1 flex-col gap-6 px-6 pb-6">
+        <label class="flex flex-col gap-1 text-xs font-semibold text-text">Field name <span class="font-normal text-text-muted">Required</span>
+          <input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-normal text-text outline-none focus:ring-2 focus:ring-primary-container" id="field-label" placeholder="For example Delivery day" type="text">
+        </label>
+        <div class="flex flex-col gap-2">
+          <span class="text-xs font-semibold text-text">Type of answer</span>
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {% for k in kinds %}
+            <button aria-pressed="false" class="flex flex-col items-start rounded-xl bg-surface-container-low p-3 text-left hover:bg-surface-container aria-pressed:bg-primary-soft aria-pressed:ring-2 aria-pressed:ring-primary-container" data-kind-button="{{ k.key }}" type="button">
+              <span class="material-symbols-outlined text-[20px] text-text-muted">{{ k.icon }}</span>
+              <span class="mt-1 text-sm font-semibold text-text">{{ k.label }}</span>
+              <span class="text-[11px] text-text-muted">{{ k.hint }}</span>
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+        <label class="hidden flex-col gap-1 rounded-xl bg-surface-container-low p-4 text-xs font-semibold text-text" id="options-box">Choices, one per line
+          <textarea class="rounded-lg bg-surface p-3 text-sm font-normal text-text outline-none focus:ring-2 focus:ring-primary-container" rows="4">Monday
+Tuesday
+Thursday</textarea>
+        </label>
+        <label class="flex items-center justify-between gap-4 rounded-xl bg-surface-container-low p-4">
+          <span><span class="block text-sm font-semibold text-text">Required</span><span class="text-xs text-text-muted">A customer cannot be saved without it.</span></span>
+          <input class="h-5 w-5 rounded" type="checkbox">
+        </label>
+        <div class="flex items-start gap-2 rounded-xl bg-accent-soft/70 p-3">
+          <span class="material-symbols-outlined mt-0.5 text-[18px] text-tertiary">info</span>
+          <p class="text-xs text-text-muted"><strong class="text-text">Privacy:</strong> do not collect medical or health information in a customer field.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 p-4">
+        <button class="h-11 rounded-lg bg-surface-container px-5 text-sm font-semibold text-text hover:bg-surface-container-high" data-close-drawer-fields type="button">Cancel</button>
+        <button class="flex h-11 items-center gap-1 rounded-lg bg-primary-container px-6 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-dark" data-close-drawer-fields type="button"><span class="material-symbols-outlined text-[18px]">save</span> Save field</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script src="/static/js/custom_fields.js" defer></script>
+{% endblock %}
