@@ -1,0 +1,45 @@
+<header class="fixed top-0 left-0 right-0 md:left-[72px] xl:left-[260px] h-16 bg-surface border-b border-border z-40 flex items-center justify-between px-md md:px-lg">
+
+  <div class="flex items-center gap-sm min-w-0">
+    <!-- opens the drawer on phone only -->
+    <button type="button" data-open-drawer aria-label="Open menu" class="md:hidden h-11 w-11 flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container">
+      <span class="material-symbols-outlined text-[24px]">menu</span>
+    </button>
+
+    <div class="relative hidden sm:flex items-center w-72">
+      <span class="material-symbols-outlined absolute left-3 text-text-muted text-[20px]">search</span>
+      <input type="text" placeholder="Search records, sales, staff..." class="w-full h-10 pl-10 pr-4 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface placeholder:text-text-muted outline-none focus:ring-2 focus:ring-primary-container">
+    </div>
+  </div>
+
+  <div class="flex items-center gap-xs">
+    {% include "partials/theme_menu.html" %}
+
+    <!-- approvals inbox -->
+    <div class="relative">
+      <button type="button" aria-label="Approvals" class="h-11 w-11 flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container">
+        <span class="material-symbols-outlined text-[20px]">task_alt</span>
+      </button>
+      <span class="absolute top-1.5 right-1.5 h-4 w-4 rounded-full bg-primary-container text-on-primary font-label text-[10px] flex items-center justify-center font-bold">3</span>
+    </div>
+
+    <!-- notifications -->
+    <div class="relative">
+      <button type="button" aria-label="Notifications" class="h-11 w-11 flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container">
+        <span class="material-symbols-outlined text-[20px]">notifications</span>
+      </button>
+      <span class="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-accent ring-2 ring-surface"></span>
+    </div>
+
+    <div class="h-6 w-px bg-border mx-xs"></div>
+
+    <!-- signed in user -->
+    <div class="flex items-center gap-sm pl-xs">
+      <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label text-label font-bold">AO</div>
+      <div class="hidden md:flex flex-col text-left">
+        <span class="font-body-sm text-body-sm font-semibold text-text">Adaeze Obi</span>
+        <span class="font-label text-label text-text-muted">Owner</span>
+      </div>
+    </div>
+  </div>
+</header>

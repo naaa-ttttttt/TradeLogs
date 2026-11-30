@@ -1,0 +1,20 @@
+<div class="relative">
+  <button type="button" data-menu-button="theme-menu" aria-label="Change theme" class="p-sm rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors flex items-center">
+    <span id="theme-current-icon" class="material-symbols-outlined text-[20px]">computer</span>
+  </button>
+
+  <div id="theme-menu" data-menu class="hidden absolute right-0 mt-2 w-40 rounded-xl bg-surface border border-border shadow-lg p-xs z-50">
+    <button type="button" data-theme-choice="light" aria-pressed="false" class="w-full h-11 px-md rounded-lg flex items-center gap-sm text-body-md font-body-md text-text hover:bg-surface-container-low aria-pressed:bg-primary-soft aria-pressed:text-primary">
+      <span class="material-symbols-outlined text-[20px]">light_mode</span>
+      <span>Light</span>
+    </button>
+    <button type="button" data-theme-choice="dark" aria-pressed="false" class="w-full h-11 px-md rounded-lg flex items-center gap-sm text-body-md font-body-md text-text hover:bg-surface-container-low aria-pressed:bg-primary-soft aria-pressed:text-primary">
+      <span class="material-symbols-outlined text-[20px]">dark_mode</span>
+      <span>Dark</span>
+    </button>
+    <button type="button" data-theme-choice="system" aria-pressed="false" class="w-full h-11 px-md rounded-lg flex items-center gap-sm text-body-md font-body-md text-text hover:bg-surface-container-low aria-pressed:bg-primary-soft aria-pressed:text-primary">
+      <span class="material-symbols-outlined text-[20px]">computer</span>
+      <span>System</span>
+    </button>
+  </div>
+</div>

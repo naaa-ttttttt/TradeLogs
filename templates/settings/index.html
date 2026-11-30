@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+
+{% block title %}Organisation settings · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col w-full gap-lg pb-12">
+
+  <!-- title and save -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-md">
+    <div class="flex items-start gap-md">
+      <div class="w-12 h-12 rounded-xl bg-primary-container flex items-center justify-center text-on-primary shadow-sm shrink-0">
+        <span class="material-symbols-outlined text-[26px]">corporate_fare</span>
+      </div>
+      <div class="flex flex-col min-w-0">
+        <h1 class="font-headline-lg text-headline-lg text-text tracking-tight">Organisation settings</h1>
+        <p class="font-body-md text-body-md text-text-muted max-w-2xl">Manage your organisation profile, receipt layout and debt reminders.</p>
+      </div>
+    </div>
+    <button type="button" onclick="saveAllChanges()" class="h-11 px-lg rounded-lg bg-primary-container hover:bg-primary-dark text-on-primary font-label text-label font-semibold shadow-sm flex items-center justify-center gap-xs self-start md:self-auto">
+      <span class="material-symbols-outlined text-[18px]">check</span>
+      <span id="save-label">Save changes</span>
+    </button>
+  </div>
+
+  <!-- tabs -->
+  <div class="bg-surface rounded-xl p-xs shadow-sm flex items-center gap-xs overflow-x-auto">
+    <button type="button" data-tab-button="profile" onclick="switchTab('profile')" aria-pressed="true" class="h-11 shrink-0 flex items-center gap-sm px-lg rounded-lg font-label text-label text-text-muted hover:text-text hover:bg-surface-container aria-pressed:bg-primary-container aria-pressed:text-on-primary transition-colors">
+      <span class="material-symbols-outlined text-[18px]">badge</span><span>Profile</span>
+    </button>
+    <button type="button" data-tab-button="receipts" onclick="switchTab('receipts')" aria-pressed="false" class="h-11 shrink-0 flex items-center gap-sm px-lg rounded-lg font-label text-label text-text-muted hover:text-text hover:bg-surface-container aria-pressed:bg-primary-container aria-pressed:text-on-primary transition-colors">
+      <span class="material-symbols-outlined text-[18px]">receipt_long</span><span>Receipts</span>
+    </button>
+    <button type="button" data-tab-button="reminders" onclick="switchTab('reminders')" aria-pressed="false" class="h-11 shrink-0 flex items-center gap-sm px-lg rounded-lg font-label text-label text-text-muted hover:text-text hover:bg-surface-container aria-pressed:bg-primary-container aria-pressed:text-on-primary transition-colors">
+      <span class="material-symbols-outlined text-[18px]">notifications_active</span><span>Debt reminders</span>
+    </button>
+  </div>
+
+  <!-- tab 1: profile -->
+  <div data-tab-panel="profile" class="flex flex-col gap-lg">
+
+    <div class="bg-surface rounded-xl p-lg shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-lg">
+      <div class="flex items-center gap-lg">
+        <div class="w-24 h-24 rounded-2xl bg-gradient-to-br from-stat-gradient-navy-start to-primary-dark flex items-center justify-center text-white shadow-md shrink-0">
+          <span class="font-headline-md text-headline-md font-bold tracking-wider text-accent">{{ organisation_initials }}</span>
+        </div>
+        <div class="flex flex-col gap-xs">
+          <span class="font-title text-title text-text">Organisation logo</span>
+          <p class="font-body-sm text-body-sm text-text-muted max-w-md">Shown on receipts and shared links.</p>
+          <div class="flex items-center gap-sm pt-xs">
+            <button type="button" class="h-11 md:h-8 px-md rounded-lg bg-surface-container-low hover:bg-surface-container text-text font-label text-label">Upload new logo</button>
+            <button type="button" class="h-11 md:h-8 px-sm rounded-lg text-error hover:bg-error-container/20 font-label text-label">Remove</button>
+          </div>
+        </div>
+      </div>
+      <div class="bg-surface-container-low rounded-xl p-md flex items-center gap-md lg:max-w-sm">
+        <span class="material-symbols-outlined text-secondary text-[22px]">image</span>
+        <span class="font-body-sm text-body-sm text-text-muted">PNG, JPG or SVG. Up to 2MB. A square image about 400×400px works best.</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-lg">
+      <div class="xl:col-span-8 flex flex-col gap-lg">
+
+        <div class="bg-surface rounded-xl p-lg shadow-sm flex flex-col gap-md">
+          <div class="flex items-center gap-xs">
+            <span class="material-symbols-outlined text-primary text-[20px]">domain</span>
+            <h2 class="font-title text-title text-text">Organisation details</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+            <div class="flex flex-col gap-xs">
+              <label for="org-name" class="font-label text-label text-text font-medium">Organisation name</label>
+              <input id="org-name" type="text" value="{{ organisation_name }}" class="h-11 px-md rounded-lg bg-surface-container-low border border-border text-text font-body-md text-body-md outline-none focus:ring-2 focus:ring-primary-container">
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="org-category" class="font-label text-label text-text font-medium">Business type</label>
+              <select id="org-category" class="h-11 px-md rounded-lg bg-surface-container-low border border-border text-text font-body-md text-body-md outline-none focus:ring-2 focus:ring-primary-container">
+                {% for category in categories %}<option{% if category.selected %} selected{% endif %}>{{ category.name }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="flex flex-col gap-xs md:col-span-2">
+              <label for="org-address" class="font-label text-label text-text font-medium">Address</label>
+              <input id="org-address" type="text" value="{{ address }}" class="h-11 px-md rounded-lg bg-surface-container-low border border-border text-text font-body-md text-body-md outline-none focus:ring-2 focus:ring-primary-container">
+              <span class="font-body-sm text-body-sm text-text-muted">Printed on receipts.</span>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="org-phone" class="font-label text-label text-text font-medium">Phone number</label>
+              <input id="org-phone" type="tel" value="{{ phone }}" class="h-11 px-md rounded-lg bg-surface-container-low border border-border text-text font-body-md text-body-md outline-none focus:ring-2 focus:ring-primary-container">
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="org-email" class="font-label text-label text-text font-medium">Email</label>
+              <input id="org-email" type="email" value="{{ email }}" class="h-11 px-md rounded-lg bg-surface-container-low border border-border text-text font-body-md text-body-md outline-none focus:ring-2 focus:ring-primary-container">
+            </div>
+          </div>
+        </div>
+
+        <!-- sensitive area, needs a PIN -->
+        <div class="bg-surface rounded-xl p-lg shadow-sm flex flex-col gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-xs">
+              <span class="material-symbols-outlined text-warning text-[22px]">shield_lock</span>
+              <h2 class="font-title text-title text-text">Bank details</h2>
+            </div>
+            <span class="inline-flex items-center gap-xs px-2.5 py-1 rounded-full bg-accent-soft text-on-tertiary-fixed font-label text-label font-semibold">
+              <span class="material-symbols-outlined text-[14px]">lock</span>Needs PIN
+            </span>
+          </div>
+          <p class="font-body-sm text-body-sm text-text-muted">Changing bank details needs your PIN. Every change is recorded in the audit log.</p>
+          <div class="relative flex items-center">
+            <input type="text" readonly value="Hidden until unlocked" class="w-full h-11 px-md rounded-lg bg-surface-container-high text-on-surface-variant font-body-md text-body-md outline-none cursor-not-allowed">
+            <button type="button" onclick="requestPinUnlock()" class="absolute right-2 h-9 px-3 rounded bg-surface hover:bg-surface-container font-label text-label text-text font-medium flex items-center gap-1">
+              <span class="material-symbols-outlined text-[16px] text-warning">key</span>Unlock
+            </button>
+          </div>
+          <p id="pin-note" class="hidden font-body-sm text-body-sm text-text-muted">PIN checking comes with the backend.</p>
+        </div>
+      </div>
+
+      <div class="xl:col-span-4 flex flex-col gap-lg">
+        <div class="bg-surface rounded-xl p-lg shadow-sm flex flex-col gap-md">
+          <span class="font-title text-title text-text">Owner</span>
+          <div class="flex items-center gap-sm p-sm rounded-lg bg-surface-container-low">
+            <div class="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label text-label font-bold shrink-0">AO</div>
+            <div class="flex flex-col min-w-0">
+              <span class="font-body-sm text-body-sm text-text font-semibold truncate">Adaeze Obi</span>
+              <span class="font-label text-label text-text-muted">Owner</span>
+            </div>
+          </div>
+          <p class="font-body-sm text-body-sm text-text-muted">The owner can change settings and see every audit record.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- tab 2: receipts -->
+  <div data-tab-panel="receipts" class="hidden">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-lg items-start">
+
+      <div class="xl:col-span-7 flex flex-col gap-lg">
+        <div class="bg-surface rounded-xl p-lg shadow-sm flex flex-col gap-md">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-xs">
+              <span class="material-symbols-outlined text-primary text-[22px]">tune</span>
+              <h2 class="font-title text-title text-text">Receipt layout</h2>
+            </div>
+            <span class="font-label text-label text-text-muted">Live preview below or on the right</span>
+          </div>
+
+          <label class="flex items-center justify-between gap-md p-sm min-h-[44px] rounded-lg bg-surface-container-low cursor-pointer hover:bg-surface-container">
+            <div class="flex flex-col">
+              <span class="font-body-md text-body-md text-text font-medium">Show logo on receipts</span>
+              <span class="font-body-sm text-body-sm text-text-muted">Appears at the top of each receipt</span>
+            </div>
+            <input id="toggle-logo" type="checkbox" checked onchange="syncReceipt()" class="w-5 h-5 rounded">
+          </label>
+
+          <div class="flex flex-col gap-xs">
+            <label for="input-store-name" class="font-label text-label text-text font-medium">Name on receipt</label>
+            <input id="input-store-name" type="text" value="{{ organisation_name }}" oninput="syncReceipt()" class="h-11 px-md rounded-lg bg-surface-container-low border border-border text-text font-body-md text-body-md outline-none focus:ring-2 focus:ring-primary-container">
+          </div>
+          <div class="flex flex-col gap-xs">
+            <label for="input-welcome" class="font-label text-label text-text font-medium">Welcome message</label>
+            <input id="input-welcome" type="text" value="{{ welcome_message }}" oninput="syncReceipt()" class="h-11 px-md rounded-lg bg-surface-container-low border border-border text-text font-body-md text-body-md outline-none focus:ring-2 focus:ring-primary-container">
+          </div>
+          <div class="flex flex-col gap-xs">
+            <label for="input-footer-note" class="font-label text-label text-text font-medium">Footer note</label>
+            <textarea id="input-footer-note" rows="3" oninput="syncReceipt()" class="p-md rounded-lg bg-surface-container-low border border-border text-text font-body-md text-body-md outline-none focus:ring-2 focus:ring-primary-container">{{ footer_note }}</textarea>
+            <span class="font-body-sm text-body-sm text-text-muted">For example your returns policy or a support number.</span>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label text-text font-medium">Paper size</span>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-sm">
+              <button type="button" aria-pressed="true" class="min-h-[48px] rounded-lg bg-surface-container-low text-text font-label text-label flex flex-col items-center justify-center border-2 border-transparent aria-pressed:border-primary-container aria-pressed:bg-primary-soft aria-pressed:text-primary"><span>80mm</span><span class="text-[10px] font-normal">Counter printer</span></button>
+              <button type="button" aria-pressed="false" class="min-h-[48px] rounded-lg bg-surface-container-low text-text font-label text-label flex flex-col items-center justify-center border-2 border-transparent aria-pressed:border-primary-container aria-pressed:bg-primary-soft aria-pressed:text-primary"><span>58mm</span><span class="text-[10px] font-normal">Small printer</span></button>
+              <button type="button" aria-pressed="false" class="min-h-[48px] rounded-lg bg-surface-container-low text-text font-label text-label flex flex-col items-center justify-center border-2 border-transparent aria-pressed:border-primary-container aria-pressed:bg-primary-soft aria-pressed:text-primary"><span>A4</span><span class="text-[10px] font-normal">Full page</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- receipt preview, stays in view on desktop -->
+      <div class="xl:col-span-5 flex flex-col gap-md xl:sticky xl:top-20">
+        <div class="flex items-center gap-xs px-xs">
+          <span class="material-symbols-outlined text-text-muted text-[18px]">print</span>
+          <span class="font-title text-title text-text">Receipt preview</span>
+        </div>
+        <div class="bg-white text-slate-900 rounded-lg shadow-xl p-6 mx-auto w-full max-w-sm font-mono select-none">
+          <div class="flex flex-col items-center text-center gap-1 pb-3">
+            <div id="preview-logo-box" class="w-12 h-12 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs tracking-wider mb-1">{{ organisation_initials }}</div>
+            <div id="preview-store-name" class="font-bold text-base tracking-wide uppercase">{{ organisation_name }}</div>
+            <div class="text-[11px] leading-tight text-slate-500 font-sans">{{ address }}<br>Tel: {{ phone }}</div>
+            <div id="preview-welcome-text" class="text-[11px] font-sans italic pt-1 font-semibold text-blue-700 border-t border-dashed border-slate-300 w-full mt-2">{{ welcome_message }}</div>
+          </div>
+          <div class="text-[10px] font-sans text-slate-500 flex justify-between py-1 border-y border-dashed border-slate-300 mb-3">
+            <span>30 Nov 2026, 14:32</span><span>Receipt #TR-8492</span>
+          </div>
+          <div class="flex flex-col gap-1 text-[11px] font-sans pb-3 border-b border-dashed border-slate-300">
+            <div class="flex justify-between font-semibold"><span>2 x Ankara fabric</span><span>₦9,000</span></div>
+            <div class="text-[10px] text-slate-500 pl-2">₦4,500 each</div>
+            <div class="flex justify-between font-semibold pt-1"><span>1 x Sewing service</span><span>₦35,000</span></div>
+          </div>
+          <div class="flex flex-col gap-1 text-[11px] font-sans py-2 border-b border-dashed border-slate-300">
+            <div class="flex justify-between text-base font-bold"><span>TOTAL</span><span>₦44,000</span></div>
+            <div class="flex justify-between text-slate-500"><span>Paid</span><span>₦30,000</span></div>
+            <div class="flex justify-between text-slate-500"><span>Balance owed</span><span>₦14,000</span></div>
+          </div>
+          <div id="preview-footer-note" class="text-[10px] text-center text-slate-500 font-sans leading-tight pt-3">{{ footer_note }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- tab 3: debt reminders -->
+  <div data-tab-panel="reminders" class="hidden">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-lg">
+
+      <div class="xl:col-span-8 flex flex-col gap-lg">
+        <div class="bg-surface rounded-xl p-lg shadow-sm flex flex-col gap-md">
+          <div class="flex items-start justify-between gap-md">
+            <div class="flex items-start gap-md">
+              <div class="w-10 h-10 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]">sms</span>
+              </div>
+              <div class="flex flex-col">
+                <h2 class="font-title text-title text-text">Automatic debt reminders</h2>
+                <p class="font-body-sm text-body-sm text-text-muted">Customers get a text message before and on the day their payment is due.</p>
+              </div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0 min-h-[44px]">
+              <input type="checkbox" checked class="sr-only peer">
+              <div class="w-11 h-6 bg-surface-container-high rounded-full peer peer-checked:bg-primary-container after:content-[''] after:absolute after:top-[14px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
+            </label>
+          </div>
+
+          <div class="p-md rounded-xl bg-surface-container-low flex items-start gap-md">
+            <span class="material-symbols-outlined text-primary text-[22px] shrink-0">schedule</span>
+            <div class="flex flex-col">
+              <span class="font-label text-label text-text font-semibold">When messages go out</span>
+              <p class="font-body-sm text-body-sm text-text-muted">3 days before the due date, and on the due date. After that, you follow up by phone from the overdue list.</p>
+            </div>
+          </div>
+
+          <label class="flex items-start gap-md p-md min-h-[44px] rounded-lg bg-surface-container-low cursor-pointer hover:bg-surface-container">
+            <input type="checkbox" checked class="w-5 h-5 rounded mt-0.5">
+            <div class="flex flex-col">
+              <span class="font-body-md text-body-md text-text font-medium">Send reminders by SMS</span>
+              <span class="font-body-sm text-body-sm text-text-muted">The SMS provider has not been chosen yet.</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="xl:col-span-4 flex flex-col gap-md">
+        <span class="font-title text-title text-text">What the customer sees</span>
+        <div class="bg-surface rounded-2xl shadow-md p-md flex flex-col gap-sm">
+          <div class="flex items-center gap-sm pb-2 border-b border-border">
+            <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-bold text-xs shrink-0">{{ organisation_initials }}</div>
+            <span class="font-label text-label text-text font-semibold">{{ organisation_name }}</span>
+          </div>
+          <div class="bg-surface-container-low rounded-xl p-md flex flex-col gap-xs">
+            <p class="text-[12px] leading-relaxed text-on-surface-variant font-sans">Dear Alhaji Bello, your balance of <strong>₦14,000</strong> at {{ organisation_name }} is due in 3 days (3 Dec 2026). Please pay or call {{ phone }}.</p>
+            <span class="text-[10px] text-text-muted self-end">Example message</span>
+          </div>
+        </div>
+        <p class="font-body-sm text-body-sm text-text-muted">The final wording is still to be decided.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pt-md border-t border-border flex items-center gap-sm">
+    <span class="material-symbols-outlined text-text-muted text-[18px]">access_time</span>
+    <span class="font-body-sm text-body-sm text-text-muted">Last saved {{ last_saved }}</span>
+  </div>
+</div>
+
+<script src="/static/js/settings.js"></script>
+{% endblock %}

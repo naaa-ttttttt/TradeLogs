@@ -1,0 +1,81 @@
+/* theme colours: each colour is stored as three numbers (r g b)
+   so tailwind can still add opacity like bg-primary/20 */
+
+:root {
+  --c-background: 243 246 251;
+  --c-surface: 255 255 255;
+  --c-surface-low: 241 244 249;
+  --c-surface-mid: 235 238 243;
+  --c-surface-high: 229 232 237;
+
+  --c-text: 15 31 61;
+  --c-muted: 100 116 139;
+  --c-border: 226 232 240;
+  --c-on-surface: 24 28 32;
+  --c-on-surface-soft: 67 70 85;
+
+  --c-primary: 37 99 235;
+  --c-primary-dark: 29 78 216;
+  --c-primary-soft: 219 234 254;
+  --c-on-primary: 255 255 255;
+
+  --c-accent: 255 197 49;
+  --c-accent-soft: 255 244 209;
+  --c-on-accent: 37 26 0;
+  --c-accent-text: 109 81 0;
+
+  --c-success: 22 163 74;
+  --c-warning: 245 158 11;
+  --c-error: 220 38 38;
+  --c-error-soft: 255 218 214;
+  --c-on-error-soft: 147 0 10;
+  --c-info: 14 165 233;
+
+  --c-sidebar: 15 31 61;
+  --c-sidebar-deep: 10 22 48;
+  --c-sidebar-muted: 148 163 184;
+}
+
+/* dark theme: same names, new values */
+html.dark {
+  color-scheme: dark;
+
+  --c-background: 11 18 32;
+  --c-surface: 17 27 46;
+  --c-surface-low: 21 33 56;
+  --c-surface-mid: 27 40 66;
+  --c-surface-high: 34 49 78;
+
+  --c-text: 230 236 248;
+  --c-muted: 148 163 184;
+  --c-border: 31 42 68;
+  --c-on-surface: 230 236 248;
+  --c-on-surface-soft: 148 163 184;
+
+  --c-primary: 76 141 255;
+  --c-primary-dark: 59 125 240;
+  --c-primary-soft: 23 37 71;
+  --c-on-primary: 255 255 255;
+
+  --c-accent: 255 197 49;
+  --c-accent-soft: 58 46 12;
+  --c-on-accent: 255 223 157;
+  --c-accent-text: 247 190 41;
+
+  --c-success: 34 197 94;
+  --c-warning: 245 158 11;
+  --c-error: 248 113 113;
+  --c-error-soft: 69 26 26;
+  --c-on-error-soft: 254 202 202;
+  --c-info: 56 189 248;
+
+  --c-sidebar: 7 13 26;
+  --c-sidebar-deep: 5 9 18;
+  --c-sidebar-muted: 148 163 184;
+}
+
+/* page defaults read the variables, so every page follows the theme */
+body {
+  background-color: rgb(var(--c-background));
+  color: rgb(var(--c-text));
+}

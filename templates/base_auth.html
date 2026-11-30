@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}TradeLogs{% endblock %}</title>
+  {% include "partials/head.html" %}
+</head>
+<body class="min-h-screen bg-background font-body-md text-on-surface antialiased">
+
+  <!-- theme menu stays in the top right corner -->
+  <div class="fixed top-4 right-4 z-50 rounded-full bg-surface border border-border shadow-md">
+    {% include "partials/theme_menu.html" %}
+  </div>
+
+  <div class="min-h-screen flex items-center justify-center p-3 sm:p-6 lg:p-10">
+    {% block content %}{% endblock %}
+  </div>
+
+  <script src="/static/js/shell.js"></script>
+</body>
+</html>

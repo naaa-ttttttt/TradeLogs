@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}TradeLogs{% endblock %}</title>
+  {% include "partials/head.html" %}
+</head>
+<body class="bg-background font-body-md text-on-surface antialiased">
+
+  {% include "partials/sidebar.html" %}
+
+  <!-- dark layer behind the phone drawer -->
+  <div id="drawer-overlay" class="hidden fixed inset-0 z-[45] bg-black/50 md:hidden"></div>
+
+  <!-- page area moves right to leave room for the rail or the sidebar -->
+  <div class="md:pl-[72px] xl:pl-[260px]">
+    {% include "partials/header.html" %}
+
+    <main class="w-full min-h-screen bg-background px-md pb-lg pt-[88px] md:px-lg">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script src="/static/js/shell.js"></script>
+</body>
+</html>

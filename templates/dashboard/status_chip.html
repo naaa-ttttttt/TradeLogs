@@ -1,0 +1,13 @@
+{% if transaction.status == "Paid" %}
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success/10 text-success font-label text-[11px] font-semibold">
+  <span class="w-1.5 h-1.5 rounded-full bg-success"></span>{{ transaction.status }}
+</span>
+{% else if transaction.status == "Pending" %}
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent-soft text-on-tertiary-fixed font-label text-[11px] font-semibold">
+  <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>{{ transaction.status }}
+</span>
+{% else %}
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-error-container text-error font-label text-[11px] font-semibold">
+  <span class="w-1.5 h-1.5 rounded-full bg-error"></span>{{ transaction.status }}
+</span>
+{% endif %}

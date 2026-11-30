@@ -1,0 +1,96 @@
+{% let item_base = "flex items-center gap-sm px-md h-11 md:justify-center md:px-0 xl:justify-start xl:px-md" %}
+{% let item_on = "rounded-lg bg-primary-container text-on-primary font-bold shadow-sm" %}
+{% let item_off = "rounded-lg text-dark-text-muted hover:bg-sidebar-deep hover:text-on-primary transition-colors" %}
+{% let group_title = "px-sm pt-md pb-xs font-label text-label uppercase tracking-wider text-dark-text-muted md:hidden xl:block" %}
+
+<aside id="sidebar" class="fixed left-0 top-0 h-full w-[260px] md:w-[72px] xl:w-[260px] bg-sidebar z-50 flex flex-col justify-between overflow-y-auto -translate-x-full md:translate-x-0 transition-transform duration-200">
+  <div class="flex flex-col">
+
+    <!-- logo row -->
+    <div class="h-16 flex items-center justify-between px-lg md:px-0 md:justify-center xl:justify-between xl:px-lg bg-sidebar-deep">
+      <div class="flex items-center gap-sm">
+        <div class="w-8 h-8 rounded-lg bg-accent text-sidebar flex items-center justify-center font-title font-bold">T</div>
+        <span class="font-title text-title text-on-primary tracking-wide md:hidden xl:inline">TradeLogs</span>
+      </div>
+      <button type="button" data-close-drawer aria-label="Close menu" class="md:hidden h-11 w-11 flex items-center justify-center text-dark-text-muted hover:text-on-primary">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <nav class="flex flex-col px-md md:px-sm xl:px-md py-md gap-xs">
+
+      <div class="{{ group_title }}">Overview</div>
+      <a href="/dashboard" title="Dashboard" class="{{ item_base }} {% if active == "dashboard" %}{{ item_on }}{% else %}{{ item_off }}{% endif %}">
+        <span class="material-symbols-outlined text-[20px]">dashboard</span>
+        <span class="font-body-md text-body-md md:hidden xl:inline">Dashboard</span>
+      </a>
+
+      <div class="{{ group_title }}">Commerce</div>
+      <a href="#" title="Sales" class="{{ item_base }} {% if active == "sales" %}{{ item_on }}{% else %}{{ item_off }}{% endif %}">
+        <span class="material-symbols-outlined text-[20px]">point_of_sale</span>
+        <span class="font-body-md text-body-md md:hidden xl:inline">Sales</span>
+      </a>
+      <a href="#" title="Customers" class="{{ item_base }} {% if active == "customers" %}{{ item_on }}{% else %}{{ item_off }}{% endif %}">
+        <span class="material-symbols-outlined text-[20px]">group</span>
+        <span class="font-body-md text-body-md md:hidden xl:inline">Customers</span>
+      </a>
+      <a href="#" title="Products and services" class="{{ item_base }} {% if active == "catalogue" %}{{ item_on }}{% else %}{{ item_off }}{% endif %}">
+        <span class="material-symbols-outlined text-[20px]">category</span>
+        <span class="font-body-md text-body-md md:hidden xl:inline">Products &amp; Services</span>
+      </a>
+      <a href="#" title="Inventory" class="{{ item_base }} {% if active == "inventory" %}{{ item_on }}{% else %}{{ item_off }}{% endif %}">
+        <span class="material-symbols-outlined text-[20px]">inventory_2</span>
+        <span class="font-body-md text-body-md md:hidden xl:inline">Inventory</span>
+      </a>
+
+      <div class="{{ group_title }}">Operations</div>
+      <a href="#" title="Finance" class="{{ item_base }} {% if active == "finance" %}{{ item_on }}{% else %}{{ item_off }}{% endif %}">
+        <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+        <span class="font-body-md text-body-md md:hidden xl:inline">Finance</span>
+      </a>
+      <a href="#" title="Staff" class="{{ item_base }} {% if active == "staff" %}{{ item_on }}{% else %}{{ item_off }}{% endif %}">
+        <span class="material-symbols-outlined text-[20px]">badge</span>
+        <span class="font-body-md text-body-md md:hidden xl:inline">Staff</span>
+      </a>
+      <a href="#" title="Payroll" class="{{ item_base }} {% if active == "payroll" %}{{ item_on }}{% else %}{{ item_off }}{% endif %}">
+        <span class="material-symbols-outlined text-[20px]">payments</span>
+        <span class="font-body-md text-body-md md:hidden xl:inline">Payroll</span>
+      </a>
+      <a href="#" title="Forms" class="{{ item_base }} {% if active == "forms" %}{{ item_on }}{% else %}{{ item_off }}{% endif %}">
+        <span class="material-symbols-outlined text-[20px]">description</span>
+        <span class="font-body-md text-body-md md:hidden xl:inline">Forms</span>
+      </a>
+      <a href="#" title="Imports" class="{{ item_base }} {% if active == "imports" %}{{ item_on }}{% else %}{{ item_off }}{% endif %}">
+        <span class="material-symbols-outlined text-[20px]">upload_file</span>
+        <span class="font-body-md text-body-md md:hidden xl:inline">Imports</span>
+      </a>
+
+      <div class="{{ group_title }}">System</div>
+      <a href="#" title="Reports" class="{{ item_base }} {% if active == "reports" %}{{ item_on }}{% else %}{{ item_off }}{% endif %}">
+        <span class="material-symbols-outlined text-[20px]">query_stats</span>
+        <span class="font-body-md text-body-md md:hidden xl:inline">Reports</span>
+      </a>
+      <a href="#" title="Audit log" class="{{ item_base }} {% if active == "audit" %}{{ item_on }}{% else %}{{ item_off }}{% endif %}">
+        <span class="material-symbols-outlined text-[20px]">history</span>
+        <span class="font-body-md text-body-md md:hidden xl:inline">Audit Log</span>
+      </a>
+      <a href="/settings" title="Settings" class="{{ item_base }} {% if active == "settings" %}{{ item_on }}{% else %}{{ item_off }}{% endif %}">
+        <span class="material-symbols-outlined text-[20px]">settings</span>
+        <span class="font-body-md text-body-md md:hidden xl:inline">Settings</span>
+      </a>
+
+    </nav>
+  </div>
+
+  <!-- user card at the bottom -->
+  <div class="p-md md:p-sm xl:p-md bg-sidebar-deep">
+    <div class="flex items-center gap-sm p-sm rounded-lg bg-sidebar/50 md:justify-center xl:justify-start">
+      <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label text-label font-bold shrink-0">AO</div>
+      <div class="flex flex-col min-w-0 flex-1 md:hidden xl:flex">
+        <span class="font-body-sm text-body-sm text-dark-text truncate font-semibold">Adaeze Obi</span>
+        <span class="font-label text-label text-dark-text-muted">Owner</span>
+      </div>
+      <span class="material-symbols-outlined text-dark-text-muted text-[18px] md:hidden xl:inline">verified_user</span>
+    </div>
+  </div>
+</aside>

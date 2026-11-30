@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col w-full gap-lg">
+
+  <!-- page title and period buttons -->
+  <section class="flex flex-col xl:flex-row xl:items-center justify-between gap-md">
+    <div class="flex items-start gap-md">
+      <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-primary-container text-on-primary shadow-sm shrink-0">
+        <span class="material-symbols-outlined text-[26px]">grid_view</span>
+      </div>
+      <div class="flex flex-col min-w-0">
+        <div class="flex flex-wrap items-center gap-sm">
+          <h1 class="font-headline-lg text-headline-lg text-text">Dashboard</h1>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-accent-soft text-on-tertiary-fixed font-label text-label font-semibold">{{ organisation_name }}</span>
+        </div>
+        <p class="font-body-md text-body-md text-text-muted">Welcome back, {{ user_name }} · Here is your organisation summary</p>
+      </div>
+    </div>
+
+    <div class="inline-flex items-center p-1 rounded-xl bg-surface-container-low self-start overflow-x-auto max-w-full">
+      <button type="button" class="h-11 md:h-9 px-3 rounded-lg font-label text-label text-text-muted hover:text-text transition-colors">Today</button>
+      <button type="button" class="h-11 md:h-9 px-3 rounded-lg font-label text-label text-text-muted hover:text-text transition-colors">Week</button>
+      <button type="button" class="h-11 md:h-9 px-3 rounded-lg font-label text-label bg-primary-container text-on-primary font-semibold shadow-sm">Month</button>
+      <button type="button" class="h-11 md:h-9 px-3 rounded-lg font-label text-label text-text-muted hover:text-text transition-colors">Year</button>
+      <button type="button" class="h-11 md:h-9 px-3 rounded-lg font-label text-label text-text-muted hover:text-text transition-colors inline-flex items-center gap-1">
+        <span class="material-symbols-outlined text-[16px]">calendar_today</span>Custom
+      </button>
+    </div>
+  </section>
+
+  <!-- four gradient stat cards -->
+  <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-md">
+    {% for card in stats %}
+    <div class="relative overflow-hidden rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow {% if card.tone == "blue" %}bg-gradient-to-br from-primary-container to-stat-gradient-blue-end text-on-primary{% else if card.tone == "sky" %}bg-gradient-to-br from-info to-stat-gradient-cyan-end text-on-primary{% else if card.tone == "yellow" %}bg-gradient-to-br from-accent to-stat-gradient-yellow-end text-sidebar{% else %}bg-gradient-to-br from-stat-gradient-navy-start to-primary-dark text-on-primary{% endif %}">
+      <div class="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-current opacity-10 pointer-events-none"></div>
+      <div class="absolute right-4 top-4 w-9 h-9 rounded-lg flex items-center justify-center {% if card.tone == "yellow" %}bg-black/10{% else %}bg-white/15{% endif %}">
+        <span class="material-symbols-outlined text-[20px]">{{ card.icon }}</span>
+      </div>
+      <span class="font-label text-label tracking-wide uppercase opacity-80">{{ card.label }}</span>
+      <div class="mt-2 font-stat-number text-stat-number tracking-tight">{{ card.value }}</div>
+      <div class="mt-3 flex items-center gap-1.5">
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full font-label text-[11px] font-semibold {% if card.tone == "yellow" %}bg-black/10{% else %}bg-white/20{% endif %}">{{ card.change }}</span>
+        <span class="font-body-sm text-[12px] opacity-80">{{ card.note }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </section>
+
+  <!-- three attention cards -->
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-md">
+    {% for item in attention %}
+    <div class="bg-surface rounded-xl p-5 shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
+      <div class="flex items-start justify-between gap-sm">
+        <div class="flex items-center gap-sm min-w-0">
+          <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 {% if item.tone == "error" %}bg-error-container/60 text-error{% else if item.tone == "accent" %}bg-accent-soft text-on-tertiary-fixed{% else %}bg-primary-soft text-primary{% endif %}">
+            <span class="material-symbols-outlined text-[22px]">{{ item.icon }}</span>
+          </div>
+          <div class="min-w-0">
+            <span class="font-label text-label text-text-muted uppercase">{{ item.label }}</span>
+            <div class="font-title text-title text-text font-bold">{{ item.value }}</div>
+          </div>
+        </div>
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full font-label text-label font-semibold shrink-0 {% if item.tone == "error" %}bg-error-container text-on-error-container{% else if item.tone == "accent" %}bg-accent-soft text-on-tertiary-fixed{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">{{ item.badge }}</span>
+      </div>
+      <div class="mt-4 flex items-center justify-between gap-sm bg-surface-container-low px-3 py-2 rounded-lg">
+        <span class="font-body-sm text-body-sm text-on-surface-variant font-medium">{{ item.footer }}</span>
+        <a href="#" class="inline-flex items-center gap-1 h-11 md:h-auto font-label text-label text-primary font-semibold hover:text-primary-dark">
+          {{ item.link_text }}
+          <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </section>
+
+  <!-- charts -->
+  <section class="grid grid-cols-1 xl:grid-cols-12 gap-lg">
+
+    <!-- sales against cash received, last 7 days -->
+    <div class="xl:col-span-7 bg-surface rounded-xl p-5 shadow-sm flex flex-col justify-between">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-sm pb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="font-title text-title text-text">Sales vs Cash Received</h2>
+            <span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label text-[11px]">Last 7 days</span>
+          </div>
+          <p class="font-body-sm text-body-sm text-text-muted mt-0.5">Sales compared with money received each day</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-primary-container"></span><span class="font-label text-label text-on-surface-variant">Sales</span></div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-info"></span><span class="font-label text-label text-on-surface-variant">Cash</span></div>
+        </div>
+      </div>
+
+      <div class="relative w-full h-64 pt-4 flex flex-col justify-end">
+        <!-- guide lines -->
+        <div class="absolute inset-0 flex flex-col justify-between pointer-events-none pb-7 pt-2">
+          <div class="w-full flex items-center gap-2"><span class="font-label text-[11px] text-text-muted w-10 text-right">300k</span><div class="flex-1 h-px bg-surface-container-high"></div></div>
+          <div class="w-full flex items-center gap-2"><span class="font-label text-[11px] text-text-muted w-10 text-right">200k</span><div class="flex-1 h-px bg-surface-container-high"></div></div>
+          <div class="w-full flex items-center gap-2"><span class="font-label text-[11px] text-text-muted w-10 text-right">100k</span><div class="flex-1 h-px bg-surface-container-high"></div></div>
+          <div class="w-full flex items-center gap-2"><span class="font-label text-[11px] text-text-muted w-10 text-right">0</span><div class="flex-1 h-px bg-surface-container-high"></div></div>
+        </div>
+
+        <!-- one pair of bars per day -->
+        <div class="relative z-10 grid grid-cols-7 gap-2 pl-12 pr-2 h-48 items-end">
+          {% for bar in bars %}
+          <div class="relative flex flex-col items-center h-full justify-end">
+            {% if bar.is_peak %}
+            <div class="absolute -top-7 px-2 py-0.5 rounded bg-sidebar text-on-primary font-label text-[10px] whitespace-nowrap shadow-md z-20 font-bold">{{ bar.tooltip }}</div>
+            {% endif %}
+            <div class="flex items-end gap-1 w-full justify-center h-full">
+              <div class="w-3 sm:w-4 rounded-t-sm bg-primary-container" style="height: {{ bar.sales_percent }}%;"></div>
+              <div class="w-3 sm:w-4 rounded-t-sm bg-info" style="height: {{ bar.cash_percent }}%;"></div>
+            </div>
+            <span class="mt-2 font-label text-label {% if bar.is_peak %}text-primary font-bold{% else %}text-text-muted{% endif %}">{{ bar.day }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-body-sm font-body-sm text-text-muted bg-surface-container-low px-4 py-2.5 rounded-lg">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-success text-[18px]">verified</span>
+          <span>Cash received is <strong class="text-text font-semibold">{{ collection_rate }}</strong> of sales this week</span>
+        </div>
+        <span class="text-on-surface-variant font-medium">Daily average: {{ daily_average }}</span>
+      </div>
+    </div>
+
+    <!-- sales share by category -->
+    <div class="xl:col-span-5 bg-surface rounded-xl p-5 shadow-sm flex flex-col justify-between">
+      <div class="pb-3">
+        <h2 class="font-title text-title text-text">Top Selling Items</h2>
+        <p class="font-body-sm text-body-sm text-text-muted">Share of sales by category</p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center gap-4 py-2">
+        <div class="relative w-40 h-40 shrink-0 flex items-center justify-center">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="46" fill="transparent" stroke-width="14" class="stroke-surface-container"></circle>
+            {% for slice in slices %}
+            <circle cx="60" cy="60" r="46" fill="transparent" stroke-width="14" stroke-dasharray="{{ slice.dash }}" stroke-dashoffset="{{ slice.offset }}" style="stroke: {{ slice.colour }};"></circle>
+            {% endfor %}
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+            <span class="font-stat-number text-[20px] text-text leading-tight">{{ total_units }}</span>
+            <span class="font-label text-[10px] text-text-muted uppercase tracking-wider font-semibold">Units sold</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2.5 w-full">
+          {% for slice in slices %}
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: {{ slice.colour }};"></span>
+              <span class="font-body-sm text-body-sm text-text font-medium truncate">{{ slice.name }}</span>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="font-label text-label font-bold text-text">{{ slice.percent }}%</span>
+              <span class="font-label text-[11px] text-text-muted ml-1">({{ slice.amount }})</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="pt-3">
+        <a href="#" class="w-full inline-flex items-center justify-center gap-1.5 h-11 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container font-label text-label font-semibold text-text transition-colors">
+          <span>View all products</span>
+          <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- transactions and activity -->
+  <section class="grid grid-cols-1 xl:grid-cols-12 gap-lg items-start">
+
+    <div class="xl:col-span-8 bg-surface rounded-xl shadow-sm overflow-hidden flex flex-col">
+      <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+        <div>
+          <h2 class="font-title text-title text-text">Recent Transactions</h2>
+          <p class="font-body-sm text-body-sm text-text-muted">Sales and payments recorded today</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1 sm:flex-none">
+            <span class="material-symbols-outlined absolute left-2.5 top-3 text-text-muted text-[18px]">search</span>
+            <input type="text" placeholder="Filter sales..." class="h-11 md:h-9 w-full sm:w-44 pl-8 pr-3 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface placeholder:text-text-muted outline-none focus:ring-2 focus:ring-primary-container">
+          </div>
+          <button type="button" class="h-11 md:h-9 px-3 rounded-lg bg-surface-container-low text-text font-body-sm text-body-sm flex items-center gap-1 hover:bg-surface-container">
+            <span class="material-symbols-outlined text-[16px] text-text-muted">tune</span>
+            <span class="hidden sm:inline">Status</span>
+          </button>
+          <button type="button" class="h-11 md:h-9 px-3 rounded-lg bg-primary-container text-on-primary font-body-sm text-body-sm font-medium flex items-center gap-1.5 hover:bg-primary-dark">
+            <span class="material-symbols-outlined text-[16px]">file_download</span>
+            <span class="hidden sm:inline">Export</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- phone: stacked cards -->
+      <div class="md:hidden flex flex-col">
+        {% for transaction in transactions %}
+        <div class="px-5 py-3 border-t border-border flex items-center justify-between gap-sm">
+          <div class="min-w-0">
+            <div class="font-body-sm text-body-sm font-semibold text-text truncate">{{ transaction.customer }}</div>
+            <div class="font-label text-label text-text-muted">{{ transaction.reference }} · {{ transaction.when }}</div>
+            <div class="mt-1">{% include "dashboard/status_chip.html" %}</div>
+          </div>
+          <div class="font-body-md text-body-md font-semibold text-text shrink-0">{{ transaction.amount }}</div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- tablet and desktop: table -->
+      <div class="hidden md:block w-full overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-surface-container-low text-text-muted font-label text-label uppercase tracking-wider">
+              <th class="py-3 px-5 font-semibold">Ref ID</th>
+              <th class="py-3 px-4 font-semibold">Customer</th>
+              <th class="py-3 px-4 font-semibold">Date &amp; Time</th>
+              <th class="py-3 px-4 font-semibold">Method</th>
+              <th class="py-3 px-4 font-semibold text-right">Amount</th>
+              <th class="py-3 px-4 font-semibold text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody class="text-body-sm text-text font-body-sm">
+            {% for transaction in transactions %}
+            <tr class="hover:bg-surface-container-low/70 transition-colors">
+              <td class="py-3.5 px-5 font-medium text-primary">{{ transaction.reference }}</td>
+              <td class="py-3.5 px-4 font-semibold text-text">{{ transaction.customer }}</td>
+              <td class="py-3.5 px-4 text-text-muted">{{ transaction.when }}</td>
+              <td class="py-3.5 px-4">
+                <span class="inline-flex items-center gap-1 text-on-surface-variant font-medium">
+                  <span class="material-symbols-outlined text-[16px] text-primary">{{ transaction.method_icon }}</span>{{ transaction.method }}
+                </span>
+              </td>
+              <td class="py-3.5 px-4 text-right font-semibold text-text">{{ transaction.amount }}</td>
+              <td class="py-3.5 px-4 text-center">{% include "dashboard/status_chip.html" %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="p-4 bg-surface-container-low/50 flex flex-col sm:flex-row items-center justify-between gap-sm">
+        <span class="font-body-sm text-body-sm text-text-muted">{{ transaction_summary }}</span>
+        <div class="flex items-center gap-1">
+          <button type="button" aria-label="Previous page" class="w-11 h-11 md:w-8 md:h-8 rounded-lg bg-surface text-text-muted hover:bg-surface-container flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">chevron_left</span></button>
+          <button type="button" class="w-11 h-11 md:w-8 md:h-8 rounded-lg bg-primary-container text-on-primary font-label text-label font-bold flex items-center justify-center">1</button>
+          <button type="button" class="w-11 h-11 md:w-8 md:h-8 rounded-lg bg-surface text-text hover:bg-surface-container font-label text-label font-medium flex items-center justify-center">2</button>
+          <button type="button" class="w-11 h-11 md:w-8 md:h-8 rounded-lg bg-surface text-text hover:bg-surface-container font-label text-label font-medium flex items-center justify-center">3</button>
+          <button type="button" aria-label="Next page" class="w-11 h-11 md:w-8 md:h-8 rounded-lg bg-surface text-text-muted hover:bg-surface-container flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">chevron_right</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- recent activity -->
+    <div class="xl:col-span-4 bg-surface rounded-xl p-5 shadow-sm flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between pb-4">
+          <h2 class="font-title text-title text-text">Recent Activity</h2>
+          <button type="button" aria-label="Refresh" class="h-11 w-11 md:h-8 md:w-8 flex items-center justify-center text-text-muted hover:text-text">
+            <span class="material-symbols-outlined text-[20px]">refresh</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-4">
+          {% for entry in activity %}
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5 {% if entry.tone == "success" %}bg-success/15 text-success{% else if entry.tone == "warning" %}bg-accent-soft text-on-tertiary-fixed{% else if entry.tone == "primary" %}bg-primary-soft text-primary{% else if entry.tone == "info" %}bg-info/15 text-info{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">
+              <span class="material-symbols-outlined text-[18px]">{{ entry.icon }}</span>
+            </div>
+            <div class="flex flex-col flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-body-sm text-body-sm font-semibold text-text truncate">{{ entry.title }}</span>
+                <span class="font-label text-[11px] text-text-muted shrink-0">{{ entry.time }}</span>
+              </div>
+              <p class="font-body-sm text-[12px] text-text-muted leading-relaxed">{{ entry.text }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="mt-5">
+        <a href="#" class="w-full inline-flex items-center justify-between h-11 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container text-primary font-label text-label font-semibold transition-colors">
+          <span>View full audit log</span>
+          <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}

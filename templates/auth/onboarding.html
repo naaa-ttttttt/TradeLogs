@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Setup checklist · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col w-full gap-lg pb-12">
+
+  <!-- title -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-md">
+    <div class="flex items-start gap-md">
+      <div class="w-12 h-12 rounded-xl bg-primary-container text-on-primary flex items-center justify-center shadow-sm shrink-0">
+        <span class="material-symbols-outlined text-[28px]">rocket_launch</span>
+      </div>
+      <div class="flex flex-col min-w-0">
+        <h1 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-text tracking-tight">Welcome, {{ first_name }}. Let's set up {{ organisation_name }}.</h1>
+        <p class="font-body-md text-body-md text-text-muted">Finish these steps to start recording sales, stock and customers.</p>
+      </div>
+    </div>
+    <div class="inline-flex items-center gap-xs self-start md:self-auto shrink-0 bg-surface px-md py-sm rounded-xl shadow-sm">
+      <span class="material-symbols-outlined text-info text-[20px]">timelapse</span>
+      <span class="font-label text-label text-text-muted">About {{ minutes_left }} minutes left</span>
+    </div>
+  </div>
+
+  <!-- progress -->
+  <div class="rounded-2xl bg-surface p-lg shadow-sm flex flex-col gap-sm">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-xs">
+      <div class="flex items-center gap-sm">
+        <span class="font-title text-title text-text">Setup progress</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-primary font-label text-label font-semibold">{{ completed }} of {{ total }} done</span>
+      </div>
+      <span class="font-stat-number text-stat-number text-primary">{{ percent }}%</span>
+    </div>
+    <div class="w-full h-3 bg-surface-container-low rounded-full overflow-hidden">
+      <div class="h-full bg-primary-container rounded-full" style="width: {{ percent }}%;"></div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 xl:grid-cols-12 gap-lg">
+
+    <!-- steps -->
+    <div class="xl:col-span-8 flex flex-col gap-md">
+      {% for step in steps %}
+      <div class="relative rounded-2xl bg-surface p-md sm:p-lg shadow-sm {% if step.status == "current" %}ring-2 ring-primary-container{% endif %}">
+        {% if step.status == "current" %}
+        <div class="absolute -top-3 left-8 px-3 py-0.5 rounded-full bg-accent text-on-tertiary-fixed font-label text-label font-semibold">Current step</div>
+        {% endif %}
+        <div class="flex items-start gap-md">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 {% if step.status == "done" %}bg-success/15 text-success{% else if step.status == "current" %}bg-primary-soft text-primary{% else %}bg-surface-container text-text-muted{% endif %}">
+            <span class="material-symbols-outlined text-[22px]">{% if step.status == "done" %}check_circle{% else %}{{ step.icon }}{% endif %}</span>
+          </div>
+          <div class="flex flex-col flex-1 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-xs mb-1">
+              <div class="flex items-center gap-sm min-w-0">
+                <span class="font-label text-label {% if step.status == "current" %}text-primary font-bold{% else %}text-text-muted{% endif %}">Step {{ step.number }}</span>
+                <h2 class="font-title text-title text-text">{{ step.title }}</h2>
+              </div>
+              {% if step.status == "done" %}
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success/15 text-success font-label text-label font-semibold">Done</span>
+              {% else if step.status == "current" %}
+              <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-accent-soft text-on-tertiary-fixed font-label text-label font-semibold">In progress</span>
+              {% else %}
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container-high text-text-muted font-label text-label font-medium">To do</span>
+              {% endif %}
+            </div>
+            <p class="font-body-sm text-body-sm text-text-muted leading-relaxed">{{ step.description }}</p>
+            <div class="mt-md flex flex-wrap items-center justify-between gap-sm">
+              <div class="flex flex-wrap items-center gap-sm">
+                <button type="button" class="h-11 px-md rounded-lg font-body-sm text-body-sm font-semibold flex items-center gap-2 transition-colors {% if step.status == "current" %}bg-primary-container text-on-primary hover:bg-primary-dark{% else if step.status == "done" %}text-primary hover:bg-surface-container-low{% else %}bg-surface-container-low text-text hover:bg-surface-container{% endif %}">
+                  <span class="material-symbols-outlined text-[18px]">{{ step.action_icon }}</span>
+                  <span>{{ step.action_label }}</span>
+                </button>
+                {% if step.status != "done" %}
+                <button type="button" class="h-11 px-md rounded-lg text-text-muted hover:text-text hover:bg-surface-container-low font-body-sm text-body-sm transition-colors">Skip for now</button>
+                {% endif %}
+              </div>
+              <span class="font-label text-label text-text-muted">{{ step.hint }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- side cards -->
+    <div class="xl:col-span-4 flex flex-col gap-md">
+      <div class="rounded-2xl bg-surface p-lg shadow-sm flex flex-col gap-md">
+        <div class="flex items-center gap-sm">
+          <div class="w-10 h-10 rounded-xl bg-accent-soft text-on-tertiary-fixed-variant flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[24px]">upload_file</span>
+          </div>
+          <div class="min-w-0">
+            <span class="font-label text-label uppercase tracking-wider text-text-muted">Quick migration</span>
+            <h3 class="font-title text-title text-text leading-tight">Have old records? Import them</h3>
+          </div>
+        </div>
+        <p class="font-body-sm text-body-sm text-text-muted leading-relaxed">Upload product lists, opening stock or customer records from a spreadsheet. Everything is checked and reviewed before it is saved.</p>
+        <button type="button" class="w-full h-11 rounded-lg bg-primary-soft hover:bg-primary-container/20 text-primary font-body-sm text-body-sm font-semibold transition-colors flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-[18px]">file_upload</span>
+          <span>Import a spreadsheet (.xlsx, .csv)</span>
+        </button>
+        <a href="#" class="flex items-center justify-center gap-1.5 min-h-[44px] text-text-muted hover:text-primary font-body-sm text-body-sm transition-colors">
+          <span class="material-symbols-outlined text-[16px]">download</span>
+          <span>Download the template</span>
+        </a>
+      </div>
+
+      <div class="rounded-2xl bg-surface-container-low p-md flex items-start gap-sm">
+        <span class="material-symbols-outlined text-success text-[20px] shrink-0 mt-0.5">verified_user</span>
+        <div class="flex flex-col">
+          <span class="font-label text-label font-semibold text-text">Your records stay private</span>
+          <p class="font-body-sm text-body-sm text-text-muted leading-relaxed">Only people in your organisation can see its customers, sales and finances.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
