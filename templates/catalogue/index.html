@@ -1,0 +1,388 @@
+{% extends "base.html" %}
+
+{% block title %}Products &amp; Services · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col w-full">
+
+  <!-- small message that slides in after an action -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 translate-y-20 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-sm px-md py-sm rounded-xl bg-surface shadow-xl text-on-surface">
+    <span class="material-symbols-outlined text-success text-[20px]">check_circle</span>
+    <span id="toast-message" class="font-body-sm text-body-sm font-medium">Done</span>
+  </div>
+
+  <!-- title and buttons -->
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-md mb-lg">
+    <div>
+      <div class="flex items-center gap-xs text-text-muted font-label text-label mb-xs">
+        <span>Workspace</span>
+        <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+        <span>Commerce</span>
+        <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+        <span class="text-text font-semibold">Products &amp; Services</span>
+      </div>
+      <div class="flex items-center gap-sm">
+        <div class="w-10 h-10 rounded-xl bg-primary-soft flex items-center justify-center text-primary-container shadow-sm">
+          <span class="material-symbols-outlined text-[24px]">category</span>
+        </div>
+        <div>
+          <h1 class="font-headline-lg text-headline-lg text-text tracking-tight">Products &amp; Services</h1>
+          <p class="font-body-sm text-body-sm text-text-muted">Manage items, prices, service tariffs and categories.</p>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-sm flex-wrap">
+      <button type="button" onclick="showToast('Catalogue exported')" class="h-10 px-md rounded-lg bg-surface hover:bg-surface-container-low text-text font-body-sm text-body-sm font-semibold shadow-sm flex items-center gap-xs transition-colors">
+        <span class="material-symbols-outlined text-[18px] text-text-muted">file_download</span>
+        <span>Export</span>
+      </button>
+      <a href="/products/new" class="h-10 px-md rounded-lg bg-primary-container hover:bg-primary-dark text-on-primary font-body-sm text-body-sm font-semibold shadow-md flex items-center gap-xs transition-colors">
+        <span class="material-symbols-outlined text-[20px]">add</span>
+        <span>Add Item</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- four summary cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md mb-lg">
+    <div class="bg-surface rounded-xl p-md shadow-sm">
+      <div class="flex items-start justify-between mb-xs">
+        <span class="font-label text-label uppercase tracking-wider text-text-muted font-semibold">Total Catalogue</span>
+        <div class="w-8 h-8 rounded-lg bg-primary-soft text-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]">widgets</span>
+        </div>
+      </div>
+      <div class="font-stat-number text-stat-number text-text">{{ total_items }}</div>
+      <div class="mt-xs font-body-sm text-body-sm text-text-muted">{{ product_count }} products • {{ service_count }} services</div>
+    </div>
+
+    <div class="bg-surface rounded-xl p-md shadow-sm">
+      <div class="flex items-start justify-between mb-xs">
+        <span class="font-label text-label uppercase tracking-wider text-text-muted font-semibold">Inventory Valuation</span>
+        <div class="w-8 h-8 rounded-lg bg-secondary-container text-secondary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+        </div>
+      </div>
+      <div class="font-stat-number text-stat-number text-text">{{ valuation }}</div>
+      <div class="mt-xs font-body-sm text-body-sm text-text-muted">At selling price</div>
+    </div>
+
+    <div class="bg-surface rounded-xl p-md shadow-sm">
+      <div class="flex items-start justify-between mb-xs">
+        <span class="font-label text-label uppercase tracking-wider text-text-muted font-semibold">Stock Health</span>
+        <div class="w-8 h-8 rounded-lg bg-accent-soft text-warning flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]">warning</span>
+        </div>
+      </div>
+      <div class="font-stat-number text-stat-number text-text">{{ low_count }} Low</div>
+      <div class="mt-xs">
+        <span class="px-1.5 py-0.5 rounded-full bg-error-container text-error font-label text-[11px] font-bold">{{ out_count }} out of stock</span>
+      </div>
+    </div>
+
+    <div class="bg-surface rounded-xl p-md shadow-sm">
+      <div class="flex items-start justify-between mb-xs">
+        <span class="font-label text-label uppercase tracking-wider text-text-muted font-semibold">Categories</span>
+        <div class="w-8 h-8 rounded-lg bg-surface-container text-text flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]">category</span>
+        </div>
+      </div>
+      <div class="font-stat-number text-stat-number text-text">{{ categories.len() }} Groups</div>
+      <div class="mt-xs font-body-sm text-body-sm text-text-muted">Goods and services</div>
+    </div>
+  </div>
+
+  <!-- tab switch -->
+  <div class="flex items-center mb-md bg-surface-container-low p-1 rounded-xl w-fit max-w-full overflow-x-auto">
+    <button type="button" id="tab-items" onclick="switchTab('items')" class="flex items-center gap-sm px-md py-sm rounded-lg bg-surface text-primary-container shadow-sm font-title text-title transition-all">
+      <span class="material-symbols-outlined text-[20px]">format_list_bulleted</span>
+      <span>Items</span>
+    </button>
+    <button type="button" id="tab-categories" onclick="switchTab('categories')" class="flex items-center gap-sm px-md py-sm rounded-lg text-text-muted font-title text-title transition-all">
+      <span class="material-symbols-outlined text-[20px]">folder_open</span>
+      <span>Categories</span>
+    </button>
+  </div>
+
+  <!-- ITEMS TAB -->
+  <div id="view-items" class="flex flex-col w-full gap-md">
+
+    <!-- filters and search -->
+    <div class="bg-surface rounded-xl p-md shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-md">
+      <div class="flex flex-wrap items-center gap-sm">
+        <div class="flex items-center bg-surface-container-low p-1 rounded-lg">
+          <button type="button" data-type-pill onclick="setType('all', this)" class="px-sm py-1 rounded-md bg-surface text-text shadow-sm font-label text-label font-semibold">All</button>
+          <button type="button" data-type-pill onclick="setType('product', this)" class="px-sm py-1 rounded-md text-text-muted font-label text-label">Products</button>
+          <button type="button" data-type-pill onclick="setType('service', this)" class="px-sm py-1 rounded-md text-text-muted font-label text-label">Services</button>
+        </div>
+
+        <select id="category-filter" onchange="applyFilters()" class="h-10 pl-sm pr-sm rounded-lg bg-surface-container-low font-body-sm text-body-sm text-text outline-none focus:ring-2 focus:ring-primary-container cursor-pointer">
+          <option value="all">All categories</option>
+          {% for c in categories %}
+          <option value="{{ c.name }}">{{ c.name }}</option>
+          {% endfor %}
+        </select>
+
+        <select id="stock-filter" onchange="applyFilters()" class="h-10 pl-sm pr-sm rounded-lg bg-surface-container-low font-body-sm text-body-sm text-text outline-none focus:ring-2 focus:ring-primary-container cursor-pointer">
+          <option value="all">All stock status</option>
+          <option value="in">In stock</option>
+          <option value="low">Low stock</option>
+          <option value="out">Out of stock</option>
+          <option value="service">Services</option>
+        </select>
+      </div>
+
+      <div class="relative w-full lg:w-80">
+        <span class="material-symbols-outlined absolute left-3 top-2.5 text-text-muted text-[20px]">search</span>
+        <input id="search-box" oninput="applyFilters()" type="text" placeholder="Search name, SKU, category..." class="w-full h-10 pl-10 pr-4 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-text placeholder:text-text-muted outline-none focus:ring-2 focus:ring-primary-container">
+      </div>
+    </div>
+
+    <!-- items table -->
+    <div class="bg-surface rounded-xl shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-surface-container-low text-text-muted font-label text-label uppercase tracking-wider">
+              <th class="py-sm px-md font-semibold">Item</th>
+              <th class="py-sm px-md font-semibold">Type</th>
+              <th class="py-sm px-md font-semibold">Category</th>
+              <th class="py-sm px-md font-semibold text-right">Selling Price</th>
+              <th class="py-sm px-md font-semibold text-right">Cost</th>
+              <th class="py-sm px-md font-semibold">Stock</th>
+              <th class="py-sm px-md font-semibold text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody id="items-body" class="font-body-sm text-body-sm text-text">
+            {% for item in items %}
+            <tr class="item-row hover:bg-surface-container-low/60 transition-colors"
+                data-type="{% if item.is_service %}service{% else %}product{% endif %}"
+                data-category="{{ item.category }}"
+                data-stock="{{ item.stock_state() }}"
+                data-search="{{ item.name }} {{ item.sku }} {{ item.category }}">
+              <td class="py-md px-md">
+                <div class="flex items-center gap-sm">
+                  <div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary-container shrink-0">
+                    <span class="material-symbols-outlined text-[22px]">{{ item.icon }}</span>
+                  </div>
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-title text-[14px] font-semibold text-text truncate">{{ item.name }}</span>
+                    <div class="flex items-center gap-xs font-label text-label text-text-muted">
+                      <span class="font-mono text-primary font-medium">{{ item.sku }}</span>
+                      <span>•</span>
+                      <span class="bg-surface-container px-1.5 rounded text-[11px]">{{ item.unit }}</span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td class="py-md px-md whitespace-nowrap">
+                {% if item.is_service %}
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label font-semibold">
+                  <span class="material-symbols-outlined text-[14px]">handyman</span> Service
+                </span>
+                {% else %}
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-soft text-primary-container font-label text-label font-semibold">
+                  <span class="material-symbols-outlined text-[14px]">inventory</span> Product
+                </span>
+                {% endif %}
+              </td>
+              <td class="py-md px-md whitespace-nowrap font-medium">{{ item.category }}</td>
+              <td class="py-md px-md text-right whitespace-nowrap">
+                <div class="font-title text-[15px] font-bold text-text">{{ item.price_text() }}</div>
+                <div class="font-label text-[11px] text-text-muted">{{ item.price_note }}</div>
+              </td>
+              <td class="py-md px-md text-right whitespace-nowrap">
+                <div class="font-medium text-text-muted">{{ item.cost_text() }}</div>
+                <div class="font-label text-[11px] text-success font-semibold">{{ item.margin_text() }} margin</div>
+              </td>
+              <td class="py-md px-md min-w-[160px]">
+                {% if item.is_service %}
+                <span class="px-2 py-0.5 rounded-full bg-surface-container text-text-muted font-label text-[11px]">Service, no stock</span>
+                {% else %}
+                <div class="flex items-center justify-between font-label text-label mb-1">
+                  <span class="font-bold {{ item.state_text() }}">{{ item.stock }}</span>
+                  <span class="px-2 py-0.5 rounded-full font-semibold text-[11px] {{ item.state_chip() }}">{{ item.state_label() }}</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+                  <div class="h-full rounded-full {{ item.state_bar() }}" style="width: {{ item.bar_percent() }}%;"></div>
+                </div>
+                {% endif %}
+              </td>
+              <td class="py-md px-md text-center whitespace-nowrap">
+                <button type="button" onclick="showToast('Editing will be connected later')" title="Edit" class="p-1 rounded-md text-text-muted hover:text-primary hover:bg-surface-container transition-colors">
+                  <span class="material-symbols-outlined text-[18px]">edit</span>
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="py-sm px-md border-t border-border flex flex-col sm:flex-row items-center justify-between gap-sm">
+        <div class="font-body-sm text-body-sm text-text-muted">
+          Showing <span class="font-semibold text-text">{{ items.len() }}</span> of <span class="font-semibold text-text">{{ total_items }}</span> items
+        </div>
+        <div class="flex items-center gap-xs">
+          <button type="button" disabled class="h-8 px-2.5 rounded-lg text-text-muted opacity-50"><span class="material-symbols-outlined text-[18px]">chevron_left</span></button>
+          <button type="button" class="h-8 w-8 rounded-lg bg-primary-container text-on-primary font-body-sm text-body-sm font-semibold">1</button>
+          <button type="button" onclick="showToast('More pages come with the database')" class="h-8 w-8 rounded-lg hover:bg-surface-container font-body-sm text-body-sm">2</button>
+          <button type="button" onclick="showToast('More pages come with the database')" class="h-8 px-2.5 rounded-lg hover:bg-surface-container"><span class="material-symbols-outlined text-[18px]">chevron_right</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CATEGORIES TAB -->
+  <div id="view-categories" class="hidden flex-col w-full gap-md">
+    <div class="bg-surface rounded-xl p-md shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+      <div>
+        <h2 class="font-title text-title text-text">Item Categories</h2>
+        <p class="font-body-sm text-body-sm text-text-muted">Group items for faster checkout, reordering and reports.</p>
+      </div>
+      <button type="button" onclick="openCategoryModal('')" class="h-10 px-md rounded-lg bg-primary-container hover:bg-primary-dark text-on-primary font-body-sm text-body-sm font-semibold shadow-sm flex items-center gap-xs shrink-0 transition-colors">
+        <span class="material-symbols-outlined text-[18px]">create_new_folder</span>
+        <span>Add Category</span>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-md">
+      {% for c in categories %}
+      <div class="bg-surface rounded-xl p-md shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div>
+          <div class="flex items-center gap-sm mb-sm">
+            <div class="w-10 h-10 rounded-lg bg-primary-soft text-primary-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]">{{ c.icon }}</span>
+            </div>
+            <div>
+              <h3 class="font-title text-[15px] font-semibold text-text">{{ c.name }}</h3>
+              <span class="px-2 py-0.5 rounded-full font-label text-[11px] font-semibold {% if c.scope == "Services only" %}bg-secondary-container text-on-secondary-container{% else %}bg-primary-soft text-primary-container{% endif %}">{{ c.scope }}</span>
+            </div>
+          </div>
+          <p class="font-body-sm text-body-sm text-text-muted mb-md">{{ c.description }}</p>
+        </div>
+        <div class="pt-sm border-t border-border flex items-center justify-between font-label text-label">
+          <div class="flex items-center gap-xs">
+            <span class="font-title text-[14px] font-bold text-text">{{ c.items }} items</span>
+            <span class="text-text-muted">• {{ c.note }}</span>
+          </div>
+          <button type="button" onclick="openCategoryModal('{{ c.name }}')" class="text-primary hover:underline font-semibold">Rename</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- add or rename category window -->
+  <div id="category-modal" class="hidden fixed inset-0 z-50 items-center justify-center p-md bg-sidebar-deep/60 backdrop-blur-sm">
+    <div class="bg-surface w-full max-w-md rounded-xl shadow-xl overflow-hidden">
+      <div class="px-lg py-md bg-surface-container-low flex items-center justify-between">
+        <h3 id="category-modal-title" class="font-title text-title text-text">New Category</h3>
+        <button type="button" onclick="closeCategoryModal()" class="p-1 rounded-lg text-text-muted hover:text-text hover:bg-surface">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <div class="p-lg flex flex-col gap-md">
+        <div>
+          <label class="block font-label text-label text-text-muted mb-1 font-semibold">Category name</label>
+          <input id="category-name" type="text" placeholder="e.g. Frozen Proteins" class="w-full h-10 px-sm rounded-lg bg-surface-container-low font-body-sm text-body-sm text-text outline-none focus:ring-2 focus:ring-primary-container">
+        </div>
+        <div>
+          <label class="block font-label text-label text-text-muted mb-1 font-semibold">Scope</label>
+          <select class="w-full h-10 px-sm rounded-lg bg-surface-container-low font-body-sm text-body-sm text-text outline-none focus:ring-2 focus:ring-primary-container">
+            <option>Products only</option>
+            <option>Services only</option>
+            <option>Mixed</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-label text-label text-text-muted mb-1 font-semibold">Description (optional)</label>
+          <textarea rows="2" class="w-full p-sm rounded-lg bg-surface-container-low font-body-sm text-body-sm text-text outline-none focus:ring-2 focus:ring-primary-container"></textarea>
+        </div>
+      </div>
+      <div class="px-lg py-md bg-surface-container-low flex items-center justify-end gap-sm">
+        <button type="button" onclick="closeCategoryModal()" class="h-10 px-md rounded-lg text-text hover:bg-surface font-body-sm text-body-sm font-semibold">Cancel</button>
+        <button type="button" onclick="saveCategory()" class="h-10 px-md rounded-lg bg-primary-container hover:bg-primary-dark text-on-primary font-body-sm text-body-sm font-semibold shadow-sm">Save Category</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  var activeType = 'all';
+
+  // shows the small message for three seconds
+  function showToast(message) {
+    var toast = document.getElementById('toast');
+    document.getElementById('toast-message').textContent = message;
+    toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+    setTimeout(function () {
+      toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+    }, 3000);
+  }
+
+  // styles one tab button as on or off
+  function setTabStyle(id, on) {
+    var tab = document.getElementById(id);
+    tab.classList.toggle('bg-surface', on);
+    tab.classList.toggle('text-primary-container', on);
+    tab.classList.toggle('shadow-sm', on);
+    tab.classList.toggle('text-text-muted', !on);
+  }
+
+  // swaps between the items tab and the categories tab
+  function switchTab(name) {
+    var showItems = name === 'items';
+    document.getElementById('view-items').classList.toggle('hidden', !showItems);
+    document.getElementById('view-categories').classList.toggle('hidden', showItems);
+    document.getElementById('view-categories').classList.toggle('flex', !showItems);
+    setTabStyle('tab-items', showItems);
+    setTabStyle('tab-categories', !showItems);
+  }
+
+  // picks all, product or service
+  function setType(type, button) {
+    activeType = type;
+    document.querySelectorAll('[data-type-pill]').forEach(function (pill) {
+      pill.classList.remove('bg-surface', 'text-text', 'shadow-sm', 'font-semibold');
+      pill.classList.add('text-text-muted');
+    });
+    button.classList.remove('text-text-muted');
+    button.classList.add('bg-surface', 'text-text', 'shadow-sm', 'font-semibold');
+    applyFilters();
+  }
+
+  // hides every row that does not match the filters and the search
+  function applyFilters() {
+    var category = document.getElementById('category-filter').value;
+    var stock = document.getElementById('stock-filter').value;
+    var query = document.getElementById('search-box').value.toLowerCase().trim();
+
+    document.querySelectorAll('.item-row').forEach(function (row) {
+      var okType = activeType === 'all' || row.dataset.type === activeType;
+      var okCategory = category === 'all' || row.dataset.category === category;
+      var okStock = stock === 'all' || row.dataset.stock === stock;
+      var okQuery = query === '' || row.dataset.search.toLowerCase().indexOf(query) !== -1;
+      row.style.display = okType && okCategory && okStock && okQuery ? '' : 'none';
+    });
+  }
+
+  function openCategoryModal(name) {
+    document.getElementById('category-modal-title').textContent = name ? 'Rename: ' + name : 'New Category';
+    document.getElementById('category-name').value = name;
+    document.getElementById('category-modal').classList.remove('hidden');
+    document.getElementById('category-modal').classList.add('flex');
+  }
+
+  function closeCategoryModal() {
+    document.getElementById('category-modal').classList.add('hidden');
+    document.getElementById('category-modal').classList.remove('flex');
+  }
+
+  function saveCategory() {
+    closeCategoryModal();
+    showToast('Category saved');
+  }
+</script>
+{% endblock %}
