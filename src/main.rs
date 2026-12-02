@@ -1,3 +1,4 @@
+// src/main.rs
 use axum::Router;
 use tower_http::services::ServeDir;
 
@@ -14,6 +15,7 @@ async fn main() {
         .merge(domains::approvals::routes::routes())
         .merge(domains::audit::routes::routes())
         .merge(domains::customers::routes::routes())
+        .merge(domains::staff::routes::routes())
         .nest_service("/static", ServeDir::new("static"));
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:3000")

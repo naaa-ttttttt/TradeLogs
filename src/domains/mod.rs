@@ -1,3 +1,4 @@
+// src/domains/mod.rs
 pub mod access;
 pub mod approvals;
 pub mod audit;
@@ -6,3 +7,4 @@ pub mod customers;
 pub mod dashboard;
 pub mod modules;
 pub mod settings;
+pub mod staff;
