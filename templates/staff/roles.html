@@ -1,0 +1,147 @@
+<!-- templates/staff/roles.html -->
+{% extends "base.html" %}
+
+{% block title %}Job roles · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[24px]">assignment_ind</span></div>
+      <div>
+        <h1 class="font-title text-2xl font-semibold text-text">Job roles &amp; responsibilities</h1>
+        <p class="text-sm text-text-muted">What each job covers and who does it.</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <a class="flex h-11 items-center gap-1 rounded-lg bg-surface px-4 text-sm font-semibold text-text shadow-sm hover:bg-surface-container" href="/staff"><span class="material-symbols-outlined text-[18px] text-text-muted">arrow_back</span> Staff directory</a>
+      <button class="flex h-11 items-center gap-1 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-dark" data-create-role type="button"><span class="material-symbols-outlined text-[20px]">add</span> Create job role</button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+
+    <div class="flex flex-col gap-4 lg:col-span-4">
+      <div class="flex flex-col gap-3 rounded-xl bg-surface p-4 shadow-sm">
+        <div class="flex items-center gap-2"><span class="font-title text-base font-semibold text-text">Defined roles</span><span class="rounded-full bg-surface-container px-2 py-0.5 text-xs font-semibold text-text-muted">{{ roles.len() }}</span></div>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3 top-3 text-[18px] text-text-muted">search</span>
+          <input class="h-11 w-full rounded-lg bg-surface-container-low pl-9 pr-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="role-search" placeholder="Search roles or departments" type="text">
+        </div>
+        <div class="flex flex-col gap-1" id="role-list">
+          {% for role in roles %}
+          <button aria-pressed="{% if loop.first %}true{% else %}false{% endif %}" class="flex w-full items-start justify-between rounded-xl p-3 text-left hover:bg-surface-container-low aria-pressed:bg-primary-soft" data-role-card="{{ role.id }}" type="button">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2"><span class="truncate font-title text-sm font-semibold text-text" data-card-title>{{ role.name }}</span>{% if role.needs_pin %}<span class="rounded bg-accent-soft px-1.5 text-[10px] font-bold text-on-tertiary-fixed">Needs PIN</span>{% endif %}</div>
+              <span class="text-xs text-text-muted">{{ role.department }}</span>
+              <div class="mt-1 text-xs text-text-muted" data-card-meta>{{ role.staff_count() }} staff • {{ role.duty_count() }} tasks</div>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-text-muted">chevron_right</span>
+          </button>
+          {% endfor %}
+        </div>
+        <button class="flex h-11 w-full items-center justify-center gap-1 rounded-lg bg-surface-container-low text-sm font-semibold text-primary-container hover:bg-surface-container" data-create-role type="button"><span class="material-symbols-outlined text-[18px]">add_circle</span> New role</button>
+      </div>
+
+      <div class="flex flex-col gap-3 rounded-xl bg-surface p-4 shadow-sm">
+        <span class="font-title text-sm font-semibold text-text">Coverage by department</span>
+        <div><div class="flex justify-between pb-1 text-xs text-text-muted"><span>Store &amp; Sales</span><span class="font-semibold text-text">4 of 4</span></div><div class="h-2 overflow-hidden rounded-full bg-surface-container"><div class="h-full w-full rounded-full bg-success"></div></div></div>
+        <div><div class="flex justify-between pb-1 text-xs text-text-muted"><span>Warehouse &amp; Logistics</span><span class="font-semibold text-text">3 of 4</span></div><div class="h-2 overflow-hidden rounded-full bg-surface-container"><div class="h-full w-3/4 rounded-full bg-primary-container"></div></div></div>
+        <div><div class="flex justify-between pb-1 text-xs text-text-muted"><span>Security &amp; Facilities</span><span class="font-semibold text-on-tertiary-fixed">2 of 3 (low)</span></div><div class="h-2 overflow-hidden rounded-full bg-surface-container"><div class="h-full w-2/3 rounded-full bg-accent"></div></div></div>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-4 lg:col-span-8" id="role-panels">
+      {% for role in roles %}
+      <div class="{% if !loop.first %}hidden {% endif %}flex flex-col gap-6 rounded-xl bg-surface p-5 shadow-sm md:p-6" data-role-panel="{{ role.id }}">
+
+        <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div class="flex items-center gap-3">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-soft font-title text-xl font-semibold text-primary"><span class="material-symbols-outlined text-[26px]">{{ role.icon }}</span></div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2"><h2 class="font-title text-xl font-semibold text-text" data-panel-title>{{ role.name }}</h2><span class="inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success"><span class="h-1.5 w-1.5 rounded-full bg-success"></span> Active</span><span class="rounded-full bg-surface-container px-2 py-0.5 text-xs text-text-muted">{{ role.id }}</span></div>
+              <span class="text-xs text-text-muted">Department: <strong class="font-medium text-text">{{ role.department }}</strong></span>
+            </div>
+          </div>
+          <div class="flex items-center gap-1">
+            <button aria-label="Copy role" class="flex h-11 w-11 items-center justify-center rounded-lg text-text-muted hover:bg-surface-container hover:text-text" type="button"><span class="material-symbols-outlined text-[20px]">content_copy</span></button>
+            <button aria-label="Delete role" class="flex h-11 w-11 items-center justify-center rounded-lg text-error hover:bg-error-container/40" type="button"><span class="material-symbols-outlined text-[20px]">delete</span></button>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-3 rounded-xl bg-accent-soft/70 p-4">
+          <span class="material-symbols-outlined text-[20px] text-on-tertiary-fixed">info</span>
+          <p class="text-sm text-on-tertiary-fixed"><strong>Responsibilities are duties, not system access.</strong> POS limits, approval codes and audit rights are set separately in <a class="font-semibold underline" href="/settings">Settings</a>.</p>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <span class="flex items-center gap-2 font-title text-base font-semibold text-text"><span class="material-symbols-outlined text-[20px] text-primary-container">tune</span> General information</span>
+          <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text">Role name *</label><input class="h-11 w-full rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" data-role-name type="text" value="{{ role.name }}"></div>
+            <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text">Department *</label><select class="h-11 w-full rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" data-value="{{ role.department }}"><option>Store &amp; Sales</option><option>Warehouse &amp; Logistics</option><option>Finance &amp; Admin</option><option>Security &amp; Facilities</option><option>Management</option></select></div>
+          </div>
+          <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text">Short description</label><textarea class="w-full resize-none rounded-lg bg-surface-container-low p-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" data-role-summary rows="3">{{ role.summary }}</textarea></div>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="flex items-center gap-2 font-title text-base font-semibold text-text"><span class="material-symbols-outlined text-[20px] text-primary-container">reorder</span> Responsibilities <span class="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary" data-duty-count>{{ role.duty_count() }} items</span></span>
+            <span class="text-xs text-text-muted">Drag to put them in daily order.</span>
+          </div>
+          <div class="flex flex-col gap-1" data-duty-list>
+            {% for duty in role.duties %}
+            <div class="group flex items-center gap-2 rounded-lg bg-surface-container-low p-2" data-duty-row>
+              <button aria-label="Drag to reorder" class="flex h-9 w-9 cursor-grab items-center justify-center rounded text-text-muted hover:text-text" data-drag-handle type="button"><span class="material-symbols-outlined text-[18px]">drag_indicator</span></button>
+              <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-container text-xs font-bold text-on-primary" data-duty-number>{{ loop.index }}</span>
+              <input aria-label="Duty" class="h-9 flex-1 rounded bg-transparent px-1 text-sm text-text outline-none focus:bg-surface focus:ring-1 focus:ring-primary-container" type="text" value="{{ duty }}">
+              <button aria-label="Remove duty" class="flex h-9 w-9 items-center justify-center rounded text-text-muted hover:bg-error-container/30 hover:text-error md:opacity-0 md:group-hover:opacity-100" data-remove-duty type="button"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+            </div>
+            {% endfor %}
+          </div>
+          <button class="flex h-11 items-center justify-center gap-1 rounded-lg bg-surface-container-low text-sm font-semibold text-primary-container hover:bg-primary-soft/60" data-add-duty type="button"><span class="material-symbols-outlined text-[18px]">add</span> Add responsibility</button>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="flex items-center gap-2 font-title text-base font-semibold text-text"><span class="material-symbols-outlined text-[20px] text-primary-container">badge</span> Staff in this role</span>
+            <a class="flex h-11 items-center gap-1 rounded-lg bg-surface-container-low px-3 text-sm font-semibold text-text hover:bg-surface-container" href="/staff/new"><span class="material-symbols-outlined text-[18px] text-primary-container">person_add</span> Add staff</a>
+          </div>
+          <div class="grid grid-cols-1 gap-2 md:grid-cols-2" data-roster>
+            {% for person in role.staff %}
+            <a class="flex items-center justify-between gap-2 rounded-xl bg-surface-container-low p-3 hover:bg-surface-container" href="/staff/profile">
+              <div class="flex min-w-0 items-center gap-3">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft font-title text-sm font-semibold text-primary">{{ person.initials() }}</div>
+                <div class="min-w-0"><div class="flex items-center gap-1"><span class="truncate text-sm font-semibold text-text">{{ person.name }}</span><span class="text-[11px] text-text-muted">{{ person.code }}</span></div><span class="block truncate text-xs text-text-muted">{{ person.title }}</span></div>
+              </div>
+              {% if person.status == "probation" %}<span class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-on-tertiary-fixed">Probation</span>{% else %}<span class="rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">Active</span>{% endif %}
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+          <span class="text-xs text-text-muted">Changes are saved when you press Save role.</span>
+          <div class="flex items-center gap-2">
+            <a class="flex h-11 items-center rounded-lg px-4 text-sm text-text hover:bg-surface-container" href="/staff/roles">Discard changes</a>
+            <button class="flex h-11 items-center gap-1 rounded-lg bg-primary-container px-5 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-dark" data-save-role type="button"><span class="material-symbols-outlined text-[18px]">save</span> <span data-save-text>Save role</span></button>
+          </div>
+        </div>
+
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+
+<template id="duty-row-template">
+  <div class="group flex items-center gap-2 rounded-lg bg-surface-container-low p-2" data-duty-row>
+    <button aria-label="Drag to reorder" class="flex h-9 w-9 cursor-grab items-center justify-center rounded text-text-muted hover:text-text" data-drag-handle type="button"><span class="material-symbols-outlined text-[18px]">drag_indicator</span></button>
+    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-container text-xs font-bold text-on-primary" data-duty-number>1</span>
+    <input aria-label="Duty" class="h-9 flex-1 rounded bg-transparent px-1 text-sm text-text outline-none focus:bg-surface focus:ring-1 focus:ring-primary-container" placeholder="Type the duty" type="text" value="">
+    <button aria-label="Remove duty" class="flex h-9 w-9 items-center justify-center rounded text-text-muted hover:bg-error-container/30 hover:text-error md:opacity-0 md:group-hover:opacity-100" data-remove-duty type="button"><span class="material-symbols-outlined text-[18px]">delete</span></button>
+  </div>
+</template>
+<script src="/static/js/staff_roles.js" defer></script>
+{% endblock %}
