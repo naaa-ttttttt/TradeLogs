@@ -1,0 +1,10 @@
+<!-- templates/staff/pay_chip.html -->
+{% if member.pay.cycle == "monthly" %}
+<span class="inline-flex w-fit whitespace-nowrap rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary-dark">{{ member.pay.label }}</span>
+{% else if member.pay.cycle == "weekly" %}
+<span class="inline-flex w-fit whitespace-nowrap rounded-full bg-surface-container px-2 py-0.5 text-[11px] font-semibold text-text">{{ member.pay.label }}</span>
+{% else if member.pay.cycle == "daily" %}
+<span class="inline-flex w-fit whitespace-nowrap rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-on-tertiary-fixed">{{ member.pay.label }}</span>
+{% else %}
+<span class="inline-flex w-fit whitespace-nowrap rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">{{ member.pay.label }}</span>
+{% endif %}

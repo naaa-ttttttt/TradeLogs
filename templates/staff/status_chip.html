@@ -1,0 +1,8 @@
+<!-- templates/staff/status_chip.html -->
+{% if member.status == "leave" %}
+<span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-on-tertiary-fixed"><span class="h-1.5 w-1.5 rounded-full bg-warning"></span> On leave</span>
+{% else if member.status == "probation" %}
+<span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-primary-soft px-2.5 py-1 text-[11px] font-semibold text-primary-dark"><span class="h-1.5 w-1.5 rounded-full bg-primary-container"></span> Probation</span>
+{% else %}
+<span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-success/10 px-2.5 py-1 text-[11px] font-semibold text-success"><span class="h-1.5 w-1.5 rounded-full bg-success"></span> Active</span>
+{% endif %}

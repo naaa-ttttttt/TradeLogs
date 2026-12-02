@@ -1,0 +1,137 @@
+<!-- templates/staff/index.html -->
+{% extends "base.html" %}
+
+{% block title %}Staff · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[24px]">badge</span></div>
+      <div>
+        <h1 class="font-title text-2xl font-semibold text-text">Staff Directory</h1>
+        <p class="text-sm text-text-muted">Team members, pay arrangements, job roles and who can log in.</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <a class="flex h-11 items-center gap-1 rounded-lg bg-surface px-4 text-sm font-semibold text-text shadow-sm hover:bg-surface-container" href="/staff/roles"><span class="material-symbols-outlined text-[18px] text-text-muted">assignment_ind</span> Job roles</a>
+      <a class="flex h-11 items-center gap-1 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-dark" href="/staff/new"><span class="material-symbols-outlined text-[20px]">person_add</span> Add staff</a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs uppercase tracking-wider text-text-muted">Headcount</span><div class="mt-1 font-title text-3xl font-semibold text-text">{{ staff.len() }}</div><span class="text-xs text-text-muted">{{ active_count }} working • {{ leave_count }} on leave</span></div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs uppercase tracking-wider text-text-muted">Monthly payroll</span><div class="mt-1 font-title text-3xl font-semibold text-text">{{ monthly_payroll }}</div><span class="text-xs text-text-muted">Estimate for {{ active_count }} working staff</span></div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs uppercase tracking-wider text-text-muted">Next pay day</span><div class="mt-1 font-title text-3xl font-semibold text-text">{{ next_pay_date }}</div><span class="text-xs text-text-muted">Monthly batch</span></div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs uppercase tracking-wider text-text-muted">Can log in</span><div class="mt-1 font-title text-3xl font-semibold text-text">{{ login_count }} of {{ staff.len() }}</div><span class="text-xs text-text-muted">{{ no_login_count }} on the roster only</span></div>
+  </div>
+
+  <div class="flex flex-col gap-3 rounded-xl bg-surface p-4 shadow-sm xl:flex-row xl:items-center">
+    <div class="relative flex-1">
+      <span class="material-symbols-outlined absolute left-3 top-3 text-[20px] text-text-muted">search</span>
+      <input class="h-11 w-full rounded-lg bg-surface-container-low pl-10 pr-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="staff-search" placeholder="Search by name, role, phone or ID (STF-014)" type="text">
+    </div>
+    <div class="grid grid-cols-2 gap-2 md:grid-cols-4">
+      <select class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="filter-department">
+        <option value="">All departments</option>
+        <option value="Store &amp; Sales">Store &amp; Sales</option>
+        <option value="Warehouse &amp; Logistics">Warehouse &amp; Logistics</option>
+        <option value="Security &amp; Facilities">Security &amp; Facilities</option>
+        <option value="Finance &amp; Admin">Finance &amp; Admin</option>
+      </select>
+      <select class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="filter-cycle">
+        <option value="">All pay cycles</option>
+        <option value="monthly">Monthly</option>
+        <option value="weekly">Weekly</option>
+        <option value="daily">Daily</option>
+        <option value="commission">Commission</option>
+      </select>
+      <select class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="filter-portal">
+        <option value="">Login: all</option>
+        <option value="login">Has login ({{ login_count }})</option>
+        <option value="none">No login ({{ no_login_count }})</option>
+      </select>
+      <select class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="filter-status">
+        <option value="">Status: all</option>
+        <option value="active">Active</option>
+        <option value="probation">Probation</option>
+        <option value="leave">On leave ({{ leave_count }})</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="hidden overflow-hidden rounded-xl bg-surface shadow-sm md:block">
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-left">
+        <thead>
+          <tr class="bg-surface-container-low text-xs uppercase tracking-wider text-text-muted">
+            <th class="px-4 py-3">Staff member</th><th class="px-4 py-3">Job role</th><th class="px-4 py-3">Department</th><th class="px-4 py-3">Pay</th><th class="px-4 py-3">Next pay</th><th class="px-4 py-3">Login</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="text-sm text-text">
+          {% for member in staff %}
+          <tr class="hover:bg-surface-container-low/70" data-staff-row data-cycle="{{ member.pay.cycle }}" data-department="{{ member.department }}" data-portal="{% if member.login %}login{% else %}none{% endif %}" data-status="{{ member.status }}">
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-3">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-title text-sm font-semibold {% if member.login %}bg-primary-soft text-primary{% else %}bg-surface-container-high text-text{% endif %}">{{ member.initials }}</div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2"><a class="font-semibold hover:text-primary-container" href="/staff/profile">{{ member.name }}</a><span class="rounded bg-surface-container-high px-1.5 text-[10px] text-text-muted">{{ member.code }}</span></div>
+                  <span class="text-xs text-text-muted">{{ member.phone }}</span>
+                </div>
+              </div>
+            </td>
+            <td class="px-4 py-3 font-medium">{{ member.role }}</td>
+            <td class="px-4 py-3"><span class="inline-flex items-center gap-1 text-xs text-text-muted"><span class="material-symbols-outlined text-[16px]">{{ member.icon() }}</span> {{ member.department }}</span></td>
+            <td class="px-4 py-3"><div class="flex flex-col gap-0.5">{% include "staff/pay_chip.html" %}<span class="font-semibold">{{ member.pay_text() }}</span></div></td>
+            <td class="whitespace-nowrap px-4 py-3 text-xs text-text-muted">{{ member.pay.next_date }}</td>
+            <td class="px-4 py-3">
+              {% if member.login %}<span class="inline-flex items-center gap-1 text-xs font-semibold text-success"><span class="material-symbols-outlined text-[16px]">key</span> Has login</span>{% else %}<span class="inline-flex items-center gap-1 text-xs font-semibold text-text-muted"><span class="material-symbols-outlined text-[16px]">lock</span> No login</span>{% endif %}
+              <span class="block text-[11px] text-text-muted">{{ member.login_note }}</span>
+            </td>
+            <td class="px-4 py-3">{% include "staff/status_chip.html" %}</td>
+            <td class="whitespace-nowrap px-4 py-3 text-right">
+              <a aria-label="View {{ member.name }}" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-text-muted hover:bg-surface-container hover:text-primary" href="/staff/profile"><span class="material-symbols-outlined text-[18px]">visibility</span></a>
+              <a aria-label="Edit {{ member.name }}" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-text-muted hover:bg-surface-container hover:text-primary" href="/staff/new"><span class="material-symbols-outlined text-[18px]">edit</span></a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-3 md:hidden">
+    {% for member in staff %}
+    <div class="flex flex-col gap-3 rounded-xl bg-surface p-4 shadow-sm" data-staff-row data-cycle="{{ member.pay.cycle }}" data-department="{{ member.department }}" data-portal="{% if member.login %}login{% else %}none{% endif %}" data-status="{{ member.status }}">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex min-w-0 items-center gap-3">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-title text-sm font-semibold {% if member.login %}bg-primary-soft text-primary{% else %}bg-surface-container-high text-text{% endif %}">{{ member.initials }}</div>
+          <div class="min-w-0"><a class="block truncate font-title font-semibold text-text" href="/staff/profile">{{ member.name }}</a><span class="text-xs text-text-muted">{{ member.role }} • {{ member.code }}</span></div>
+        </div>
+        {% include "staff/status_chip.html" %}
+      </div>
+      <div class="grid grid-cols-2 gap-2 rounded-lg bg-surface-container-low p-3 text-xs">
+        <div><span class="block text-text-muted">Department</span><span class="font-medium text-text">{{ member.department }}</span></div>
+        <div><span class="block text-text-muted">Pay</span><span class="font-semibold text-text">{{ member.pay_text() }}</span></div>
+        <div><span class="block text-text-muted">Next pay</span><span class="font-medium text-text">{{ member.pay.next_date }}</span></div>
+        <div><span class="block text-text-muted">Login</span><span class="font-medium {% if member.login %}text-success{% else %}text-text-muted{% endif %}">{% if member.login %}Has login{% else %}No login{% endif %}</span></div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <a class="flex min-h-[44px] items-center justify-center gap-1 rounded-lg bg-surface-container text-sm font-semibold text-text" href="tel:{{ member.tel() }}"><span class="material-symbols-outlined text-[16px]">call</span> Call</a>
+        <a class="flex min-h-[44px] items-center justify-center rounded-lg bg-primary-container text-sm font-semibold text-on-primary" href="/staff/profile">View</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <p class="hidden rounded-xl bg-surface p-6 text-center text-sm text-text-muted shadow-sm" id="staff-empty">No staff match your search.</p>
+
+  <div class="flex items-start gap-3 rounded-xl bg-surface-container-low p-4">
+    <span class="material-symbols-outlined text-[20px] text-primary-container">verified_user</span>
+    <p class="text-sm text-text-muted"><span class="font-semibold text-text">Staff with no login</span> can still be paid and marked on the roster. They just cannot open TradeLogs or use a POS terminal. You can give anyone a login at any time from <a class="font-semibold text-primary-container hover:underline" href="/settings">Settings</a>.</p>
+  </div>
+
+</div>
+<script src="/static/js/staff.js" defer></script>
+{% endblock %}
