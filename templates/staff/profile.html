@@ -1,0 +1,245 @@
+<!-- templates/staff/profile.html -->
+{% extends "base.html" %}
+
+{% block title %}{{ name }} · Staff · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <div class="flex flex-col justify-between gap-2 md:flex-row md:items-center">
+    <div class="flex flex-wrap items-center gap-1 text-sm text-text-muted">
+      <a class="hover:text-primary-container" href="/staff">Staff</a>
+      <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+      <span class="font-semibold text-text">{{ name }} ({{ code }})</span>
+    </div>
+    <a class="inline-flex h-11 items-center gap-1 text-sm font-semibold text-primary-container hover:text-primary-dark" href="/staff"><span class="material-symbols-outlined text-[16px]">arrow_back</span> Back to staff directory</a>
+  </div>
+
+  <div class="rounded-xl bg-surface p-5 shadow-sm md:p-6">
+    <div class="flex flex-col justify-between gap-5 lg:flex-row lg:items-start">
+      <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+        <div class="relative shrink-0">
+          <div class="flex h-20 w-20 items-center justify-center rounded-xl bg-primary-container font-title text-2xl font-semibold text-on-primary">{{ initials }}</div>
+          <span class="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-success text-on-primary ring-2 ring-surface"><span class="material-symbols-outlined text-[12px]">check</span></span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-title text-2xl font-semibold text-text">{{ name }}</h1>
+            <span class="rounded-full bg-surface-container px-2.5 py-0.5 text-xs font-semibold text-text">{{ code }}</span>
+            <span class="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary-dark">{{ department }}</span>
+            <span class="inline-flex items-center gap-1 rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success"><span class="h-1.5 w-1.5 rounded-full bg-success"></span> Active</span>
+          </div>
+          <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-text-muted"><span>{{ role }}</span><span>•</span><span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-success">key</span> Has login (storefront cashier)</span></p>
+          <div class="mt-3 grid grid-cols-1 gap-x-4 gap-y-1 text-sm text-text sm:grid-cols-2">
+            <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-text-muted">call</span> {{ phone }}</span>
+            <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-text-muted">mail</span> {{ email }}</span>
+            <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-text-muted">storefront</span> {{ branch }}</span>
+            <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-text-muted">calendar_today</span> {{ hired }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <a class="flex h-11 items-center gap-1 rounded-lg bg-surface-container-low px-4 text-sm font-semibold text-text hover:bg-surface-container" href="/staff/new"><span class="material-symbols-outlined text-[18px]">edit</span> Edit profile</a>
+        <button aria-label="Print profile" class="flex h-11 w-11 items-center justify-center rounded-lg bg-surface-container-low text-text hover:bg-surface-container" onclick="window.print()" type="button"><span class="material-symbols-outlined text-[20px]">print</span></button>
+        <div class="relative">
+          <button class="flex h-11 items-center gap-1 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary hover:bg-primary-dark" id="actions-button" type="button">Actions <span class="material-symbols-outlined text-[16px]">expand_more</span></button>
+          <div class="absolute right-0 z-30 mt-2 hidden w-60 rounded-xl bg-surface p-1.5 shadow-xl ring-1 ring-border" id="actions-menu">
+            <button class="flex min-h-[44px] w-full items-center gap-2 rounded-lg px-3 text-left text-sm text-text hover:bg-surface-container-low" type="button"><span class="material-symbols-outlined text-[18px] text-text-muted">pin</span> Reset POS terminal PIN</button>
+            <button class="flex min-h-[44px] w-full items-center gap-2 rounded-lg px-3 text-left text-sm text-text hover:bg-surface-container-low" type="button"><span class="material-symbols-outlined text-[18px] text-text-muted">transfer_within_a_station</span> Transfer branch</button>
+            <button class="flex min-h-[44px] w-full items-center gap-2 rounded-lg px-3 text-left text-sm text-error hover:bg-error-container/30" type="button"><span class="material-symbols-outlined text-[18px]">lock_person</span> Suspend access (needs PIN)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-1 overflow-x-auto rounded-xl bg-surface px-3 shadow-sm">
+    <button aria-selected="false" class="flex h-12 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-3 text-sm font-semibold text-text-muted hover:text-text aria-selected:border-primary-container aria-selected:text-primary-container" data-tab="overview" type="button"><span class="material-symbols-outlined text-[18px]">dashboard</span> Overview</button>
+    <button aria-selected="false" class="flex h-12 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-3 text-sm font-semibold text-text-muted hover:text-text aria-selected:border-primary-container aria-selected:text-primary-container" data-tab="employment" type="button"><span class="material-symbols-outlined text-[18px]">history_edu</span> Employment history</button>
+    <button aria-selected="true" class="flex h-12 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-3 text-sm font-semibold text-text-muted hover:text-text aria-selected:border-primary-container aria-selected:text-primary-container" data-tab="pay" type="button"><span class="material-symbols-outlined text-[18px]">payments</span> Pay &amp; compensation</button>
+    <button aria-selected="false" class="flex h-12 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-3 text-sm font-semibold text-text-muted hover:text-text aria-selected:border-primary-container aria-selected:text-primary-container" data-tab="payments" type="button"><span class="material-symbols-outlined text-[18px]">receipt_long</span> Payments &amp; slips</button>
+    <button aria-selected="false" class="flex h-12 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-3 text-sm font-semibold text-text-muted hover:text-text aria-selected:border-primary-container aria-selected:text-primary-container" data-tab="duties" type="button"><span class="material-symbols-outlined text-[18px]">checklist</span> Responsibilities ({{ duties.len() }})</button>
+  </div>
+
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+    <div class="lg:col-span-8">
+
+      <section data-panel="pay" class="space-y-6">
+        <div class="rounded-xl bg-surface p-5 shadow-sm md:p-6">
+          <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div class="flex items-center gap-3">
+              <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-soft text-primary-dark"><span class="material-symbols-outlined text-[24px]">account_balance_wallet</span></div>
+              <div><span class="text-xs uppercase tracking-wider text-text-muted">Monthly pay</span><h2 class="font-title text-base font-semibold text-text">Salary and allowances</h2></div>
+            </div>
+            <button class="flex h-11 items-center gap-1 rounded-lg bg-surface-container-low px-4 text-sm font-semibold text-text hover:bg-surface-container" type="button"><span class="material-symbols-outlined text-[16px]">tune</span> Request salary change</button>
+          </div>
+          <div class="mt-4 flex flex-col justify-between gap-3 rounded-xl bg-surface-container-low p-4 md:flex-row md:items-center">
+            <div><span class="text-xs uppercase tracking-wide text-text-muted">Net monthly salary</span><div class="mt-1 flex items-baseline gap-2"><span class="font-title text-3xl font-semibold text-text">{{ net_pay }}</span><span class="text-sm text-text-muted">/ month</span></div></div>
+            <div class="flex items-center gap-2 rounded-lg bg-surface px-4 py-2"><span class="material-symbols-outlined text-[22px] text-warning">event_repeat</span><div><span class="block text-[11px] uppercase text-text-muted">Next pay day</span><span class="text-sm font-semibold text-text">{{ next_payout }}</span></div></div>
+          </div>
+          <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="rounded-lg bg-surface-container-low p-4"><span class="text-xs text-text-muted">Basic salary</span><div class="font-title text-base font-semibold text-text">{{ basic_pay }}</div><span class="text-xs text-text-muted">{{ basic_percent }}% of the package</span></div>
+            <div class="rounded-lg bg-surface-container-low p-4"><span class="text-xs text-text-muted">Transport allowance</span><div class="font-title text-base font-semibold text-text">{{ transport_pay }}</div><span class="text-xs text-text-muted">Fixed every month</span></div>
+            <div class="rounded-lg bg-surface-container-low p-4"><span class="text-xs text-text-muted">How it is paid</span><div class="font-title text-base font-semibold text-text">Bank transfer</div><span class="text-xs text-text-muted">Paid in the monthly batch</span></div>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-surface p-5 shadow-sm md:p-6">
+          <div class="flex flex-col justify-between gap-2 border-b border-border pb-3 sm:flex-row sm:items-center">
+            <div class="flex items-center gap-3">
+              <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft text-on-tertiary-fixed"><span class="material-symbols-outlined text-[22px]">account_balance</span></div>
+              <div><h3 class="font-title text-base font-semibold text-text">Salary bank account</h3><p class="text-xs text-text-muted">Name checked with the bank</p></div>
+            </div>
+            <span class="inline-flex w-fit items-center gap-1 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-on-tertiary-fixed"><span class="material-symbols-outlined text-[14px]">shield</span> Needs PIN to view</span>
+          </div>
+          <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="rounded-xl bg-surface-container-low p-4"><span class="text-xs uppercase tracking-wide text-text-muted">Bank</span><div class="font-title text-base font-semibold text-text">{{ bank_name }}</div><span class="mt-1 flex items-center gap-1 text-xs text-text-muted"><span class="material-symbols-outlined text-[16px] text-success">check_circle</span> Name checked: <strong class="font-medium text-text">{{ account_name }}</strong></span></div>
+            <div class="rounded-xl bg-surface-container-low p-4">
+              <span class="text-xs uppercase tracking-wide text-text-muted">Account number</span>
+              <div class="mt-1 flex items-center justify-between gap-2">
+                <span class="font-title text-xl font-semibold tracking-widest text-text" data-full="{{ account_full }}" data-masked="{{ account_masked }}" id="account-number">{{ account_masked }}</span>
+                <button class="flex h-11 items-center gap-1 rounded-lg bg-surface px-3 text-xs font-semibold text-primary-container hover:bg-primary-container hover:text-on-primary" id="reveal-account" type="button"><span class="material-symbols-outlined text-[16px]">visibility</span> Reveal</button>
+              </div>
+              <p class="mt-2 text-[11px] text-text-muted">You need the owner or finance PIN to see the full number.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-surface p-5 shadow-sm md:p-6">
+          <div class="mb-4 flex items-center justify-between">
+            <div class="flex items-center gap-3"><div class="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-container text-text"><span class="material-symbols-outlined text-[22px]">trending_up</span></div><div><h3 class="font-title text-base font-semibold text-text">Pay history</h3><p class="text-xs text-text-muted">Raises and promotions</p></div></div>
+            <span class="rounded-full bg-surface-container-low px-2.5 py-1 text-xs text-text-muted">{{ changes.len() }} records</span>
+          </div>
+          <div class="space-y-4">
+            {% for change in changes %}
+            <div class="rounded-xl bg-surface-container-low p-4">
+              <div class="flex flex-col justify-between gap-1 sm:flex-row sm:items-center">
+                <div class="flex flex-wrap items-center gap-2"><span class="font-title text-sm font-semibold text-text">{{ change.title }}</span>{% if change.badge != "" %}<span class="rounded bg-success/15 px-2 py-0.5 text-xs font-bold text-success">{{ change.badge }}</span>{% endif %}</div>
+                <span class="text-xs text-text-muted">{{ change.date }}</span>
+              </div>
+              <p class="mt-1 text-sm text-text">{% if change.old_pay == 0 %}Starting pay: <strong>{{ change.new_text() }} / month</strong>{% else %}<span class="text-text-muted line-through">{{ change.old_text() }}</span> → <strong class="text-primary-dark">{{ change.new_text() }} / month</strong>{% endif %}</p>
+              <p class="mt-1 text-sm text-text-muted">{{ change.reason }}</p>
+              <p class="mt-2 flex items-center gap-1 border-t border-border pt-2 text-xs text-text-muted"><span class="material-symbols-outlined text-[14px] text-success">verified_user</span> {{ change.approved }}</p>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <section class="hidden space-y-6" data-panel="duties">
+        <div class="rounded-xl bg-surface p-5 shadow-sm md:p-6">
+          <div class="flex items-center gap-3 border-b border-border pb-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-soft text-primary-dark"><span class="material-symbols-outlined text-[22px]">format_list_numbered</span></div>
+            <div><h2 class="font-title text-lg font-semibold text-text">Job role and responsibilities</h2><p class="text-xs text-text-muted">{{ role }} • daily checklist</p></div>
+          </div>
+          <div class="mt-4 rounded-xl bg-surface-container-low p-4"><span class="text-xs font-semibold uppercase tracking-wider text-text-muted">What this job covers</span><p class="mt-1 text-sm text-text">Daily cash at the shop counter, scanning goods, closing the drawer and counting stock at Yaba Main. Reports to Adaeze Obi.</p></div>
+          <div class="mt-4 space-y-3">
+            {% for duty in duties %}
+            <div class="flex items-start gap-3 rounded-xl bg-surface-container-low p-4">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary-container text-xs font-bold text-on-primary">{{ loop.index }}</span>
+              <div class="flex-1"><div class="flex flex-wrap items-center justify-between gap-2"><span class="font-title text-sm font-semibold text-text">{{ duty.title }}</span><span class="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-bold text-on-tertiary-fixed">{{ duty.tag }}</span></div><p class="mt-1 text-sm text-text-muted">{{ duty.detail }}</p></div>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="mt-4 grid grid-cols-1 gap-3 border-t border-border pt-4 md:grid-cols-2">
+            <div class="flex items-center gap-3 rounded-xl bg-surface-container-low p-4"><div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sidebar font-bold text-on-primary">AO</div><div><span class="text-xs uppercase text-text-muted">Reports to</span><div class="font-title text-sm font-semibold text-text">Adaeze Obi</div><span class="text-xs text-text-muted">Owner and general manager</span></div></div>
+            <div class="rounded-xl bg-surface-container-low p-4"><span class="text-xs uppercase text-text-muted">Targets</span><ul class="mt-1 space-y-1 text-sm text-text"><li class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-success">check_circle</span> Cash difference under 0.1% a month</li><li class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-success">check_circle</span> No credit sales above the limit</li><li class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-success">check_circle</span> Z-report signed on time every day</li></ul></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="hidden space-y-6" data-panel="overview">
+        <div class="rounded-xl bg-surface p-5 shadow-sm md:p-6">
+          <h2 class="font-title text-base font-semibold text-text">Work summary</h2>
+          <p class="mb-4 text-sm text-text-muted">How {{ name }} is doing this month.</p>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="rounded-xl bg-surface-container-low p-4"><span class="text-xs text-text-muted">Sales recorded (Nov)</span><div class="mt-1 font-title text-2xl font-semibold text-text">₦4,850,200</div><span class="text-xs font-semibold text-success">+14% on October</span></div>
+            <div class="rounded-xl bg-surface-container-low p-4"><span class="text-xs text-text-muted">Receipts given</span><div class="mt-1 font-title text-2xl font-semibold text-text">1,489</div><span class="text-xs text-text-muted">Average ₦3,257 a sale</span></div>
+            <div class="rounded-xl bg-surface-container-low p-4"><span class="text-xs text-text-muted">Drawer accuracy</span><div class="mt-1 font-title text-2xl font-semibold text-success">99.98%</div><span class="text-xs text-text-muted">No big difference</span></div>
+          </div>
+          <div class="mt-4 rounded-xl bg-surface-container-low p-4 text-sm text-text">
+            <h3 class="mb-2 font-title text-sm font-semibold">Latest activity</h3>
+            <div class="flex items-center justify-between border-b border-border py-2"><span class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-primary-container">point_of_sale</span> Closed the afternoon register batch #1092</span><span class="text-xs text-text-muted">Today, 02:40 PM</span></div>
+            <div class="flex items-center justify-between border-b border-border py-2"><span class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-warning">inventory_2</span> Counted rice (42 bags)</span><span class="text-xs text-text-muted">Yesterday, 06:50 PM</span></div>
+            <div class="flex items-center justify-between py-2"><span class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-success">login</span> Signed in on Yaba terminal 01</span><span class="text-xs text-text-muted">Yesterday, 07:44 AM</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="hidden space-y-6" data-panel="employment">
+        <div class="rounded-xl bg-surface p-5 shadow-sm md:p-6">
+          <h2 class="font-title text-base font-semibold text-text">Employment documents</h2>
+          <p class="mb-4 text-sm text-text-muted">Contract and guarantor records.</p>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-3 rounded-xl bg-surface-container-low p-4"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[24px] text-primary-container">description</span><div><div class="text-sm font-semibold text-text">Signed employment contract</div><div class="text-xs text-text-muted">PDF • 1.4 MB • Signed by Adaeze Obi and {{ name }}</div></div></div><button class="h-11 rounded-lg bg-surface px-3 text-xs font-bold text-primary-container hover:bg-primary-container hover:text-on-primary" type="button">Download</button></div>
+            <div class="flex items-center justify-between gap-3 rounded-xl bg-surface-container-low p-4"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[24px] text-primary-container">verified</span><div><div class="text-sm font-semibold text-text">Guarantor form</div><div class="text-xs text-text-muted">PDF • 890 KB • Checked Mar 12, 2025</div></div></div><button class="h-11 rounded-lg bg-surface px-3 text-xs font-bold text-primary-container hover:bg-primary-container hover:text-on-primary" type="button">Download</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="hidden space-y-6" data-panel="payments">
+        <div class="rounded-xl bg-surface p-5 shadow-sm md:p-6">
+          <div class="mb-4 flex items-center justify-between"><div><h2 class="font-title text-base font-semibold text-text">Payslips</h2><p class="text-xs text-text-muted">Monthly pay already sent</p></div><button class="h-11 rounded-lg bg-surface-container-low px-3 text-xs font-bold text-text hover:bg-surface-container" type="button">Export all</button></div>
+          <div class="space-y-2">
+            {% for slip in payslips %}
+            <div class="flex items-center justify-between gap-3 rounded-xl bg-surface-container-low p-4"><div><div class="text-sm font-semibold text-text">{{ slip.month }}</div><div class="text-xs text-text-muted">{{ slip.detail }}</div></div><div class="text-right"><div class="text-sm font-semibold text-text">{{ slip.amount_text() }}</div><span class="text-xs font-semibold text-success">Successful</span></div></div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="space-y-6 lg:col-span-4">
+      <div class="rounded-xl bg-surface p-5 shadow-sm">
+        <div class="mb-3 flex items-center justify-between"><h3 class="font-title text-base font-semibold text-text">Performance</h3><span class="flex items-center gap-1 text-xs font-semibold text-success"><span class="h-2 w-2 rounded-full bg-success"></span> Good standing</span></div>
+        <div class="space-y-3">
+          <div class="rounded-xl bg-surface-container-low p-4"><span class="text-xs uppercase tracking-wider text-text-muted">Earned this year</span><div class="font-title text-2xl font-semibold text-text">₦1,120,000</div><p class="text-xs text-text-muted">11 pay days paid in 2026</p></div>
+          <div class="rounded-xl bg-surface-container-low p-4"><div class="flex items-center justify-between"><span class="text-xs uppercase tracking-wider text-text-muted">Attendance</span><span class="text-sm font-bold text-success">98.4%</span></div><div class="my-2 h-2 overflow-hidden rounded-full bg-surface-container-high"><div class="h-full rounded-full bg-success" style="width: 98.4%"></div></div><div class="flex justify-between text-[11px] text-text-muted"><span>231 days present</span><span>3 sick days</span></div></div>
+          <div class="grid grid-cols-2 gap-3"><div class="rounded-xl bg-surface-container-low p-4 text-center"><span class="text-[11px] uppercase text-text-muted">Shifts this month</span><div class="font-title text-xl font-semibold text-text">22</div></div><div class="rounded-xl bg-accent-soft p-4 text-center"><span class="text-[11px] font-semibold uppercase text-on-tertiary-fixed">Pay day</span><div class="font-title text-xl font-semibold text-on-tertiary-fixed">26 days</div></div></div>
+        </div>
+      </div>
+      <div class="rounded-xl bg-surface p-5 shadow-sm">
+        <div class="mb-2 flex items-center justify-between"><h3 class="font-title text-base font-semibold text-text">Job scope</h3><button class="h-11 text-xs font-bold text-primary-container hover:underline" data-switch-tab="duties" type="button">View all ({{ duties.len() }})</button></div>
+        <div class="space-y-2">
+          {% for duty in duties %}{% if loop.index <= 3 %}
+          <div class="flex items-center gap-2 rounded-lg bg-surface-container-low p-2 text-sm text-text"><span class="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-primary-soft text-[11px] font-bold text-primary-dark">{{ loop.index }}</span><span class="truncate">{{ duty.title }}</span></div>
+          {% endif %}{% endfor %}
+        </div>
+      </div>
+      <div class="rounded-xl bg-surface p-5 shadow-sm">
+        <div class="mb-3 flex items-center gap-2"><div class="flex h-8 w-8 items-center justify-center rounded-lg bg-error-container/40 text-error"><span class="material-symbols-outlined text-[18px]">contact_emergency</span></div><h3 class="font-title text-base font-semibold text-text">Emergency contact</h3></div>
+        <div class="rounded-xl bg-surface-container-low p-4"><div class="font-title text-sm font-semibold text-text">Ngozi Eze</div><span class="text-xs text-text-muted">Spouse / next of kin</span><div class="mt-3 flex items-center justify-between border-t border-border pt-2"><span class="flex items-center gap-2 text-sm font-medium text-text"><span class="material-symbols-outlined text-[16px] text-text-muted">phone_in_talk</span> 0803 451 8920</span><a aria-label="Call Ngozi Eze" class="flex h-11 w-11 items-center justify-center rounded-lg bg-surface text-primary-container hover:bg-surface-container" href="tel:08034518920"><span class="material-symbols-outlined text-[18px]">call</span></a></div></div>
+      </div>
+      <div class="flex flex-col gap-1 rounded-xl bg-surface-container-low p-4 text-xs text-text-muted">
+        <div class="flex justify-between"><span>Created on TradeLogs</span><span class="font-medium text-text">Mar 15, 2025, 10:14 AM</span></div>
+        <div class="flex justify-between"><span>Last checked</span><span class="font-medium text-text">Oct 1, 2026 by Adaeze Obi</span></div>
+        <div class="flex justify-between"><span>Record ID</span><span class="font-mono text-text">TL-STAFF-008-YAB</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="fixed inset-0 z-[60] hidden items-center justify-center bg-sidebar-deep/60 p-4" id="pin-modal">
+  <div class="relative w-full max-w-md rounded-xl bg-surface p-6 shadow-xl">
+    <button aria-label="Close" class="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-lg text-text-muted hover:text-text" data-close-pin type="button"><span class="material-symbols-outlined text-[20px]">close</span></button>
+    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft text-on-tertiary-fixed"><span class="material-symbols-outlined text-[26px]">lock</span></div>
+    <h3 class="font-title text-xl font-semibold text-text">Enter supervisor PIN</h3>
+    <p class="mb-4 mt-1 text-sm text-text-muted">The account number is private. Enter the 4-digit owner or finance PIN to see it.</p>
+    <form class="flex flex-col gap-4" id="pin-form">
+      <div>
+        <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-text-muted" for="pin-input">Supervisor PIN</label>
+        <input autocomplete="off" class="h-12 w-full rounded-lg bg-surface-container-low text-center font-mono text-2xl tracking-widest text-text outline-none focus:ring-2 focus:ring-primary-container" id="pin-input" inputmode="numeric" maxlength="4" placeholder="••••" type="password">
+        <span class="mt-1 hidden text-xs text-error" id="pin-error">Wrong PIN. Enter the 4 digits again.</span>
+      </div>
+      <div class="flex items-start gap-2 rounded-lg bg-surface-container-low p-3 text-xs text-text-muted"><span class="material-symbols-outlined text-[16px]">info</span><span>This is written in the audit log under Adaeze Obi.</span></div>
+      <div class="flex justify-end gap-2">
+        <button class="h-11 rounded-lg px-4 text-sm font-semibold text-text hover:bg-surface-container" data-close-pin type="button">Cancel</button>
+        <button class="h-11 rounded-lg bg-primary-container px-5 text-sm font-semibold text-on-primary hover:bg-primary-dark" type="submit">Show number</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script src="/static/js/staff_profile.js" defer></script>
+{% endblock %}
