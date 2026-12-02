@@ -1,0 +1,150 @@
+<!-- templates/staff/new.html -->
+{% extends "base.html" %}
+
+{% block title %}Add staff · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6 pb-24">
+
+  <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[24px]">person_add</span></div>
+      <div>
+        <div class="flex flex-wrap items-center gap-2"><h1 class="font-title text-2xl font-semibold text-text">Add staff member</h1><span class="rounded-full bg-surface-container-high px-2.5 py-1 text-xs font-semibold text-text">Staff ID: {{ next_code }}</span></div>
+        <p class="text-sm text-text-muted">Add a profile, set how they are paid and choose if they can log in.</p>
+      </div>
+    </div>
+    <a class="flex h-11 items-center gap-1 text-sm font-semibold text-primary-container hover:text-primary-dark" href="/staff"><span class="material-symbols-outlined text-[16px]">arrow_back</span> Back to staff directory</a>
+  </div>
+
+  <form class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12" id="add-staff-form">
+    <div class="flex flex-col gap-6 lg:col-span-8">
+
+      <section class="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm md:p-6">
+        <div class="flex items-center gap-3"><span class="flex h-7 w-7 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary-dark">1</span><div><h2 class="font-title text-base font-semibold text-text">Personal details</h2><p class="text-xs text-text-muted">Name and how to reach them</p></div></div>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="flex flex-col gap-1 md:col-span-2"><label class="text-xs font-semibold text-text" for="full-name">Full name *</label><input class="h-11 w-full rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="full-name" placeholder="As it is on their ID and bank account" required type="text"></div>
+          <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="phone">Phone number *</label><input class="h-11 w-full rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="phone" inputmode="tel" placeholder="0803 123 4567" required type="tel"></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="gender">Gender</label><select class="h-11 w-full rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="gender"><option>Female</option><option>Male</option><option>Prefer not to say</option></select></div>
+            <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="dob">Date of birth</label><input class="h-11 w-full rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="dob" type="date"></div>
+          </div>
+          <div class="flex flex-col gap-1 md:col-span-2"><label class="text-xs font-semibold text-text" for="address">Home address *</label><textarea class="w-full resize-none rounded-lg bg-surface-container-low p-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="address" placeholder="Street, area, city" required rows="2"></textarea></div>
+        </div>
+        <div class="flex flex-col gap-3 rounded-xl bg-surface-container-low p-4">
+          <div class="flex items-center gap-1 font-title text-sm font-semibold text-text"><span class="material-symbols-outlined text-[20px] text-warning">shield_person</span> Emergency contact or guarantor</div>
+          <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <input aria-label="Contact name" class="h-11 rounded-lg bg-surface px-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="kin-name" placeholder="Contact name" type="text">
+            <select aria-label="Relationship" class="h-11 rounded-lg bg-surface px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="kin-relation"><option>Sibling</option><option>Spouse</option><option>Parent</option><option>Guarantor</option><option>Other</option></select>
+            <input aria-label="Contact phone" class="h-11 rounded-lg bg-surface px-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="kin-phone" inputmode="tel" placeholder="Contact phone" type="tel">
+          </div>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm md:p-6">
+        <div class="flex items-center gap-3"><span class="flex h-7 w-7 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary-dark">2</span><div><h2 class="font-title text-base font-semibold text-text">Job and pay</h2><p class="text-xs text-text-muted">Branch, department and how they are paid</p></div></div>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="start-date">Start date *</label><input class="h-11 w-full rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="start-date" required type="date"></div>
+          <div class="flex flex-col gap-1"><span class="text-xs font-semibold text-text">Employment status</span>
+            <div class="grid grid-cols-3 gap-1 rounded-lg bg-surface-container p-1">
+              <label class="cursor-pointer"><input checked class="peer sr-only" name="employment-status" type="radio" value="active"><span class="flex h-9 items-center justify-center rounded-md text-xs font-medium text-text-muted peer-checked:bg-surface peer-checked:font-semibold peer-checked:text-primary-container peer-checked:shadow-sm">Active</span></label>
+              <label class="cursor-pointer"><input class="peer sr-only" name="employment-status" type="radio" value="probation"><span class="flex h-9 items-center justify-center rounded-md text-xs font-medium text-text-muted peer-checked:bg-surface peer-checked:font-semibold peer-checked:text-primary-container peer-checked:shadow-sm">Probation</span></label>
+              <label class="cursor-pointer"><input class="peer sr-only" name="employment-status" type="radio" value="contract"><span class="flex h-9 items-center justify-center rounded-md text-xs font-medium text-text-muted peer-checked:bg-surface peer-checked:font-semibold peer-checked:text-primary-container peer-checked:shadow-sm">Contract</span></label>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="branch">Branch *</label><select class="h-11 w-full rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="branch" required><option>Yaba Main Branch</option><option>Lagos Island Depot</option><option>Ikeja Showroom</option></select></div>
+          <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="department">Department *</label><select class="h-11 w-full rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="department" required><option>Store &amp; Sales</option><option>Warehouse &amp; Logistics</option><option>Security &amp; Facilities</option><option>Finance &amp; Admin</option><option>Management</option></select></div>
+          <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="pay-cycle">How they are paid *</label><select class="h-11 w-full rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="pay-cycle" required><option value="monthly">Monthly (paid on the 28th)</option><option value="weekly">Weekly (every Friday)</option><option value="daily">Daily (per day worked)</option><option value="commission">Commission only</option></select></div>
+          <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="base-amount"><span id="amount-label">Pay amount</span> *</label>
+            <div class="relative flex items-center"><span class="absolute left-3 text-sm font-bold text-text" id="amount-prefix">₦</span><input class="h-11 w-full rounded-lg bg-surface-container-low pl-8 pr-24 text-sm font-semibold text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="base-amount" inputmode="numeric" placeholder="120,000" required type="text"><span class="absolute right-3 text-xs text-text-muted" id="amount-unit">/ month</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm md:p-6">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3"><span class="flex h-7 w-7 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary-dark">3</span><div><h2 class="font-title text-base font-semibold text-text">Job roles</h2><p class="text-xs text-text-muted">Pick every job this person does</p></div></div>
+          <a class="text-xs font-semibold text-primary-container hover:underline" href="/staff/roles">Manage roles</a>
+        </div>
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {% for role in roles %}
+          <label class="cursor-pointer">
+            <input class="peer sr-only" name="roles" type="checkbox" value="{{ role.id }}">
+            <div class="flex h-full items-start gap-3 rounded-xl bg-surface-container-low p-4 hover:bg-surface-container peer-checked:bg-primary-soft peer-focus-visible:ring-2 peer-focus-visible:ring-primary-container">
+              <span class="material-symbols-outlined text-[22px] text-primary-container">{{ role.icon }}</span>
+              <div class="min-w-0"><div class="font-title text-sm font-semibold text-text">{{ role.name }}</div><p class="mt-0.5 text-xs text-text-muted">{{ role.summary }}</p>{% if role.needs_pin %}<span class="mt-1 inline-block text-[11px] font-semibold text-primary-dark">Needs a PIN</span>{% endif %}</div>
+            </div>
+          </label>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm md:p-6">
+        <div class="flex items-center gap-3"><span class="flex h-7 w-7 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary-dark">4</span><div><h2 class="font-title text-base font-semibold text-text">Bank account</h2><p class="text-xs text-text-muted">Where the salary is sent. The name is checked with the bank.</p></div></div>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="bank">Bank *</label><select class="h-11 w-full rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="bank" required><option>Zenith Bank</option><option>Access Bank</option><option>First Bank</option><option>GTBank</option><option>UBA</option><option>Kuda</option><option>OPay</option><option>Moniepoint</option></select></div>
+          <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="account-number">Account number (10 digits) *</label><input class="h-11 w-full rounded-lg bg-surface-container-low px-3 text-sm font-semibold tracking-wider text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="account-number" inputmode="numeric" maxlength="10" placeholder="2109845672" required type="text"></div>
+          <div class="flex flex-col gap-1 md:col-span-2"><span class="text-xs font-semibold text-text">Account name</span>
+            <div class="flex h-11 items-center gap-2 rounded-lg bg-surface-container-low px-3 text-sm" id="account-name-box"><span class="material-symbols-outlined text-[20px] text-text-muted" id="account-name-icon">pending</span><span class="text-text-muted" id="account-name-text">Type the 10 digits to check the name</span></div>
+          </div>
+          <div class="flex flex-col gap-1 md:col-span-2"><label class="text-xs font-semibold text-text" for="bvn">BVN or tax ID <span class="font-normal text-text-muted">(optional)</span></label><input class="h-11 w-full rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="bvn" inputmode="numeric" type="password"><span class="text-xs text-text-muted">Kept private. Used for PAYE records.</span></div>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm md:p-6">
+        <div class="flex items-center gap-3"><span class="flex h-7 w-7 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary-dark">5</span><div><h2 class="font-title text-base font-semibold text-text">Login</h2><p class="text-xs text-text-muted">Should this person open TradeLogs?</p></div></div>
+        <label class="cursor-pointer">
+          <input checked class="peer sr-only" name="access-mode" type="radio" value="roster">
+          <div class="rounded-xl bg-surface-container-low p-4 peer-checked:bg-primary-soft/60">
+            <div class="font-title text-sm font-semibold text-text">Roster only (no login)</div>
+            <p class="mt-1 text-xs text-text-muted">Good for guards, loaders and drivers. They are on the roster, attendance and payroll without an email or password.</p>
+            <p class="mt-2 flex items-start gap-1 text-xs text-text"><span class="material-symbols-outlined text-[16px] text-primary-dark">info</span> Staff without a login can still be paid in payroll runs and bank batches.</p>
+          </div>
+        </label>
+        <label class="cursor-pointer">
+          <input class="peer sr-only" name="access-mode" type="radio" value="login">
+          <div class="rounded-xl bg-surface-container-low p-4 peer-checked:bg-primary-soft/60">
+            <div class="font-title text-sm font-semibold text-text">Give a login</div>
+            <p class="mt-1 text-xs text-text-muted">They get an invite by email or SMS to set a password and a 4-digit POS PIN.</p>
+          </div>
+        </label>
+        <div class="hidden grid-cols-1 gap-3 md:grid-cols-2" id="login-fields">
+          <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="work-email">Work email</label><input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="work-email" placeholder="name@adestores.ng" type="email"></div>
+          <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="permission-role">What they can do</label><select class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="permission-role"><option>Cashier (POS and drawer)</option><option>Storekeeper (stock in and out)</option><option>Supervisor (approvals and reports)</option></select></div>
+          <p class="text-xs text-text-muted md:col-span-2">You can change the exact permissions later in <a class="font-semibold text-primary-container hover:underline" href="/settings">Settings</a>.</p>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="lg:col-span-4">
+      <div class="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm lg:sticky lg:top-24">
+        <div class="flex items-center justify-between"><span class="text-xs font-semibold uppercase tracking-wider text-text-muted">Live summary</span><span class="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-on-tertiary-fixed">New {{ next_code }}</span></div>
+        <div class="flex items-center gap-3 rounded-xl bg-surface-container-low p-4">
+          <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-sidebar font-title text-lg font-semibold text-on-primary" id="sum-initials">?</div>
+          <div class="min-w-0"><div class="truncate font-title text-base font-semibold text-text" id="sum-name">New staff member</div><div class="truncate text-xs text-text-muted" id="sum-place">Store &amp; Sales • Yaba Main Branch</div><div class="text-xs font-semibold text-primary-container">{{ next_code }}</div></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3"><div class="rounded-lg bg-surface-container p-3"><span class="block text-xs text-text-muted">Pay</span><span class="font-title text-sm font-semibold text-text" id="sum-pay">Not set</span></div><div class="rounded-lg bg-surface-container p-3"><span class="block text-xs text-text-muted">Paid</span><span class="font-title text-sm font-semibold text-text" id="sum-cycle">Monthly</span></div></div>
+        <div class="flex flex-col gap-2 text-sm">
+          <span class="text-xs font-semibold uppercase tracking-wider text-text-muted">Before you save</span>
+          <div class="flex items-center justify-between rounded bg-surface-container-low p-2"><span>Personal details</span><span class="text-xs font-semibold text-text-muted" id="sum-bio">Not done</span></div>
+          <div class="flex items-center justify-between rounded bg-surface-container-low p-2"><span>Bank account</span><span class="text-xs font-semibold text-text-muted" id="sum-bank">Not checked</span></div>
+          <div class="flex items-center justify-between rounded bg-surface-container-low p-2"><span>Job roles</span><span class="text-xs font-semibold text-text-muted" id="sum-roles">None picked</span></div>
+          <div class="flex items-center justify-between rounded bg-surface-container-low p-2"><span>Login</span><span class="text-xs font-semibold text-text-muted" id="sum-access">Roster only</span></div>
+        </div>
+        <div class="flex items-start gap-2 rounded-xl bg-sidebar p-4 text-xs text-dark-text-muted"><span class="material-symbols-outlined text-[20px] text-accent">verified_user</span><p>Adding a staff member is written in the audit log under <strong class="text-on-primary">Adaeze Obi (Owner)</strong>.</p></div>
+      </div>
+    </div>
+  </form>
+
+</div>
+
+<div class="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-between gap-3 bg-surface px-md py-3 shadow-[0_-4px_16px_rgba(15,31,61,0.08)] md:left-[72px] md:px-lg xl:left-[260px]">
+  <a class="flex h-11 items-center gap-1 rounded-lg px-3 text-sm font-medium text-text hover:bg-surface-container" href="/staff"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Cancel</a>
+  <div class="flex items-center gap-2">
+    <button class="hidden h-11 items-center gap-1 rounded-lg bg-surface-container px-4 text-sm font-semibold text-text hover:bg-surface-container-high sm:flex" id="save-another" type="button"><span class="material-symbols-outlined text-[18px]">add_circle</span> Save &amp; add another</button>
+    <button class="flex h-11 items-center gap-1 rounded-lg bg-primary-container px-5 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-dark" form="add-staff-form" id="save-staff" type="submit"><span class="material-symbols-outlined text-[20px]">how_to_reg</span> Save staff member</button>
+  </div>
+</div>
+<script src="/static/js/staff_form.js" defer></script>
+{% endblock %}
