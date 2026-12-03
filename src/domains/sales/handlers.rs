@@ -353,3 +353,75 @@ pub async fn history_page() -> HistoryPage {
         count_void: COUNT_VOID,
     }
 }
+
+// ---------- sale detail ----------
+
+// one event in the activity trail of a sale, dot is a tailwind colour class
+pub struct SaleEvent {
+    pub title: &'static str,
+    pub time: &'static str,
+    pub text: &'static str,
+    pub dot: &'static str,
+}
+
+// the mock activity trail of sale TL-000124
+fn sale_events() -> Vec<SaleEvent> {
+    vec![
+        SaleEvent { title: "Sale saved, ₦30,000 received", time: "15 May 2025, 14:48", text: "Entered by Chinedu Eze. Receipt created.", dot: "bg-primary-container" },
+        SaleEvent { title: "Debt recorded, ₦15,000", time: "15 May 2025, 14:48", text: "Added to Ngozi Eze's account. Due 29 May 2025.", dot: "bg-warning" },
+        SaleEvent { title: "Stock reduced, 1 can", time: "15 May 2025, 14:48", text: "Grand Pure Soya Oil (25L) went from 39 to 38.", dot: "bg-info" },
+        SaleEvent { title: "Receipt shared on WhatsApp", time: "15 May 2025, 14:49", text: "Link sent to +234 802 345 6789.", dot: "bg-success" },
+    ]
+}
+
+#[derive(Template)]
+#[template(path = "sales/detail.html")]
+pub struct DetailPage {
+    pub active: &'static str,
+    pub number: &'static str,
+    pub date_text: &'static str,
+    pub cashier: &'static str,
+    pub customer: &'static str,
+    pub customer_initials: &'static str,
+    pub customer_phone: &'static str,
+    pub due_text: &'static str,
+    pub note: &'static str,
+    pub lines: Vec<ReceiptLine>,
+    pub line_count: usize,
+    pub total_text: String,
+    pub paid_text: String,
+    pub balance_text: String,
+    pub owed_now_text: String,
+    pub events: Vec<SaleEvent>,
+    pub can_void: bool,
+    pub whatsapp_link: &'static str,
+}
+
+// one sale in full, with its payments and activity
+pub async fn detail_page() -> DetailPage {
+    let lines = receipt_lines();
+    let line_count = lines.len();
+    let total = receipt_total(&lines);
+    let balance = total - PAID_AMOUNT;
+
+    DetailPage {
+        active: "sales",
+        number: "TL-000124",
+        date_text: "15 May 2025, 14:48",
+        cashier: "Chinedu Eze",
+        customer: "Ngozi Eze",
+        customer_initials: "NE",
+        customer_phone: "+234 802 345 6789",
+        due_text: "29 May 2025",
+        note: "Customer will transfer the balance after delivery.",
+        lines,
+        line_count,
+        total_text: naira(total),
+        paid_text: naira(PAID_AMOUNT),
+        balance_text: naira(balance),
+        owed_now_text: naira(PREVIOUS_DEBT + balance),
+        events: sale_events(),
+        can_void: true,
+        whatsapp_link: "https://wa.me/2348023456789?text=Hello%20Ngozi%2C%20here%20is%20your%20receipt%20TL-000124",
+    }
+}

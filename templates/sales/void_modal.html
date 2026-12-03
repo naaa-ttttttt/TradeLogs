@@ -1,0 +1,55 @@
+<div id="void-modal" class="fixed inset-0 z-[60] hidden items-center justify-center overflow-y-auto bg-sidebar-deep/60 p-4">
+  <div class="flex w-full max-w-lg flex-col gap-4 rounded-xl bg-surface p-6 shadow-2xl">
+
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-error-container text-error"><span class="material-symbols-outlined text-[22px]">warning</span></div>
+        <div>
+          <h3 class="font-title text-lg font-semibold text-text">Void sale #{{ number }}</h3>
+          <p class="text-sm text-text-muted">Stock will be restored. A replacement sale can be entered.</p>
+        </div>
+      </div>
+      <button type="button" data-void-close aria-label="Close" class="flex h-9 w-9 items-center justify-center rounded-lg text-text-muted hover:bg-surface-container hover:text-text"><span class="material-symbols-outlined text-[20px]">close</span></button>
+    </div>
+
+    <div class="flex items-start gap-2.5 rounded-lg bg-accent-soft p-3 text-sm text-on-tertiary-fixed-variant">
+      <span class="material-symbols-outlined mt-0.5 shrink-0 text-[20px] text-warning">report_problem</span>
+      <p>The sale stays on record, marked void. Voiding takes back the {{ paid_text }} received, cancels the {{ balance_text }} debt on {{ customer }}'s account, and puts 1 Grand Pure Soya Oil (25L) back in stock.</p>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <div class="flex flex-col gap-1.5">
+        <label for="void-reason" class="text-sm font-medium text-text">Reason for voiding</label>
+        <select id="void-reason" class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container">
+          <option value="">Choose a reason</option>
+          <option>Customer cancelled the order</option>
+          <option>Wrong items or prices entered</option>
+          <option>Payment failed or transfer bounced</option>
+          <option>Duplicate entry</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="void-note" class="text-sm font-medium text-text">Note (optional)</label>
+        <textarea id="void-note" rows="2" placeholder="Add anything the audit log should show" class="resize-none rounded-lg bg-surface-container-low p-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container"></textarea>
+        <span class="text-xs text-text-muted">The reason and note are saved in the audit log.</span>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <label for="void-pin" class="text-sm font-medium text-text">Your PIN</label>
+          <span class="inline-flex items-center gap-1 text-xs font-medium text-error"><span class="material-symbols-outlined text-[14px]">lock</span>Needs PIN</span>
+        </div>
+        <input id="void-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" class="h-11 rounded-lg bg-surface-container-low px-3 text-center font-title text-lg font-bold tracking-widest text-text outline-none focus:ring-2 focus:ring-primary-container">
+      </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-2 pt-1">
+      <button type="button" data-void-close class="h-11 rounded-lg bg-surface-container-low px-4 text-sm font-medium text-text hover:bg-surface-container">Cancel</button>
+      <button type="button" id="void-confirm" disabled class="flex h-11 items-center gap-2 rounded-lg bg-error px-5 text-sm font-semibold text-on-error shadow-sm hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+        <span class="material-symbols-outlined text-[18px]">block</span>Void sale
+      </button>
+    </div>
+  </div>
+</div>

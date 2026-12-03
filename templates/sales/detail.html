@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}Sale {{ number }} · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6 pb-10">
+
+  <nav aria-label="Breadcrumb" class="flex items-center gap-1 text-xs text-text-muted">
+    <a class="hover:text-primary-container" href="/sales">Sales</a>
+    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+    <span class="font-semibold text-text">Sale #{{ number }}</span>
+  </nav>
+
+  <div id="void-banner" class="hidden items-center gap-3 rounded-xl bg-surface-container-highest p-4 text-sm text-text">
+    <span class="material-symbols-outlined text-[22px] text-text-muted">cancel</span>
+    <p><strong>This sale is void.</strong> It stays on record with the reason you gave. Enter a replacement sale if one is needed.</p>
+    <a href="/sales/new" class="ml-auto shrink-0 font-semibold text-primary-container">New sale</a>
+  </div>
+
+  <div class="flex flex-col items-start justify-between gap-4 rounded-xl bg-surface p-5 shadow-sm xl:flex-row xl:items-center">
+    <div class="flex flex-col gap-1">
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[24px]">receipt_long</span></div>
+        <h1 class="font-title text-2xl font-semibold text-text">Sale #{{ number }}</h1>
+        <span id="status-chip" class="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-warning"><span class="h-2 w-2 rounded-full bg-warning"></span><span id="status-text">Part-paid</span></span>
+      </div>
+      <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-text-muted">
+        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">schedule</span>{{ date_text }}</span>
+        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">badge</span>Served by <strong class="font-medium text-text">{{ cashier }}</strong></span>
+      </div>
+    </div>
+
+    <div class="flex w-full flex-wrap items-center gap-2 xl:w-auto">
+      <a href="/sales/receipt" class="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-surface-container-low px-4 text-sm text-text hover:bg-surface-container sm:flex-initial"><span class="material-symbols-outlined text-[18px]">print</span>Receipt</a>
+      <a href="{{ whatsapp_link }}" target="_blank" rel="noopener" class="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-surface-container-low px-4 text-sm text-text hover:bg-surface-container sm:flex-initial"><span class="material-symbols-outlined text-[18px] text-success">chat</span>WhatsApp</a>
+      {% if can_void %}
+      <button type="button" id="void-open" class="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-error-container px-4 text-sm font-semibold text-error hover:opacity-90 sm:flex-initial"><span class="material-symbols-outlined text-[18px]">block</span>Void sale<span class="inline-flex items-center gap-0.5 rounded bg-surface/70 px-1.5 py-0.5 text-[11px]"><span class="material-symbols-outlined text-[12px]">lock</span>Needs PIN</span></button>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="rounded-xl bg-surface p-4 shadow-sm">
+      <div class="mb-2 flex items-center justify-between text-text-muted"><span class="text-xs font-semibold uppercase tracking-wider">Sale total</span><span class="material-symbols-outlined rounded-lg bg-primary-soft p-1.5 text-[18px] text-primary-container">payments</span></div>
+      <div class="font-title text-2xl font-semibold text-text">{{ total_text }}</div>
+      <p class="mt-1 text-sm text-text-muted">{{ line_count }} lines</p>
+    </div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm">
+      <div class="mb-2 flex items-center justify-between text-text-muted"><span class="text-xs font-semibold uppercase tracking-wider">Paid</span><span class="material-symbols-outlined rounded-lg bg-success/10 p-1.5 text-[18px] text-success">account_balance_wallet</span></div>
+      <div class="font-title text-2xl font-semibold text-success">{{ paid_text }}</div>
+      <p class="mt-1 text-sm text-text-muted">Cash at the till</p>
+    </div>
+    <div class="relative overflow-hidden rounded-xl bg-surface p-4 shadow-sm">
+      <div class="absolute right-0 top-0 h-full w-2 bg-accent"></div>
+      <div class="mb-2 flex items-center justify-between text-text-muted"><span class="text-xs font-semibold uppercase tracking-wider">Balance owed</span><span class="material-symbols-outlined rounded-lg bg-accent-soft p-1.5 text-[18px] text-on-tertiary-fixed-variant">pending_actions</span></div>
+      <div class="font-title text-2xl font-semibold text-on-tertiary-fixed-variant">{{ balance_text }}</div>
+      <p class="mt-1 text-sm text-text-muted">Due <strong>{{ due_text }}</strong> · {{ customer }}</p>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+
+    <div class="flex flex-col gap-6 lg:col-span-8">
+
+      <div class="overflow-hidden rounded-xl bg-surface shadow-sm">
+        <div class="flex items-center gap-2 px-5 py-4">
+          <span class="material-symbols-outlined text-[22px] text-primary-container">shopping_cart</span>
+          <h2 class="font-title text-base font-semibold text-text">Items sold ({{ line_count }})</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="bg-surface-container-low text-xs uppercase tracking-wider text-text-muted">
+                <th class="px-5 py-3">Item</th>
+                <th class="px-4 py-3">Type</th>
+                <th class="px-4 py-3 text-right">Price</th>
+                <th class="px-4 py-3 text-center">Qty</th>
+                <th class="px-5 py-3 text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-surface-container">
+              {% for line in lines %}
+              <tr>
+                <td class="px-5 py-4">
+                  <div class="font-medium text-text">{{ line.name }}</div>
+                  <div class="text-xs text-text-muted">{{ line.detail }}</div>
+                </td>
+                <td class="whitespace-nowrap px-4 py-4">
+                  {% if line.is_service %}
+                  <span class="rounded-full bg-surface-container px-2.5 py-1 text-xs text-on-surface-variant">Service</span>
+                  {% else %}
+                  <span class="rounded-full bg-primary-soft px-2.5 py-1 text-xs text-primary-container">Product</span>
+                  {% endif %}
+                </td>
+                <td class="whitespace-nowrap px-4 py-4 text-right text-text">{{ line.price_text() }}</td>
+                <td class="px-4 py-4 text-center text-text">{{ line.qty }}</td>
+                <td class="whitespace-nowrap px-5 py-4 text-right font-semibold text-text">{{ line.total_text() }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="flex justify-end bg-surface-container-low/40 p-5">
+          <div class="flex w-full flex-col gap-2 text-sm sm:w-80">
+            <div class="flex justify-between font-title text-base font-semibold text-text"><span>Total</span><span class="text-primary-container">{{ total_text }}</span></div>
+            <div class="flex justify-between text-success"><span class="font-medium">Received</span><span class="font-semibold">- {{ paid_text }}</span></div>
+            <div class="flex justify-between rounded-lg bg-accent-soft p-2.5 font-medium text-on-tertiary-fixed-variant"><span>Balance owed</span><span class="font-bold">{{ balance_text }}</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[22px] text-info">inventory_2</span>
+          <div>
+            <h2 class="font-title text-base font-semibold text-text">Stock taken by this sale</h2>
+            <p class="text-sm text-text-muted">Stock goes down when the sale is saved and back up if it is voided.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="flex flex-col gap-2 rounded-xl bg-surface-container-low p-4">
+            <div class="flex items-start justify-between">
+              <h3 class="text-sm font-semibold text-text">Grand Pure Soya Oil (25L)</h3>
+              <span class="rounded-full bg-error-container px-2.5 py-1 text-xs font-bold text-error">-1 can</span>
+            </div>
+            <div class="flex justify-between text-sm text-text-muted"><span>Stock left</span><span class="font-semibold text-text">38 cans</span></div>
+          </div>
+          <div class="flex flex-col gap-2 rounded-xl bg-surface-container-low p-4">
+            <div class="flex items-start justify-between">
+              <h3 class="text-sm font-semibold text-text">Express Delivery (Mainland)</h3>
+              <span class="rounded-full bg-surface-container px-2.5 py-1 text-xs text-text-muted">No stock</span>
+            </div>
+            <p class="text-sm text-text-muted">A service, so no stock is counted.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[22px] text-text-muted">history_edu</span>
+          <h2 class="font-title text-base font-semibold text-text">Activity on this sale</h2>
+        </div>
+        <div class="relative space-y-6 pl-6 before:absolute before:bottom-2 before:left-2 before:top-2 before:w-0.5 before:bg-surface-variant">
+          {% for event in events %}
+          <div class="relative">
+            <span class="absolute -left-[27px] top-1 h-3.5 w-3.5 rounded-full ring-4 ring-surface {{ event.dot }}"></span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-semibold text-text">{{ event.title }}</span>
+              <span class="text-xs text-text-muted">{{ event.time }}</span>
+            </div>
+            <p class="mt-0.5 text-sm text-text-muted">{{ event.text }}</p>
+          </div>
+          {% endfor %}
+        </div>
+        <a href="/audit-log" class="text-sm font-semibold text-primary-container">Open the audit log</a>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-6 lg:col-span-4">
+
+      <div class="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm">
+        <span class="text-xs font-semibold uppercase tracking-wider text-text-muted">Customer</span>
+        <div class="flex items-center gap-3">
+          <div class="flex h-12 w-12 items-center justify-center rounded-full bg-primary-soft font-title font-bold text-primary-container">{{ customer_initials }}</div>
+          <div class="min-w-0">
+            <h3 class="truncate font-title text-base font-semibold text-text">{{ customer }}</h3>
+            <span class="text-xs text-text-muted">{{ customer_phone }}</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between rounded-lg bg-surface-container-low p-3 text-sm">
+          <span class="text-text-muted">Now owes in total</span>
+          <span class="font-semibold text-error">{{ owed_now_text }}</span>
+        </div>
+        <a href="/customers/profile" class="flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-surface-container-low text-sm font-semibold text-primary-container hover:bg-surface-container">View profile<span class="material-symbols-outlined text-[16px]">arrow_forward</span></a>
+      </div>
+
+      <div class="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[20px] text-primary-container">account_balance</span>
+            <h2 class="font-title text-base font-semibold text-text">Payments</h2>
+          </div>
+          <span class="rounded bg-surface-container px-2 py-0.5 text-xs text-text-muted">1 of 2 settled</span>
+        </div>
+        <div class="flex flex-col gap-3">
+          <div class="flex flex-col gap-2 rounded-xl bg-surface-container-low p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold text-text">Paid at the till (cash)</span>
+              <span class="rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success">Received</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-title text-base font-bold text-success">{{ paid_text }}</span>
+              <span class="text-xs text-text-muted">{{ date_text }}</span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2 rounded-xl bg-accent-soft/40 p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold text-on-tertiary-fixed-variant">Balance on credit</span>
+              <span class="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-on-tertiary-fixed-variant">Unpaid</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-title text-base font-bold text-on-tertiary-fixed-variant">{{ balance_text }}</span>
+              <span class="text-xs font-medium text-on-tertiary-fixed-variant">Due {{ due_text }}</span>
+            </div>
+            <p class="text-sm italic text-text-muted">{{ note }}</p>
+          </div>
+        </div>
+        <a href="/customers/debts" class="flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-primary-container text-sm font-medium text-on-primary shadow-sm hover:bg-primary-dark"><span class="material-symbols-outlined text-[18px]">add_card</span>Record repayment</a>
+      </div>
+
+    </div>
+  </div>
+
+  {% include "sales/void_modal.html" %}
+</div>
+<script src="/static/js/sale_detail.js"></script>
+{% endblock %}

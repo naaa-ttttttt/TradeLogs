@@ -8,4 +8,5 @@ pub fn routes() -> Router {
         .route("/sales/new", get(handlers::new_sale_page))
         .route("/sales/receipt", get(handlers::receipt_page))
         .route("/sales", get(handlers::history_page))
+        .route("/sales/detail", get(handlers::detail_page))
 }
