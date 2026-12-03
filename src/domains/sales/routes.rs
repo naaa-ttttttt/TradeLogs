@@ -1,0 +1,9 @@
+use axum::{routing::get, Router};
+
+use super::handlers;
+
+// routes for the sales pages
+pub fn routes() -> Router {
+    Router::new()
+        .route("/sales/new", get(handlers::new_sale_page))
+}

@@ -1,0 +1,59 @@
+<div class="flex flex-col gap-4 rounded-2xl bg-surface p-5 shadow-md">
+  <div class="flex items-start justify-between">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="font-title text-lg font-semibold text-text">Current sale</span>
+        <span class="rounded bg-primary-soft px-2 py-0.5 text-xs font-bold text-primary-container">#{{ sale_no }}</span>
+      </div>
+      <p class="mt-0.5 text-sm text-text-muted">Cashier: {{ cashier }}</p>
+    </div>
+    <button type="button" title="Clear cart" class="rounded-lg p-2 text-text-muted hover:bg-surface-container-low hover:text-error">
+      <span class="material-symbols-outlined text-[20px]">delete_sweep</span>
+    </button>
+  </div>
+
+  <div class="flex items-center justify-between gap-3 rounded-xl bg-surface-container-low p-3">
+    <div class="flex min-w-0 items-center gap-2.5">
+      <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary-container text-on-secondary-container"><span class="material-symbols-outlined text-[20px]">person</span></div>
+      <div class="min-w-0">
+        <p class="truncate text-sm font-semibold text-text">Walk-in customer</p>
+        <p class="truncate text-xs text-text-muted">Pick a customer to sell on credit</p>
+      </div>
+    </div>
+    <button type="button" class="flex h-9 shrink-0 items-center gap-1 rounded-lg bg-surface px-3 text-sm font-semibold text-primary-container">
+      <span class="material-symbols-outlined text-[16px]">person_add</span><span>Assign</span>
+    </button>
+  </div>
+
+  <div class="flex max-h-[300px] flex-col gap-2 overflow-y-auto">
+    {% for line in cart %}
+    <div class="flex flex-col gap-2 rounded-xl bg-surface-container-low p-3">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <p class="truncate text-sm font-semibold text-text">{{ line.name }}</p>
+          <p class="text-xs text-text-muted">{{ line.price_text() }} each · {{ line.note }}</p>
+        </div>
+        <button type="button" aria-label="Remove item" class="p-1 text-text-muted hover:text-error"><span class="material-symbols-outlined text-[18px]">close</span></button>
+      </div>
+      <div class="flex items-center justify-between">
+        <div class="flex items-center rounded-lg bg-surface p-0.5">
+          <button type="button" aria-label="Less" class="flex h-9 w-9 items-center justify-center rounded text-text-muted hover:bg-surface-container-low"><span class="material-symbols-outlined text-[16px]">remove</span></button>
+          <span class="w-8 text-center text-sm font-semibold text-text">{{ line.qty }}</span>
+          <button type="button" aria-label="More" class="flex h-9 w-9 items-center justify-center rounded text-text-muted hover:bg-surface-container-low"><span class="material-symbols-outlined text-[16px]">add</span></button>
+        </div>
+        <span class="text-sm font-bold text-text">{{ line.total_text() }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="flex items-center justify-between border-t border-border pt-3">
+    <span class="font-title text-base font-semibold text-text">Total</span>
+    <span class="font-title text-xl font-bold text-text">{{ total_text }}</span>
+  </div>
+
+  <button type="button" data-checkout class="flex h-14 w-full items-center justify-between rounded-xl bg-primary-container px-5 font-title text-base font-bold text-on-primary shadow-md hover:bg-primary-dark">
+    <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[24px]">shopping_cart_checkout</span>Checkout</span>
+    <span>{{ total_text }}</span>
+  </button>
+</div>

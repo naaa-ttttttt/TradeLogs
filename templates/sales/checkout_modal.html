@@ -1,0 +1,113 @@
+<div id="checkout-modal" class="fixed inset-0 z-[60] hidden items-center justify-center overflow-y-auto bg-sidebar-deep/65 p-4" data-total="{{ total_raw }}">
+  <div class="flex max-h-[92vh] w-full max-w-[620px] flex-col overflow-hidden rounded-2xl bg-surface shadow-2xl">
+    <div class="h-1.5 w-full bg-gradient-to-r from-primary-container via-stat-gradient-blue-end to-accent"></div>
+
+    <div class="flex items-start justify-between gap-3 px-5 pb-3 pt-5">
+      <div class="flex items-center gap-3">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[24px]">payments</span></div>
+        <div>
+          <h2 class="font-title text-lg font-semibold text-text">Complete checkout</h2>
+          <p class="text-sm text-text-muted">Sale #{{ sale_no }} · {{ count }} items · {{ cashier }}</p>
+        </div>
+      </div>
+      <button type="button" data-checkout-close aria-label="Close" class="flex h-9 w-9 items-center justify-center rounded-lg bg-surface-container-low text-text-muted hover:text-text"><span class="material-symbols-outlined text-[18px]">close</span></button>
+    </div>
+
+    <div class="flex flex-col gap-5 overflow-y-auto px-5 py-3">
+
+      <div class="flex flex-col gap-2 rounded-xl bg-surface-container-low p-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-text-muted">Sale total</span>
+          <span class="font-title text-2xl font-semibold text-text">{{ total_text }}</span>
+        </div>
+        {% for line in cart %}
+        <div class="flex items-center justify-between text-sm text-on-surface-variant">
+          <span class="truncate">{{ line.name }} × {{ line.qty }}</span>
+          <span class="font-medium text-text">{{ line.total_text() }}</span>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="paid-input" class="text-xs font-semibold uppercase tracking-wider text-text">Amount paid by customer</label>
+        <div class="relative flex items-center">
+          <span class="absolute left-4 font-title text-xl text-primary-container">₦</span>
+          <input id="paid-input" type="text" inputmode="numeric" value="30000" class="h-14 w-full rounded-xl bg-surface-container-low pl-10 pr-24 font-title text-xl font-semibold text-text outline-none focus:ring-2 focus:ring-primary-container">
+          <span id="paid-state" class="absolute right-3 rounded bg-surface px-2 py-1 text-xs font-semibold text-text-muted">Part paid</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-paid="{{ total_raw }}" class="h-11 rounded-lg bg-surface-container text-sm text-on-surface-variant hover:bg-surface-container-high">Full ({{ total_text }})</button>
+          <button type="button" data-paid="{{ half_raw }}" class="h-11 rounded-lg bg-surface-container text-sm text-on-surface-variant hover:bg-surface-container-high">Half ({{ half_text }})</button>
+          <button type="button" data-paid="0" class="h-11 rounded-lg bg-surface-container text-sm text-on-surface-variant hover:bg-surface-container-high">Nothing paid</button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-text">Payment method</span>
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <button type="button" data-method class="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-primary-container text-sm font-semibold text-on-primary"><span class="material-symbols-outlined text-[18px]">payments</span>Cash</button>
+          <button type="button" data-method class="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-surface-container text-sm text-text"><span class="material-symbols-outlined text-[18px]">account_balance</span>Transfer</button>
+          <button type="button" data-method class="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-surface-container text-sm text-text"><span class="material-symbols-outlined text-[18px]">credit_card</span>POS card</button>
+          <button type="button" data-method class="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-surface-container text-sm text-text"><span class="material-symbols-outlined text-[18px]">more_horiz</span>Other</button>
+        </div>
+      </div>
+
+      <div id="credit-box" class="flex flex-col gap-4 rounded-xl bg-accent-soft p-4">
+        <div class="flex items-start gap-3">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-text"><span class="material-symbols-outlined text-[18px]">warning</span></div>
+          <div>
+            <p class="text-base font-semibold text-text">Balance left: <span id="balance-text">{{ balance_text }}</span></p>
+            <p class="text-sm text-tertiary">The unpaid part is recorded as a debt on the customer. A named customer is needed.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 rounded-xl bg-surface p-3">
+          <div class="flex min-w-0 items-center gap-3">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary-dark">NE</div>
+            <div class="min-w-0">
+              <p class="truncate text-sm font-semibold text-text">Ngozi Eze</p>
+              <p class="truncate text-xs text-text-muted">+234 802 345 6789 · Owes ₦20,000 already</p>
+            </div>
+          </div>
+          <button type="button" class="shrink-0 text-sm font-semibold text-primary-container">Change</button>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div class="flex flex-col gap-1">
+            <label class="text-xs font-semibold uppercase tracking-wider text-text">Due date</label>
+            <input type="text" readonly value="29 May 2025" class="h-11 rounded-lg bg-surface px-3 text-sm font-semibold text-text outline-none">
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-text-muted">Quick pick</span>
+            <div class="grid grid-cols-3 gap-1">
+              <button type="button" class="h-11 rounded-lg bg-surface text-xs text-text">7 days</button>
+              <button type="button" class="h-11 rounded-lg bg-primary-container text-xs font-semibold text-on-primary">14 days</button>
+              <button type="button" class="h-11 rounded-lg bg-surface text-xs text-text">Month end</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-semibold uppercase tracking-wider text-text">Note</label>
+          <input type="text" placeholder="For example, customer will transfer after delivery" class="h-11 rounded-lg bg-surface px-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-1 focus:ring-primary-container">
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-3 rounded-xl bg-surface-container-low px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <label class="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm font-medium text-text">
+          <input type="checkbox" checked class="h-4 w-4 accent-primary-container">
+          <span class="material-symbols-outlined text-[18px] text-success">chat</span>Share receipt on WhatsApp
+        </label>
+        <label class="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm text-text-muted">
+          <input type="checkbox" class="h-4 w-4 accent-primary-container">
+          <span class="material-symbols-outlined text-[18px]">print</span>Print receipt
+        </label>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between gap-3 bg-surface-bright px-5 py-4">
+      <button type="button" data-checkout-close class="flex h-12 items-center gap-1.5 rounded-xl bg-surface-container px-4 font-title text-sm font-semibold text-text"><span class="material-symbols-outlined text-[18px]">arrow_back</span>Back</button>
+      <button type="button" id="complete-sale" class="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary-container px-4 font-title text-sm font-semibold text-on-primary shadow-md hover:bg-primary-dark"><span class="material-symbols-outlined text-[20px]">check_circle</span><span id="complete-text">Complete sale</span></button>
+    </div>
+  </div>
+</div>
