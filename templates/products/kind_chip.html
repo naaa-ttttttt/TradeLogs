@@ -1,0 +1,5 @@
+{% if item.is_product() %}
+<span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-primary-soft px-2.5 py-1 text-[11px] font-semibold text-primary-dark"><span class="material-symbols-outlined text-[14px]">inventory</span> Product</span>
+{% else %}
+<span class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-secondary-container px-2.5 py-1 text-[11px] font-semibold text-on-secondary-container"><span class="material-symbols-outlined text-[14px]">handyman</span> Service</span>
+{% endif %}

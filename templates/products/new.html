@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Add item · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6 pb-24">
+
+  <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[24px]">add_box</span></div>
+      <div>
+        <h1 class="font-title text-2xl font-semibold text-text">Add item</h1>
+        <p class="text-sm text-text-muted">Add something you sell. It will show at the POS and on invoices.</p>
+      </div>
+    </div>
+    <a class="flex h-11 items-center gap-1 text-sm font-semibold text-primary-container hover:text-primary-dark" href="/products"><span class="material-symbols-outlined text-[16px]">arrow_back</span> Back to products and services</a>
+  </div>
+
+  <form class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12" data-product-code="{{ next_product_code }}" data-service-code="{{ next_service_code }}" id="add-item-form">
+    <div class="flex flex-col gap-6 lg:col-span-8">
+
+      <section class="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm md:p-6">
+        <div class="flex items-center gap-3"><span class="flex h-7 w-7 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary-dark">1</span><div><h2 class="font-title text-base font-semibold text-text">What are you adding?</h2><p class="text-xs text-text-muted">Goods are counted in stock. Services are not.</p></div></div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <label class="cursor-pointer">
+            <input checked class="peer sr-only" name="item-kind" type="radio" value="product">
+            <div class="flex h-full flex-col gap-1 rounded-xl bg-surface-container-low p-4 hover:bg-surface-container peer-checked:bg-primary-soft peer-focus-visible:ring-2 peer-focus-visible:ring-primary-container"><span class="flex items-center gap-2 font-title text-sm font-semibold text-text"><span class="material-symbols-outlined text-[22px] text-primary-container">package_2</span> Product (goods)</span><span class="text-xs text-text-muted">Counted in stock. Sales take stock off the shelf and low stock gives a warning.</span></div>
+          </label>
+          <label class="cursor-pointer">
+            <input class="peer sr-only" name="item-kind" type="radio" value="service">
+            <div class="flex h-full flex-col gap-1 rounded-xl bg-surface-container-low p-4 hover:bg-surface-container peer-checked:bg-primary-soft peer-focus-visible:ring-2 peer-focus-visible:ring-primary-container"><span class="flex items-center gap-2 font-title text-sm font-semibold text-text"><span class="material-symbols-outlined text-[22px] text-primary-container">handshake</span> Service (billed rate)</span><span class="text-xs text-text-muted">Billed per hour, trip, day or flat fee. No stock count.</span></div>
+          </label>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm md:p-6">
+        <div class="flex items-center gap-3"><span class="flex h-7 w-7 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary-dark">2</span><div><h2 class="font-title text-base font-semibold text-text">Basic details</h2><p class="text-xs text-text-muted">Name, category and unit</p></div></div>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="flex flex-col gap-1 md:col-span-2"><label class="text-xs font-semibold text-text" for="item-name">Item name *</label><input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="item-name" maxlength="120" placeholder="For example Mama Gold Rice 50kg" required type="text"></div>
+          <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="item-category">Category *</label><select class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="item-category" required>{% for category in categories %}<option value="{{ category }}">{{ category }}</option>{% endfor %}</select></div>
+          <div class="flex flex-col gap-1"><div class="flex items-center justify-between"><label class="text-xs font-semibold text-text" for="item-sku">Item code</label><button class="text-xs font-semibold text-primary-container hover:underline" id="next-code" type="button">Use next code</button></div><input class="h-11 rounded-lg bg-surface-container-low px-3 font-mono text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="item-sku" type="text" value="{{ next_product_code }}"></div>
+          <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="unit-product">Unit *</label>
+            <select class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="unit-product"><option>Bag</option><option>Jerrycan</option><option>Pack</option><option>Carton</option><option>Kilogram</option><option>Metric ton</option></select>
+            <select class="hidden h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="unit-service"><option>Per hour</option><option>Per day</option><option>Per trip</option><option>Per ton</option><option>Flat fee</option></select>
+          </div>
+          <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="item-barcode">Barcode (optional)</label><input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="item-barcode" inputmode="numeric" placeholder="Scan or type the code" type="text"></div>
+          <div class="flex flex-col gap-1 md:col-span-2"><label class="text-xs font-semibold text-text" for="item-note">Description</label><textarea class="resize-none rounded-lg bg-surface-container-low p-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="item-note" placeholder="Details that show on quotes and receipts" rows="3"></textarea></div>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm md:p-6">
+        <div class="flex items-center gap-3"><span class="flex h-7 w-7 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary-dark">3</span><div><h2 class="font-title text-base font-semibold text-text">Price and profit</h2><p class="text-xs text-text-muted">All amounts are in naira</p></div></div>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="sell-price">Selling price *</label><div class="relative flex items-center"><span class="absolute left-3 text-sm font-bold text-text">₦</span><input class="h-11 w-full rounded-lg bg-surface-container-low pl-8 pr-3 text-sm font-semibold text-text outline-none focus:ring-2 focus:ring-primary-container" id="sell-price" inputmode="numeric" placeholder="0" required type="text"></div></div>
+          <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="cost-price">Cost price *</label><div class="relative flex items-center"><span class="absolute left-3 text-sm font-bold text-text">₦</span><input class="h-11 w-full rounded-lg bg-surface-container-low pl-8 pr-3 text-sm font-semibold text-text outline-none focus:ring-2 focus:ring-primary-container" id="cost-price" inputmode="numeric" placeholder="0" required type="text"></div></div>
+        </div>
+        <div class="rounded-xl bg-surface-container-low p-4">
+          <div class="mb-3 flex items-center justify-between"><span class="text-xs font-semibold uppercase tracking-wider text-text">Profit on each sale</span><span class="rounded-full bg-surface px-2.5 py-0.5 text-xs font-bold text-text-muted" id="profit-badge">Enter both prices</span></div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="rounded-lg bg-surface p-3"><span class="block text-xs text-text-muted">Profit</span><span class="font-title text-xl font-semibold text-text" id="profit-amount">₦0</span></div>
+            <div class="rounded-lg bg-surface p-3"><span class="block text-xs text-text-muted">Margin (share of price)</span><span class="font-title text-xl font-semibold text-text" id="profit-margin">0%</span></div>
+            <div class="rounded-lg bg-surface p-3"><span class="block text-xs text-text-muted">Markup (over cost)</span><span class="font-title text-xl font-semibold text-primary" id="profit-markup">0%</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm md:p-6" id="stock-section">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3"><span class="flex h-7 w-7 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary-dark">4</span><div><h2 class="font-title text-base font-semibold text-text">Stock tracking</h2><p class="text-xs text-text-muted">Sales take stock off and low stock gives a warning</p></div></div>
+          <label class="relative inline-flex h-11 cursor-pointer items-center"><input checked class="peer sr-only" id="track-stock" type="checkbox"><span class="h-6 w-11 rounded-full bg-surface-container-high after:absolute after:left-[2px] after:top-[10px] after:h-5 after:w-5 after:rounded-full after:bg-surface after:transition-all peer-checked:bg-primary-container peer-checked:after:translate-x-full"></span></label>
+        </div>
+        <div class="flex flex-col gap-4" id="stock-fields">
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="opening-stock">Opening stock *</label><input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="opening-stock" inputmode="numeric" min="0" type="number" value="0"></div>
+            <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="stock-location">Where it is kept *</label><select class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="stock-location"><option>Yaba Main Branch</option><option>Ikeja Depot</option><option>Surulere Shop</option></select></div>
+            <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="low-limit">Warn me when stock is at or below *</label><input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="low-limit" inputmode="numeric" min="1" type="number" value="10"></div>
+            <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="lead-time">Supplier delivery time (days)</label><input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="lead-time" inputmode="numeric" placeholder="For example 3" type="number"></div>
+          </div>
+          <label class="flex cursor-pointer items-start gap-3 rounded-xl bg-surface-container-low p-4"><input class="mt-1 h-4 w-4 rounded" id="track-batch" type="checkbox"><span><span class="block text-sm font-medium text-text">Track batch numbers and expiry dates</span><span class="text-xs text-text-muted">Good for food and goods that expire. The oldest stock is sold first.</span></span></label>
+        </div>
+        <div class="hidden items-center gap-3 rounded-xl bg-accent-soft p-4" id="service-note"><span class="material-symbols-outlined text-[24px] text-warning">verified</span><p class="text-sm text-on-tertiary-fixed"><strong>No stock count for services.</strong> They are billed when the invoice is made.</p></div>
+      </section>
+
+    </div>
+
+    <div class="lg:col-span-4">
+      <div class="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm lg:sticky lg:top-24">
+        <div class="flex items-center justify-between"><span class="text-xs font-semibold uppercase tracking-wider text-text-muted">Live preview</span><span class="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-on-tertiary-fixed">POS and invoice view</span></div>
+        <div class="flex items-center gap-3 rounded-xl bg-sidebar p-4">
+          <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-sidebar-deep text-accent"><span class="material-symbols-outlined text-[30px]" id="preview-icon">inventory_2</span></div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1"><span class="rounded bg-primary-container px-2 py-0.5 text-[11px] font-semibold text-on-primary" id="preview-kind">Product</span><span class="rounded bg-sidebar-deep px-2 py-0.5 font-mono text-[11px] text-on-primary" id="preview-sku">{{ next_product_code }}</span></div>
+            <div class="mt-1 truncate font-title text-base font-semibold text-on-primary" id="preview-name">New item</div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-accent" id="preview-category">{{ categories[0] }}</div>
+          </div>
+        </div>
+        <div class="flex items-baseline justify-between">
+          <div><span class="block text-xs uppercase tracking-wider text-text-muted">Customer pays</span><span class="font-title text-2xl font-semibold text-text" id="preview-price">₦0</span> <span class="text-sm text-text-muted" id="preview-unit">/ Bag</span></div>
+          <div class="text-right"><span class="block text-xs uppercase tracking-wider text-text-muted">Profit</span><span class="font-title text-base font-semibold text-success" id="preview-profit">₦0 (0%)</span></div>
+        </div>
+        <div class="flex items-center justify-between rounded-lg bg-surface-container-low p-3" id="preview-stock-box"><div><span class="block text-xs text-text-muted">Opening stock</span><span class="text-sm font-semibold text-text" id="preview-stock">0 bags</span></div><span class="rounded-full bg-success/15 px-2.5 py-1 text-xs font-bold text-success" id="preview-health">Healthy</span></div>
+        <div class="flex flex-col gap-1 text-sm text-text">
+          <span class="text-xs font-semibold uppercase tracking-wider text-text-muted">Checklist</span>
+          <div class="flex items-center gap-1"><span class="material-symbols-outlined text-[18px] text-text-muted" id="check-name-icon">radio_button_unchecked</span> Name added</div>
+          <div class="flex items-center gap-1"><span class="material-symbols-outlined text-[18px] text-text-muted" id="check-price-icon">radio_button_unchecked</span> Selling and cost price set</div>
+          <div class="flex items-center gap-1"><span class="material-symbols-outlined text-[18px] text-success">check_circle</span> <span id="check-unit">Unit: Bag</span></div>
+          <div class="flex items-center gap-1" id="check-limit-row"><span class="material-symbols-outlined text-[18px] text-success">check_circle</span> <span id="check-limit">Low stock warning at 10</span></div>
+        </div>
+        <div class="flex items-start gap-2 rounded-xl bg-primary-soft/50 p-3 text-xs text-text-muted"><span class="material-symbols-outlined text-[18px] text-primary">verified_user</span><p>Adding an item is written in the audit log under <strong class="text-text">Adaeze Obi (Owner)</strong>.</p></div>
+      </div>
+    </div>
+  </form>
+
+</div>
+
+<div class="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-between gap-3 bg-surface px-md py-3 shadow-[0_-4px_16px_rgba(15,31,61,0.08)] md:left-[72px] md:px-lg xl:left-[260px]">
+  <a class="flex h-11 items-center gap-1 rounded-lg px-3 text-sm font-medium text-text hover:bg-surface-container" href="/products"><span class="material-symbols-outlined text-[18px]">arrow_back</span> Cancel</a>
+  <div class="flex items-center gap-2">
+    <button class="hidden h-11 items-center gap-1 rounded-lg bg-surface-container px-4 text-sm font-semibold text-text hover:bg-surface-container-high sm:flex" id="save-another" type="button"><span class="material-symbols-outlined text-[18px]">add_circle</span> Save &amp; add another</button>
+    <button class="flex h-11 items-center gap-1 rounded-lg bg-primary-container px-5 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-dark" form="add-item-form" id="save-item" type="submit"><span class="material-symbols-outlined text-[20px]">cloud_done</span> Save item</button>
+  </div>
+</div>
+<script src="/static/js/products_form.js" defer></script>
+{% endblock %}

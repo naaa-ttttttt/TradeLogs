@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Products &amp; Services · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[24px]">category</span></div>
+      <div>
+        <h1 class="font-title text-2xl font-semibold text-text">Products &amp; Services</h1>
+        <p class="text-sm text-text-muted">Items you sell, their prices, stock levels and categories.</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button class="flex h-11 items-center gap-1 rounded-lg bg-surface px-4 text-sm font-semibold text-text shadow-sm hover:bg-surface-container" data-toast="Catalogue exported as CSV" type="button"><span class="material-symbols-outlined text-[18px] text-text-muted">download</span> Export catalogue</button>
+      <a class="flex h-11 items-center gap-1 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-dark" href="/products/new"><span class="material-symbols-outlined text-[20px]">add</span> Add item</a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs uppercase tracking-wider text-text-muted">Catalogue</span><div class="mt-1 font-title text-3xl font-semibold text-text">{{ items.len() }}</div><span class="text-xs text-text-muted">{{ product_count }} products • {{ service_count }} services</span></div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs uppercase tracking-wider text-text-muted">Stock value</span><div class="mt-1 font-title text-3xl font-semibold text-text">{{ stock_value }}</div><span class="text-xs text-text-muted">Cost {{ stock_cost }} • {{ margin }}</span></div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs font-semibold uppercase tracking-wider text-warning">Stock health</span><div class="mt-1 font-title text-3xl font-semibold text-text">{{ low_count }} low</div><span class="text-xs text-text-muted">{{ out_count }} out of stock, needs restocking</span></div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs uppercase tracking-wider text-text-muted">Categories</span><div class="mt-1 font-title text-3xl font-semibold text-text">{{ categories.len() }}</div><span class="text-xs text-text-muted">{{ goods_groups }} for goods • {{ service_groups }} for services</span></div>
+  </div>
+
+  <div class="flex items-center gap-1 rounded-xl bg-surface-container-low p-1">
+    <button aria-selected="true" class="flex h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold text-text-muted hover:text-text aria-selected:bg-surface aria-selected:text-primary-container aria-selected:shadow-sm" data-tab="items" type="button"><span class="material-symbols-outlined text-[20px]">format_list_bulleted</span> Items <span class="rounded-full bg-primary-soft px-2 text-xs font-bold text-primary-container">{{ items.len() }}</span></button>
+    <button aria-selected="false" class="flex h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold text-text-muted hover:text-text aria-selected:bg-surface aria-selected:text-primary-container aria-selected:shadow-sm" data-tab="categories" type="button"><span class="material-symbols-outlined text-[20px]">folder_open</span> Categories <span class="rounded-full bg-surface-container px-2 text-xs font-bold text-text-muted">{{ categories.len() }}</span></button>
+  </div>
+
+  <section class="flex flex-col gap-4" data-panel="items">
+
+    <div class="flex flex-col gap-3 rounded-xl bg-surface p-4 shadow-sm xl:flex-row xl:items-center">
+      <div class="relative flex-1">
+        <span class="material-symbols-outlined absolute left-3 top-3 text-[20px] text-text-muted">search</span>
+        <input class="h-11 w-full rounded-lg bg-surface-container-low pl-10 pr-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="item-search" placeholder="Search by name, code or category" type="text">
+      </div>
+      <div class="flex items-center gap-1 overflow-x-auto">
+        <button aria-pressed="true" class="h-11 shrink-0 rounded-full bg-surface-container px-4 text-sm font-medium text-text hover:bg-surface-container-high aria-pressed:bg-primary-container aria-pressed:text-on-primary" data-type-pill="all" type="button">All ({{ items.len() }})</button>
+        <button aria-pressed="false" class="h-11 shrink-0 rounded-full bg-surface-container px-4 text-sm font-medium text-text hover:bg-surface-container-high aria-pressed:bg-primary-container aria-pressed:text-on-primary" data-type-pill="product" type="button">Products ({{ product_count }})</button>
+        <button aria-pressed="false" class="h-11 shrink-0 rounded-full bg-surface-container px-4 text-sm font-medium text-text hover:bg-surface-container-high aria-pressed:bg-primary-container aria-pressed:text-on-primary" data-type-pill="service" type="button">Services ({{ service_count }})</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <select aria-label="Category" class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="filter-category">
+          <option value="">All categories</option>
+          {% for category in categories %}<option value="{{ category.name }}">{{ category.name }}</option>{% endfor %}
+        </select>
+        <select aria-label="Stock" class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="filter-stock">
+          <option value="">All stock</option>
+          <option value="in">In stock</option>
+          <option value="low">Low stock</option>
+          <option value="out">Out of stock</option>
+          <option value="service">Services</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="hidden overflow-hidden rounded-xl bg-surface shadow-sm md:block">
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left">
+          <thead>
+            <tr class="bg-surface-container-low text-xs uppercase tracking-wider text-text-muted">
+              <th class="px-4 py-3">Item</th><th class="px-4 py-3">Type</th><th class="px-4 py-3">Category</th><th class="px-4 py-3 text-right">Selling price</th><th class="px-4 py-3 text-right">Cost</th><th class="px-4 py-3">Stock</th><th class="px-4 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="text-sm text-text">
+            {% for item in items %}
+            <tr class="hover:bg-surface-container-low/70" data-item-row data-kind="{{ item.kind }}" data-category="{{ item.category }}" data-stock="{{ item.stock_state() }}">
+              <td class="px-4 py-3">
+                <div class="flex items-center gap-3">
+                  <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-container text-primary-container"><span class="material-symbols-outlined text-[22px]">{{ item.icon }}</span></div>
+                  <div class="min-w-0"><span class="block truncate font-semibold">{{ item.name }}</span><span class="text-xs text-text-muted"><span class="font-mono text-primary">{{ item.code }}</span> • {{ item.unit }}</span></div>
+                </div>
+              </td>
+              <td class="px-4 py-3">{% include "products/kind_chip.html" %}</td>
+              <td class="whitespace-nowrap px-4 py-3">{{ item.category }}</td>
+              <td class="whitespace-nowrap px-4 py-3 text-right"><span class="block font-semibold">{{ item.price_text() }}</span><span class="text-[11px] text-text-muted">{{ item.price_note }}</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-right"><span class="block text-text-muted">{{ item.cost_text() }}</span><span class="text-[11px] font-semibold text-success">{{ item.markup_text() }}</span></td>
+              <td class="min-w-[170px] px-4 py-3">
+                {% if item.is_product() %}
+                <div class="mb-1 flex items-center justify-between gap-2"><span class="font-bold {% if item.stock_state() == "low" %}text-warning{% else if item.stock_state() == "out" %}text-error{% endif %}">{{ item.stock_text() }}</span>{% include "products/stock_chip.html" %}</div>
+                <div class="h-1.5 overflow-hidden rounded-full bg-surface-container-high"><div class="h-full rounded-full {% if item.stock_state() == "low" %}bg-warning{% else if item.stock_state() == "out" %}bg-error{% else %}bg-success{% endif %}" style="width: {{ item.fill_percent() }}%"></div></div>
+                {% else %}
+                {% include "products/stock_chip.html" %}
+                {% endif %}
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-right"><a aria-label="Edit {{ item.name }}" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-text-muted hover:bg-surface-container hover:text-primary" href="/products/new"><span class="material-symbols-outlined text-[18px]">edit</span></a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-3 md:hidden">
+      {% for item in items %}
+      <div class="flex flex-col gap-3 rounded-xl bg-surface p-4 shadow-sm" data-item-row data-kind="{{ item.kind }}" data-category="{{ item.category }}" data-stock="{{ item.stock_state() }}">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex min-w-0 items-center gap-3">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-container text-primary-container"><span class="material-symbols-outlined text-[22px]">{{ item.icon }}</span></div>
+            <div class="min-w-0"><span class="block truncate font-title font-semibold text-text">{{ item.name }}</span><span class="text-xs text-text-muted">{{ item.code }} • {{ item.category }}</span></div>
+          </div>
+          {% include "products/kind_chip.html" %}
+        </div>
+        <div class="grid grid-cols-2 gap-2 rounded-lg bg-surface-container-low p-3 text-xs">
+          <div><span class="block text-text-muted">Selling price</span><span class="font-semibold text-text">{{ item.price_text() }}</span></div>
+          <div><span class="block text-text-muted">Cost</span><span class="font-medium text-text">{{ item.cost_text() }}</span></div>
+          <div><span class="block text-text-muted">Unit</span><span class="font-medium text-text">{{ item.unit }}</span></div>
+          <div><span class="block text-text-muted">Stock</span><span class="font-semibold text-text">{% if item.is_product() %}{{ item.stock_text() }}{% else %}Service{% endif %}</span></div>
+        </div>
+        <div class="flex items-center justify-between gap-2">{% include "products/stock_chip.html" %}<a class="flex min-h-[44px] items-center rounded-lg bg-surface-container px-4 text-sm font-semibold text-text" href="/products/new">Edit</a></div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <p class="hidden rounded-xl bg-surface p-6 text-center text-sm text-text-muted shadow-sm" id="item-empty">No items match your search.</p>
+    <p class="text-xs text-text-muted">Showing {{ items.len() }} items. Items that have been sold are made inactive, never deleted.</p>
+  </section>
+
+  <section class="hidden flex-col gap-4" data-panel="categories">
+    <div class="flex flex-col justify-between gap-3 rounded-xl bg-surface p-4 shadow-sm sm:flex-row sm:items-center">
+      <div><h2 class="font-title text-base font-semibold text-text">Item categories</h2><p class="text-sm text-text-muted">Group items so checkout, reordering and reports are faster.</p></div>
+      <button class="flex h-11 items-center gap-1 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-dark" data-category-open type="button"><span class="material-symbols-outlined text-[18px]">create_new_folder</span> Add category</button>
+    </div>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {% for category in categories %}
+      <div class="flex flex-col justify-between gap-4 rounded-xl bg-surface p-4 shadow-sm">
+        <div>
+          <div class="flex items-center gap-3">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[20px]">{{ category.icon }}</span></div>
+            <div><h3 class="font-title text-[15px] font-semibold text-text">{{ category.name }}</h3>{% if category.scope == "products" %}<span class="rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary-dark">Products only</span>{% else %}<span class="rounded-full bg-secondary-container px-2 py-0.5 text-[11px] font-semibold text-on-secondary-container">Services only</span>{% endif %}</div>
+          </div>
+          <p class="mt-3 text-sm text-text-muted">{{ category.description }}</p>
+        </div>
+        <div class="flex items-center justify-between border-t border-border pt-3 text-xs">
+          <div><span class="font-title text-sm font-bold text-text">{{ category.count_text() }}</span> <span class="text-text-muted">• {{ category.value_text() }}</span></div>
+          <button class="h-11 font-semibold text-primary-container hover:underline" data-category-open data-name="{{ category.name }}" type="button">Edit</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+</div>
+
+<div class="fixed inset-0 z-[60] hidden items-center justify-center bg-sidebar-deep/60 p-4" id="category-box">
+  <div class="w-full max-w-md overflow-hidden rounded-xl bg-surface shadow-xl">
+    <div class="flex items-center justify-between bg-surface-container-low px-5 py-3">
+      <div class="flex items-center gap-2"><span class="material-symbols-outlined text-[22px] text-primary-container">create_new_folder</span><h3 class="font-title text-base font-semibold text-text" id="category-title">New category</h3></div>
+      <button aria-label="Close" class="flex h-11 w-11 items-center justify-center rounded-lg text-text-muted hover:text-text" data-category-close type="button"><span class="material-symbols-outlined text-[20px]">close</span></button>
+    </div>
+    <form class="flex flex-col gap-4 p-5" id="category-form">
+      <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="category-name">Category name *</label><input class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="category-name" placeholder="For example Frozen Foods" required type="text"></div>
+      <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="category-scope">Used for</label><select class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="category-scope"><option>Physical products only</option><option>Services only</option><option>Both products and services</option></select></div>
+      <div class="flex flex-col gap-1"><label class="text-xs font-semibold text-text" for="category-note">Description (optional)</label><textarea class="resize-none rounded-lg bg-surface-container-low p-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="category-note" placeholder="What goes in this category" rows="2"></textarea></div>
+      <div class="flex justify-end gap-2">
+        <button class="h-11 rounded-lg px-4 text-sm font-semibold text-text hover:bg-surface-container" data-category-close type="button">Cancel</button>
+        <button class="h-11 rounded-lg bg-primary-container px-5 text-sm font-semibold text-on-primary hover:bg-primary-dark" type="submit">Save category</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="pointer-events-none fixed bottom-6 right-6 z-[70] flex translate-y-20 items-center gap-2 rounded-xl bg-surface px-4 py-3 text-sm font-medium text-text opacity-0 shadow-xl transition-all duration-300" id="toast"><span class="material-symbols-outlined text-[20px] text-success">check_circle</span><span id="toast-text"></span></div>
+<script src="/static/js/products.js" defer></script>
+{% endblock %}
