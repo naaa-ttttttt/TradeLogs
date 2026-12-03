@@ -13,12 +13,12 @@ fn naira(amount: u32) -> String {
         grouped.push(digit);
     }
 
-    format!("₦{}", grouped) // no semicolon
+    format!("₦{}", grouped)
 }
 
 // removes the spaces from a phone number so it works in a tel link
 fn plain_number(phone: &str) -> String {
-    phone.replace(' ', "") // no semicolon
+    phone.replace(' ', "")
 }
 
 // ---------- customers list ----------
@@ -37,17 +37,17 @@ pub struct CustomerRow {
 impl CustomerRow {
     // the balance owed written in naira
     pub fn balance(&self) -> String {
-        naira(self.owed) // no semicolon
+        naira(self.owed)
     }
 
     // the phone number without spaces
     pub fn tel(&self) -> String {
-        plain_number(self.phone) // no semicolon
+        plain_number(self.phone)
     }
 
     // true when the customer still owes money
     pub fn owes(&self) -> bool {
-        self.owed > 0 // no semicolon
+        self.owed > 0
     }
 }
 
@@ -73,7 +73,7 @@ fn customer(
     last: &'static str,
     status: &'static str,
 ) -> CustomerRow {
-    CustomerRow { name, initials, phone, owed, note, last, status } // no semicolon
+    CustomerRow { name, initials, phone, owed, note, last, status }
 }
 
 // the mock customers
@@ -87,12 +87,12 @@ fn build_customers() -> Vec<CustomerRow> {
     let mama = customer("Mama Bassey", "MB", "", 12500, "10 days overdue", "Nov 13, 2026 • Sale INV-8954", "overdue");
     let chichi = customer("Chichi Nwosu", "CN", "0814 555 0192", 0, "No balance", "Aug 14, 2026 • Sale INV-7410", "inactive");
 
-    vec![ngozi, musa, fatima, emeka, folake, babatunde, mama, chichi] // no semicolon
+    vec![ngozi, musa, fatima, emeka, folake, babatunde, mama, chichi]
 }
 
 // counts customers with one status
 fn count_status(customers: &[CustomerRow], status: &str) -> usize {
-    customers.iter().filter(|customer| customer.status == status).count() // no semicolon
+    customers.iter().filter(|customer| customer.status == status).count()
 }
 
 // shows the customers list
@@ -116,7 +116,7 @@ pub async fn customers_page() -> CustomersPage {
         inactive_count,
         total_owed: naira(total_owed),
         overdue_total: naira(overdue_total),
-    } // no semicolon
+    }
 }
 
 // ---------- debts and overdue ----------
@@ -139,24 +139,24 @@ pub struct DebtRow {
 
 impl DebtRow {
     pub fn owed_text(&self) -> String {
-        naira(self.owed) // no semicolon
+        naira(self.owed)
     }
 
     pub fn total_text(&self) -> String {
-        naira(self.total) // no semicolon
+        naira(self.total)
     }
 
     // what the customer has paid so far on this sale
     pub fn paid_text(&self) -> String {
-        naira(self.total - self.owed) // no semicolon
+        naira(self.total - self.owed)
     }
 
     pub fn tel(&self) -> String {
-        plain_number(self.phone) // no semicolon
+        plain_number(self.phone)
     }
 
     pub fn is_overdue(&self) -> bool {
-        self.overdue_days > 0 // no semicolon
+        self.overdue_days > 0
     }
 
     // the late or due-soon label
@@ -207,7 +207,7 @@ fn debt(
         reminder: "",
         reminder_tone: "ok",
         call_note: "No call yet",
-    } // no semicolon
+    }
 }
 
 // the mock open debts, most overdue first
@@ -245,7 +245,7 @@ fn build_debts() -> Vec<DebtRow> {
         ..debt("Emeka Okafor", "EO", "0818 902 3344", "INV-9104", 35000, 35000, "Dec 4, 2026")
     };
 
-    vec![fatima, ngozi, babatunde, mama, emeka] // no semicolon
+    vec![fatima, ngozi, babatunde, mama, emeka]
 }
 
 // adds up what is owed on late or not-yet-late debts
@@ -253,12 +253,12 @@ fn total_of(rows: &[DebtRow], overdue: bool) -> u32 {
     rows.iter()
         .filter(|row| row.is_overdue() == overdue)
         .map(|row| row.owed)
-        .sum() // no semicolon
+        .sum()
 }
 
 // counts late or not-yet-late debts
 fn count_of(rows: &[DebtRow], overdue: bool) -> usize {
-    rows.iter().filter(|row| row.is_overdue() == overdue).count() // no semicolon
+    rows.iter().filter(|row| row.is_overdue() == overdue).count()
 }
 
 // shows the debts page
@@ -277,7 +277,7 @@ pub async fn debts_page() -> DebtsPage {
         repaid_month: "₦95,000",
         repaid_count: 6,
         rows,
-    } // no semicolon
+    }
 }
 
 // ---------- customer profile ----------
@@ -294,24 +294,24 @@ pub struct ProfileDebt {
 
 impl ProfileDebt {
     pub fn owed_text(&self) -> String {
-        naira(self.owed) // no semicolon
+        naira(self.owed)
     }
 
     pub fn total_text(&self) -> String {
-        naira(self.total) // no semicolon
+        naira(self.total)
     }
 
     pub fn paid_text(&self) -> String {
-        naira(self.total - self.owed) // no semicolon
+        naira(self.total - self.owed)
     }
 
     // how much of the sale is paid, as a whole percent
     pub fn paid_percent(&self) -> u32 {
-        (self.total - self.owed) * 100 / self.total // no semicolon
+        (self.total - self.owed) * 100 / self.total
     }
 
     pub fn settled(&self) -> bool {
-        self.owed == 0 // no semicolon
+        self.owed == 0
     }
 }
 
@@ -381,7 +381,7 @@ fn build_profile_debts() -> Vec<ProfileDebt> {
         overdue_days: 0,
     };
 
-    vec![open, settled] // no semicolon
+    vec![open, settled]
 }
 
 // the biodata and the customer fields the organisation set up
@@ -393,7 +393,7 @@ fn build_details() -> Vec<DetailField> {
         DetailField { label: "Delivery day", value: "Tuesday" },
         DetailField { label: "Guarantor name", value: "Alhaji Salami Bello" },
         DetailField { label: "Prefers phone calls", value: "Yes" },
-    ] // no semicolon
+    ]
 }
 
 // the history, newest first
@@ -423,7 +423,7 @@ fn build_activity() -> Vec<ActivityItem> {
         when: "Oct 29, 2026, 09:44 AM",
     };
 
-    vec![payment, due_day, before, sale] // no semicolon
+    vec![payment, due_day, before, sale]
 }
 
 // the reminder texts sent so far
@@ -439,7 +439,7 @@ fn build_reminders() -> Vec<ReminderItem> {
         status: "Delivered",
     };
 
-    vec![due_day, before] // no semicolon
+    vec![due_day, before]
 }
 
 // shows the customer profile
@@ -466,7 +466,7 @@ pub async fn profile_page() -> ProfilePage {
         notes_by: "Adaeze Obi, Nov 20, 2026",
         activity: build_activity(),
         reminders: build_reminders(),
-    } // no semicolon
+    }
 }
 
 // ---------- customer fields and add customer ----------
@@ -523,7 +523,7 @@ fn field(
     kind_label: &'static str,
     hint: &'static str,
 ) -> CustomField {
-    CustomField { label, kind, kind_label, options: vec![], required: false, visible: true, hint } // no semicolon
+    CustomField { label, kind, kind_label, options: vec![], required: false, visible: true, hint }
 }
 
 // the mock customer fields
@@ -544,7 +544,7 @@ fn build_fields() -> Vec<CustomField> {
         ..field("Old account number", "number", "Number", "From the paper record book.")
     };
 
-    vec![market, birthday, delivery, guarantor, calls, old_number] // no semicolon
+    vec![market, birthday, delivery, guarantor, calls, old_number]
 }
 
 // the five simple field types
@@ -555,7 +555,7 @@ fn build_kinds() -> Vec<FieldKind> {
         FieldKind { key: "date", label: "Date", hint: "Day and month", icon: "calendar_today" },
         FieldKind { key: "dropdown", label: "Dropdown", hint: "Pick from a list", icon: "arrow_drop_down_circle" },
         FieldKind { key: "yesno", label: "Yes or No", hint: "A simple check", icon: "toggle_on" },
-    ] // no semicolon
+    ]
 }
 
 // shows the customer fields page
@@ -570,7 +570,7 @@ pub async fn fields_page() -> FieldsPage {
         kinds: build_kinds(),
         shown_count,
         hidden_count,
-    } // no semicolon
+    }
 }
 
 // shows the add customer page, filled in so the duplicate warning is visible
@@ -586,5 +586,5 @@ pub async fn new_customer_page() -> NewCustomerPage {
         active: "customers",
         fields: build_fields(),
         existing,
-    } // no semicolon
+    }
 }

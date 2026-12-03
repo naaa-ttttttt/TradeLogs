@@ -16,6 +16,7 @@ async fn main() {
         .merge(domains::customers::routes::routes())
         .merge(domains::staff::routes::routes())
         .merge(domains::products::routes::routes())
+
         .nest_service("/static", ServeDir::new("static"));
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:3000")

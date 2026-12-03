@@ -6,5 +6,5 @@ use super::handlers;
 pub fn routes() -> Router {
     Router::new()
         .route("/settings/users", get(handlers::users_page))
-        .route("/settings/users/permissions", get(handlers::permissions_page)) // no semicolon
+        .route("/settings/users/permissions", get(handlers::permissions_page))
 }

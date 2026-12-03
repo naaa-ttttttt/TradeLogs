@@ -29,7 +29,7 @@ pub struct ModulesPage {
 
 // makes one core module card
 fn core(name: &'static str, description: &'static str, icon: &'static str) -> CoreModule {
-    CoreModule { name, description, icon } // no semicolon
+    CoreModule { name, description, icon }
 }
 
 // makes one optional module card with no dependency and no lock
@@ -39,7 +39,7 @@ fn optional(
     icon: &'static str,
     active: bool,
 ) -> OptionalModule {
-    OptionalModule { name, description, icon, active, needs: None, locked_reason: None } // no semicolon
+    OptionalModule { name, description, icon, active, needs: None, locked_reason: None }
 }
 
 // the five modules that can never be switched off
@@ -49,7 +49,7 @@ fn build_core_modules() -> Vec<CoreModule> {
     let finance = core("Finance", "Track money in, money out and money owed.", "account_balance_wallet");
     let access = core("Users and permissions", "Control who can do what, and approvals.", "admin_panel_settings");
     let audit = core("Audit", "A read-only record of who did what and when.", "history");
-    vec![customers, sales, finance, access, audit] // no semicolon
+    vec![customers, sales, finance, access, audit]
 }
 
 // the four modules the owner can show or hide
@@ -65,7 +65,7 @@ fn build_optional_modules() -> Vec<OptionalModule> {
         ..optional("Payroll", "Run monthly salaries and staff payments.", "payments", true)
     };
 
-    vec![inventory, staff, payroll, forms] // no semicolon
+    vec![inventory, staff, payroll, forms]
 }
 
 // shows the modules page
@@ -75,5 +75,5 @@ pub async fn modules_page() -> ModulesPage {
         business_name: "Ade Stores Ltd",
         core: build_core_modules(),
         optional: build_optional_modules(),
-    } // no semicolon
+    }
 }

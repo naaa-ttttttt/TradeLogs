@@ -61,7 +61,7 @@ fn build_salary_item() -> ApprovalItem {
         note: "Needs your PIN to approve.",
         selected: true,
         locked: false,
-    } // no semicolon
+    }
 }
 
 // the monthly payroll run waiting for a decision
@@ -80,7 +80,7 @@ fn build_payroll_item() -> ApprovalItem {
         note: "Total to pay out: ₦1,240,000.00",
         selected: false,
         locked: false,
-    } // no semicolon
+    }
 }
 
 // an expense request made by the owner, shown as not yet decidable
@@ -99,7 +99,7 @@ fn build_expense_item() -> ApprovalItem {
         note: "Open question: can an owner approve their own request? Not decided yet.",
         selected: false,
         locked: true,
-    } // no semicolon
+    }
 }
 
 // the mock details for the salary change in the side panel
@@ -116,12 +116,12 @@ fn build_review() -> ReviewPanel {
         title_before: "Junior receiving assistant",
         title_after: "Inventory associate",
         justification: "Yearly review. Musa now handles all cold-chain deliveries and stock breakage is down 18% this quarter.",
-    } // no semicolon
+    }
 }
 
 // counts requests of one kind
 fn count_kind(items: &[ApprovalItem], kind: &str) -> usize {
-    items.iter().filter(|item| item.kind == kind).count() // no semicolon
+    items.iter().filter(|item| item.kind == kind).count()
 }
 
 // shows the approvals inbox
@@ -137,5 +137,5 @@ pub async fn approvals_page() -> ApprovalsPage {
         approved_today: 12,
         rejected_today: 1,
         review: build_review(),
-    } // no semicolon
+    }
 }

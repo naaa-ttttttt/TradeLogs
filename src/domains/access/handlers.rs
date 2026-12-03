@@ -58,7 +58,7 @@ pub struct PermissionGroup {
 impl PermissionGroup {
     // counts how many rows in this group are switched on
     pub fn on_count(&self) -> usize {
-        self.rows.iter().filter(|row| row.on).count() // no semicolon
+        self.rows.iter().filter(|row| row.on).count()
     }
 }
 
@@ -95,7 +95,7 @@ fn user(
     access: &'static str,
     last_sign_in: &'static str,
 ) -> StaffUser {
-    StaffUser { name, initials, email, phone, job_title, access, last_sign_in, active: true, is_you: false } // no semicolon
+    StaffUser { name, initials, email, phone, job_title, access, last_sign_in, active: true, is_you: false }
 }
 
 // the mock list of people with accounts
@@ -112,7 +112,7 @@ fn build_users() -> Vec<StaffUser> {
         active: false,
         ..user("Emeka Nnamdi", "EN", "emeka.n@adestores.ng", "+234 705 441 0022", "Cashier", "Cashier", "3 weeks ago")
     };
-    vec![you, manager, cashier, accountant, clerk, former] // no semicolon
+    vec![you, manager, cashier, accountant, clerk, former]
 }
 
 // the mock list of invitations waiting to be accepted
@@ -135,12 +135,12 @@ fn build_invitations() -> Vec<Invitation> {
         invited_by: "Chinedu Eze",
         sent: "6 days ago",
     };
-    vec![first, second] // no semicolon
+    vec![first, second]
 }
 
 // counts users whose account is switched on
 fn count_active(users: &[StaffUser]) -> usize {
-    users.iter().filter(|user| user.active).count() // no semicolon
+    users.iter().filter(|user| user.active).count()
 }
 
 // shows the users page
@@ -156,12 +156,12 @@ pub async fn users_page() -> UsersPage {
         access_options: vec!["Owner", "Manager", "Cashier", "Custom"],
         active_count,
         deactivated_count,
-    } // no semicolon
+    }
 }
 
 // makes one permission row
 fn row(label: &'static str, hint: &'static str, needs_pin: bool, on: bool) -> PermissionRow {
-    PermissionRow { label, hint, needs_pin, on } // no semicolon
+    PermissionRow { label, hint, needs_pin, on }
 }
 
 // makes one permission group
@@ -173,7 +173,7 @@ fn group(
     open: bool,
     rows: Vec<PermissionRow>,
 ) -> PermissionGroup {
-    PermissionGroup { id, icon, title, summary, open, rows } // no semicolon
+    PermissionGroup { id, icon, title, summary, open, rows }
 }
 
 // the four starter bundles, cashier is the one picked
@@ -182,7 +182,7 @@ fn build_bundles() -> Vec<Bundle> {
     let manager = Bundle { name: "Manager", hint: "Day-to-day running", icon: "supervisor_account", selected: false };
     let cashier = Bundle { name: "Cashier", hint: "Sales at the till", icon: "point_of_sale", selected: true };
     let custom = Bundle { name: "Custom", hint: "Pick each switch", icon: "tune", selected: false };
-    vec![owner, manager, cashier, custom] // no semicolon
+    vec![owner, manager, cashier, custom]
 }
 
 // the permission groups with the cashier starting values
@@ -221,7 +221,7 @@ fn build_groups() -> Vec<PermissionGroup> {
         row("Change business settings", "Business details and receipt settings.", true, false),
         row("View the audit log", "The record of who did what.", true, false),
     ]);
-    vec![sales, customers, stock, finance, staff, forms, system] // no semicolon
+    vec![sales, customers, stock, finance, staff, forms, system]
 }
 
 // counts every row that needs a PIN across all groups
@@ -230,7 +230,7 @@ fn count_pin_rows(groups: &[PermissionGroup]) -> usize {
         .iter()
         .map(|group| group.rows.iter().filter(|row| row.needs_pin).count())
         .sum();
-    total // no semicolon
+    total
 }
 
 // shows the edit permissions page
@@ -247,5 +247,5 @@ pub async fn permissions_page() -> PermissionsPage {
         bundles: build_bundles(),
         groups,
         pin_count,
-    } // no semicolon
+    }
 }

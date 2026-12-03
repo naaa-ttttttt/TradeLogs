@@ -13,5 +13,5 @@ pub fn naira(amount: u32) -> String {
         grouped.push(digit);
     }
 
-    format!("₦{}", grouped) // no semicolon
+    format!("₦{}", grouped)
 }

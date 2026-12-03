@@ -14,12 +14,12 @@ fn naira(amount: u32) -> String {
         grouped.push(digit);
     }
 
-    format!("₦{}", grouped) // no semicolon
+    format!("₦{}", grouped)
 }
 
 // removes the spaces from a phone number so it works in a tel link
 fn plain_number(phone: &str) -> String {
-    phone.replace(' ', "") // no semicolon
+    phone.replace(' ', "")
 }
 
 // takes the first letter of the first two words of a name
@@ -30,7 +30,7 @@ fn initials_of(name: &str) -> String {
         .filter_map(|word| word.chars().next())
         .collect();
 
-    letters.to_uppercase() // no semicolon
+    letters.to_uppercase()
 }
 
 // picks the material icon for a department
@@ -41,7 +41,7 @@ fn department_icon(department: &str) -> &'static str {
         "Security & Facilities" => "shield",
         "Finance & Admin" => "account_balance",
         _ => "badge",
-    } // no semicolon
+    }
 }
 
 // ---------- staff directory ----------
@@ -65,7 +65,7 @@ fn pay_plan(
     note: &'static str,
     next_date: &'static str,
 ) -> PayPlan {
-    PayPlan { cycle, label, amount, unit, note, next_date } // no semicolon
+    PayPlan { cycle, label, amount, unit, note, next_date }
 }
 
 // one staff member, status is active, leave or probation
@@ -89,12 +89,12 @@ impl StaffRow {
             return self.pay.note.to_string();
         }
 
-        format!("{} / {}", naira(self.pay.amount), self.pay.unit) // no semicolon
+        format!("{} / {}", naira(self.pay.amount), self.pay.unit)
     }
 
     // the phone number without spaces
     pub fn tel(&self) -> String {
-        plain_number(self.phone) // no semicolon
+        plain_number(self.phone)
     }
 
     // roughly what this person costs in one month
@@ -104,12 +104,12 @@ impl StaffRow {
             "wk" => self.pay.amount * 4,
             "day" => self.pay.amount * 26,
             _ => 0,
-        } // no semicolon
+        }
     }
 
     // the icon of the department
     pub fn icon(&self) -> &'static str {
-        department_icon(self.department) // no semicolon
+        department_icon(self.department)
     }
 }
 
@@ -139,7 +139,7 @@ fn staff_member(
     login_note: &'static str,
     status: &'static str,
 ) -> StaffRow {
-    StaffRow { name, initials: initials_of(name), code, phone, role, department, pay, login, login_note, status } // no semicolon
+    StaffRow { name, initials: initials_of(name), code, phone, role, department, pay, login, login_note, status }
 }
 
 // the mock staff
@@ -154,12 +154,12 @@ fn build_staff() -> Vec<StaffRow> {
     let amina = staff_member("Amina Haruna Bello", "STF-025", "0803 892 4110", "Junior Sales Assistant", "Store & Sales", pay_plan("monthly", "Monthly", 115000, "mo", "", "Dec 28, 2026"), false, "Physical roster only", "probation");
     let tunde = staff_member("Tunde Bakare", "STF-012", "0807 220 6615", "Wholesale Representative", "Store & Sales", pay_plan("monthly", "Monthly", 120000, "mo", "", "Dec 28, 2026"), true, "Sales tablet", "leave");
 
-    vec![garba, blessing, chinedu, musa, folake, kelechi, yakubu, amina, tunde] // no semicolon
+    vec![garba, blessing, chinedu, musa, folake, kelechi, yakubu, amina, tunde]
 }
 
 // counts staff with one status
 fn count_status(staff: &[StaffRow], status: &str) -> usize {
-    staff.iter().filter(|member| member.status == status).count() // no semicolon
+    staff.iter().filter(|member| member.status == status).count()
 }
 
 // shows the staff directory
@@ -184,7 +184,7 @@ pub async fn staff_page() -> StaffPage {
         no_login_count,
         monthly_payroll: naira(payroll),
         next_pay_date: "Dec 28, 2026",
-    } // no semicolon
+    }
 }
 
 // ---------- staff profile ----------
@@ -202,11 +202,11 @@ pub struct PayChange {
 
 impl PayChange {
     pub fn old_text(&self) -> String {
-        naira(self.old_pay) // no semicolon
+        naira(self.old_pay)
     }
 
     pub fn new_text(&self) -> String {
-        naira(self.new_pay) // no semicolon
+        naira(self.new_pay)
     }
 }
 
@@ -220,7 +220,7 @@ fn pay_change(
     reason: &'static str,
     approved: &'static str,
 ) -> PayChange {
-    PayChange { title, badge, date, old_pay, new_pay, reason, approved } // no semicolon
+    PayChange { title, badge, date, old_pay, new_pay, reason, approved }
 }
 
 // the pay history of the profile
@@ -229,7 +229,7 @@ fn build_pay_changes() -> Vec<PayChange> {
     let increment = pay_change("Annual performance increment", "+₦10,000 / mo", "Mar 15, 2026", 70000, 80000, "Finished year one with no drawer shortages.", "Approved by Adaeze Obi (Owner)");
     let start = pay_change("Starting pay", "", "Mar 15, 2025", 0, 70000, "Probation contract confirmed as Junior Storefront Cashier at Yaba Main Branch.", "Contract signed and filed");
 
-    vec![promotion, increment, start] // no semicolon
+    vec![promotion, increment, start]
 }
 
 // one duty in the job role of a person
@@ -241,7 +241,7 @@ pub struct Duty {
 
 // makes one duty
 fn duty(title: &'static str, tag: &'static str, detail: &'static str) -> Duty {
-    Duty { title, tag, detail } // no semicolon
+    Duty { title, tag, detail }
 }
 
 // the duties shown on the profile
@@ -253,7 +253,7 @@ fn build_duties() -> Vec<Duty> {
     let tally = duty("Daily stock tally", "06:45 PM", "Count rice, sugar and cooking oil at closing and match the count with the inventory register.");
     let closing = duty("Close the drawer and sign the Z-report", "Before 07:30 PM", "Count the drawer with the owner and sign the Z-report. Write any difference in the audit book.");
 
-    vec![opening, checkout, credit, drops, tally, closing] // no semicolon
+    vec![opening, checkout, credit, drops, tally, closing]
 }
 
 // one payslip
@@ -265,13 +265,13 @@ pub struct Payslip {
 
 impl Payslip {
     pub fn amount_text(&self) -> String {
-        naira(self.amount) // no semicolon
+        naira(self.amount)
     }
 }
 
 // makes one payslip
 fn payslip(month: &'static str, detail: &'static str, amount: u32) -> Payslip {
-    Payslip { month, detail, amount } // no semicolon
+    Payslip { month, detail, amount }
 }
 
 #[derive(Template)]
@@ -334,7 +334,7 @@ pub async fn profile_page() -> ProfilePage {
         changes: build_pay_changes(),
         duties: build_duties(),
         payslips: vec![november, october],
-    } // no semicolon
+    }
 }
 
 // ---------- job roles ----------
@@ -349,13 +349,13 @@ pub struct RoleStaff {
 
 impl RoleStaff {
     pub fn initials(&self) -> String {
-        initials_of(self.name) // no semicolon
+        initials_of(self.name)
     }
 }
 
 // makes one person for the role roster
 fn role_staff(name: &'static str, code: &'static str, title: &'static str, status: &'static str) -> RoleStaff {
-    RoleStaff { name, code, title, status } // no semicolon
+    RoleStaff { name, code, title, status }
 }
 
 // one job role with its duties and the people who hold it
@@ -373,15 +373,15 @@ pub struct JobRole {
 impl JobRole {
     // the first letter of the role name
     pub fn letter(&self) -> String {
-        self.name.chars().take(1).collect() // no semicolon
+        self.name.chars().take(1).collect()
     }
 
     pub fn staff_count(&self) -> usize {
-        self.staff.len() // no semicolon
+        self.staff.len()
     }
 
     pub fn duty_count(&self) -> usize {
-        self.duties.len() // no semicolon
+        self.duties.len()
     }
 }
 
@@ -397,7 +397,7 @@ fn job_role(
     duties: Vec<&'static str>,
     staff: Vec<RoleStaff>,
 ) -> JobRole {
-    JobRole { id, name, department, icon, summary, needs_pin, duties, staff } // no semicolon
+    JobRole { id, name, department, icon, summary, needs_pin, duties, staff }
 }
 
 // the mock job roles
@@ -476,7 +476,7 @@ fn build_roles() -> Vec<JobRole> {
         vec![role_staff("Musa Ibrahim", "STF-011", "Delivery driver", "active")],
     );
 
-    vec![salesperson, gateman, accountant, storekeeper, driver] // no semicolon
+    vec![salesperson, gateman, accountant, storekeeper, driver]
 }
 
 #[derive(Template)]
@@ -488,7 +488,7 @@ pub struct RolesPage {
 
 // shows the job roles page
 pub async fn roles_page() -> RolesPage {
-    RolesPage { active: "staff", roles: build_roles() } // no semicolon
+    RolesPage { active: "staff", roles: build_roles() }
 }
 
 // ---------- add staff ----------
@@ -503,5 +503,5 @@ pub struct NewStaffPage {
 
 // shows the add staff form
 pub async fn new_staff_page() -> NewStaffPage {
-    NewStaffPage { active: "staff", next_code: "STF-026", roles: build_roles() } // no semicolon
+    NewStaffPage { active: "staff", next_code: "STF-026", roles: build_roles() }
 }

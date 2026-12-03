@@ -9,5 +9,5 @@ pub fn routes() -> Router {
         .route("/staff", get(handlers::staff_page))
         .route("/staff/new", get(handlers::new_staff_page))
         .route("/staff/profile", get(handlers::profile_page))
-        .route("/staff/roles", get(handlers::roles_page)) // no semicolon
+        .route("/staff/roles", get(handlers::roles_page))
 }

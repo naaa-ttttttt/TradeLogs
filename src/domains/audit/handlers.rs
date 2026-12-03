@@ -58,7 +58,7 @@ fn row(
     status: &'static str,
     tone: &'static str,
 ) -> AuditRow {
-    AuditRow { when, day, actor, initials, role, action, target, status, tone, selected: false } // no semicolon
+    AuditRow { when, day, actor, initials, role, action, target, status, tone, selected: false }
 }
 
 // the mock events, newest first
@@ -71,14 +71,14 @@ fn build_rows() -> Vec<AuditRow> {
     let price = row("Nov 29, 06:45 PM", "Yesterday", "Blessing Okonkwo", "BO", "Cashier", "Changed an item's selling price", "Sale INV-88219 (₦4,200 off)", "Needs review", "flag");
     let payroll = row("Nov 29, 02:15 PM", "Yesterday", "Tunde Bakare", "TB", "Accountant", "Requested a payroll run", "November 2026 payroll (8 staff)", "Requested", "ok");
     let blocked = row("Nov 27, 04:30 PM", "3 days ago", "System", "SY", "Automatic", "Wrong PIN entered", "Access change attempt", "Blocked", "blocked");
-    vec![salary, receipt, price, payroll, blocked] // no semicolon
+    vec![salary, receipt, price, payroll, blocked]
 }
 
 // the changes listed in the side panel
 fn build_changes() -> Vec<AuditChange> {
     let salary = AuditChange { field: "Monthly base salary", before: "₦80,000", after: "₦100,000" };
     let title = AuditChange { field: "Job title", before: "Junior receiving assistant", after: "Inventory associate" };
-    vec![salary, title] // no semicolon
+    vec![salary, title]
 }
 
 // the mock details for the selected event
@@ -93,7 +93,7 @@ fn build_detail() -> AuditDetail {
         approver_note: "Approved with PIN",
         reason: "Yearly review. Musa now handles all cold-chain deliveries and stock breakage is down 18% this quarter.",
         changes: build_changes(),
-    } // no semicolon
+    }
 }
 
 // shows the audit log page
@@ -105,5 +105,5 @@ pub async fn audit_page() -> AuditPage {
         needs_review: 2,
         people_today: 6,
         detail: build_detail(),
-    } // no semicolon
+    }
 }
