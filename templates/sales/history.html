@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Sales history · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+    <div class="flex flex-col gap-1">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-1 text-xs text-text-muted">
+        <span>Sales</span>
+        <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+        <span class="font-semibold text-text">Sales history</span>
+      </nav>
+      <div class="mt-1 flex items-center gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[24px]">receipt_long</span></div>
+        <div>
+          <h1 class="font-title text-2xl font-semibold text-text">Sales history</h1>
+          <p class="text-sm text-text-muted">Every sale, with what was paid and what is still owed.</p>
+        </div>
+      </div>
+    </div>
+    <a href="/sales/new" class="flex h-11 items-center justify-center gap-2 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary hover:bg-primary-dark">
+      <span class="material-symbols-outlined text-[20px]">add</span>New sale
+    </a>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="flex flex-col justify-between rounded-xl bg-surface p-4 shadow-sm">
+      <div class="mb-2 flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-text-muted">Sales</span>
+        <span class="rounded-md bg-primary-soft p-1 text-primary-container"><span class="material-symbols-outlined text-[18px]">query_stats</span></span>
+      </div>
+      <div class="font-title text-2xl font-semibold text-text">{{ sales_text }}</div>
+      <p class="mt-1 text-sm text-text-muted">{{ count_all }} sales this month</p>
+    </div>
+    <div class="flex flex-col justify-between rounded-xl bg-surface p-4 shadow-sm">
+      <div class="mb-2 flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-text-muted">Cash received</span>
+        <span class="rounded-md bg-success/10 p-1 text-success"><span class="material-symbols-outlined text-[18px]">payments</span></span>
+      </div>
+      <div class="font-title text-2xl font-semibold text-text">{{ cash_text }}</div>
+      <div class="mt-2 flex items-center gap-2 text-sm text-text-muted">
+        <div class="h-1.5 w-full overflow-hidden rounded-full bg-surface-container"><div class="h-full rounded-full bg-success" style="width: {{ collected }}%"></div></div>
+        <span class="text-xs font-medium text-success">{{ collected }}%</span>
+      </div>
+    </div>
+    <div class="flex flex-col justify-between rounded-xl bg-surface p-4 shadow-sm">
+      <div class="mb-2 flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-text-muted">Owed by customers</span>
+        <span class="rounded-md bg-accent-soft p-1 text-warning"><span class="material-symbols-outlined text-[18px]">pending_actions</span></span>
+      </div>
+      <div class="font-title text-2xl font-semibold text-error">{{ credit_text }}</div>
+      <p class="mt-1 text-sm text-text-muted">{{ count_part }} part-paid, {{ count_unpaid }} unpaid</p>
+    </div>
+    <div class="flex flex-col justify-between rounded-xl bg-surface p-4 shadow-sm">
+      <div class="mb-2 flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-text-muted">Voided</span>
+        <span class="rounded-md bg-surface-container p-1 text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">block</span></span>
+      </div>
+      <div class="font-title text-2xl font-semibold text-text-muted">{{ count_void }} <span class="text-sm font-normal">({{ void_text }})</span></div>
+      <p class="mt-1 text-sm text-text-muted">Each void keeps its reason</p>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-4 rounded-xl bg-surface p-4 shadow-sm">
+    <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
+      <div class="relative flex-1">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-text-muted">search</span>
+        <input id="sales-search" type="text" placeholder="Search by receipt number, customer or staff" class="h-11 w-full rounded-lg bg-surface-container-low pl-10 pr-4 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container">
+      </div>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <select class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container">
+          <option>This month</option>
+          <option>Today</option>
+          <option>This week</option>
+          <option>This year</option>
+          <option>Custom range</option>
+        </select>
+        <select class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container">
+          <option>All staff</option>
+          <option>Chinedu Eze</option>
+          <option>Blessing Okon</option>
+          <option>Adaeze Obi</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 overflow-x-auto pb-1">
+      <button type="button" data-filter="all" class="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary-container px-4 py-1.5 text-sm font-semibold text-on-primary">All <span class="text-xs opacity-80">{{ count_all }}</span></button>
+      <button type="button" data-filter="paid" class="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-surface-container-low px-4 py-1.5 text-sm text-on-surface-variant"><span class="h-2 w-2 rounded-full bg-success"></span>Paid <span class="text-xs">{{ count_paid }}</span></button>
+      <button type="button" data-filter="part" class="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-surface-container-low px-4 py-1.5 text-sm text-on-surface-variant"><span class="h-2 w-2 rounded-full bg-warning"></span>Part-paid <span class="text-xs">{{ count_part }}</span></button>
+      <button type="button" data-filter="unpaid" class="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-surface-container-low px-4 py-1.5 text-sm text-on-surface-variant"><span class="h-2 w-2 rounded-full bg-error"></span>Unpaid <span class="text-xs">{{ count_unpaid }}</span></button>
+      <button type="button" data-filter="void" class="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-surface-container-low px-4 py-1.5 text-sm text-on-surface-variant"><span class="h-2 w-2 rounded-full bg-text-muted"></span>Void <span class="text-xs">{{ count_void }}</span></button>
+    </div>
+  </div>
+
+  <div class="hidden overflow-hidden rounded-xl bg-surface shadow-sm md:block">
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-left">
+        <thead>
+          <tr class="bg-surface-container-low text-xs uppercase tracking-wider text-text-muted">
+            <th class="px-6 py-4 font-semibold">Receipt</th>
+            <th class="px-4 py-4 font-semibold">Date</th>
+            <th class="px-4 py-4 font-semibold">Customer</th>
+            <th class="px-4 py-4 text-right font-semibold">Total</th>
+            <th class="px-4 py-4 text-right font-semibold">Paid</th>
+            <th class="px-4 py-4 text-right font-semibold">Balance</th>
+            <th class="px-4 py-4 text-center font-semibold">Status</th>
+            <th class="px-4 py-4 font-semibold">Served by</th>
+            <th class="px-6 py-4 text-center font-semibold">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-surface-container">
+          {% for row in rows %}
+          <tr data-sale data-status="{{ row.status }}" class="text-sm hover:bg-surface-container-low/60 {% if row.is_void() %}bg-surface-container/60 opacity-70{% endif %}">
+            <td class="px-6 py-4">
+              {% if row.is_void() %}
+              <a href="/sales/detail" class="font-semibold text-text-muted line-through">#{{ row.number }}</a>
+              {% else %}
+              <a href="/sales/detail" class="font-semibold text-primary-container hover:underline">#{{ row.number }}</a>
+              {% endif %}
+            </td>
+            <td class="px-4 py-4 text-on-surface-variant {% if row.is_void() %}line-through{% endif %}">
+              <div>{{ row.date }}</div>
+              <div class="text-xs text-text-muted">{{ row.time }}</div>
+            </td>
+            <td class="px-4 py-4">
+              <div class="font-semibold {% if row.is_void() %}text-text-muted line-through{% else %}text-text{% endif %}">{{ row.customer }}</div>
+              {% if row.is_void() %}<div class="text-xs text-text-muted">{{ row.void_note }}</div>{% endif %}
+            </td>
+            <td class="px-4 py-4 text-right font-semibold {% if row.is_void() %}text-text-muted line-through{% else %}text-text{% endif %}">{{ row.total_text() }}</td>
+            <td class="px-4 py-4 text-right {% if row.is_void() %}text-text-muted line-through{% else %}text-success{% endif %}">{{ row.paid_text() }}</td>
+            <td class="px-4 py-4 text-right">
+              {% if row.has_balance() %}
+              <span class="rounded-md px-2 py-0.5 font-semibold {{ row.chip_class() }}">{{ row.balance_text() }}</span>
+              {% else %}
+              <span class="text-text-muted">{{ row.balance_text() }}</span>
+              {% endif %}
+            </td>
+            <td class="px-4 py-4 text-center">
+              <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold {{ row.chip_class() }}"><span class="h-1.5 w-1.5 rounded-full {{ row.dot_class() }}"></span>{{ row.status_label() }}</span>
+            </td>
+            <td class="px-4 py-4">
+              <div class="flex items-center gap-2">
+                <div class="flex h-7 w-7 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary-container">{{ row.staff_initials }}</div>
+                <span class="text-text">{{ row.staff }}</span>
+              </div>
+            </td>
+            <td class="px-6 py-4">
+              <div class="flex items-center justify-center gap-1">
+                {% if row.is_void() %}
+                <a href="/audit-log" class="rounded bg-surface px-2 py-1 text-xs text-text-muted shadow-sm hover:text-text">Audit log</a>
+                {% else %}
+                <a href="/sales/receipt" title="Open receipt" class="flex h-9 w-9 items-center justify-center rounded-lg text-text-muted hover:bg-surface-container hover:text-primary-container"><span class="material-symbols-outlined text-[18px]">receipt</span></a>
+                <a href="/sales/receipt" title="Share on WhatsApp" class="flex h-9 w-9 items-center justify-center rounded-lg text-text-muted hover:bg-surface-container hover:text-success"><span class="material-symbols-outlined text-[18px]">chat</span></a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-4 md:hidden">
+    {% for row in rows %}
+    <div data-sale data-status="{{ row.status }}" class="flex flex-col gap-3 rounded-xl bg-surface p-4 shadow-sm {% if row.is_void() %}opacity-70{% endif %} {% if row.status == "unpaid" %}border-l-4 border-error{% endif %}">
+      <div class="flex items-center justify-between">
+        <a href="/sales/detail" class="font-title text-base font-semibold {% if row.is_void() %}text-text-muted line-through{% else %}text-primary-container{% endif %}">#{{ row.number }}</a>
+        <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold {{ row.chip_class() }}"><span class="h-1.5 w-1.5 rounded-full {{ row.dot_class() }}"></span>{{ row.status_label() }}</span>
+      </div>
+      <div class="flex items-center justify-between text-sm text-text-muted">
+        <span>{{ row.date }}, {{ row.time }}</span>
+        <span class="font-medium text-text">{{ row.staff }}</span>
+      </div>
+      <div class="text-sm font-semibold {% if row.is_void() %}text-text-muted line-through{% else %}text-text{% endif %}">{{ row.customer }}</div>
+      {% if row.is_void() %}<p class="text-xs text-text-muted">{{ row.void_note }}</p>{% endif %}
+      <div class="grid grid-cols-3 gap-2 rounded-lg bg-surface-container-low p-3 text-center">
+        <div>
+          <div class="text-xs uppercase text-text-muted">Total</div>
+          <div class="text-sm font-semibold text-text">{{ row.total_text() }}</div>
+        </div>
+        <div>
+          <div class="text-xs uppercase text-text-muted">Paid</div>
+          <div class="text-sm font-semibold text-text">{{ row.paid_text() }}</div>
+        </div>
+        <div>
+          <div class="text-xs uppercase {% if row.has_balance() %}text-warning{% else %}text-text-muted{% endif %}">Balance</div>
+          <div class="text-sm font-semibold {% if row.has_balance() %}text-warning{% else %}text-text{% endif %}">{{ row.balance_text() }}</div>
+        </div>
+      </div>
+      {% if row.is_void() %}
+      <a href="/audit-log" class="flex h-11 items-center justify-center rounded-lg bg-surface-container text-sm font-medium text-text">Audit log</a>
+      {% else %}
+      <div class="grid grid-cols-2 gap-3">
+        <a href="/sales/receipt" class="flex h-11 items-center justify-center gap-1 rounded-lg bg-surface-container text-sm font-medium text-text"><span class="material-symbols-outlined text-[16px]">receipt</span>Receipt</a>
+        <a href="/sales/receipt" class="flex h-11 items-center justify-center gap-1 rounded-lg bg-success/10 text-sm font-semibold text-success"><span class="material-symbols-outlined text-[16px]">chat</span>WhatsApp</a>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="flex flex-col items-center justify-between gap-4 rounded-xl bg-surface p-4 shadow-sm md:flex-row">
+    <span class="text-sm text-text-muted">Showing <strong class="text-text">1 to 5</strong> of <strong class="text-text">{{ count_all }}</strong> sales</span>
+    <div class="flex items-center gap-1">
+      <button type="button" disabled class="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-container-low text-text-muted opacity-50"><span class="material-symbols-outlined text-[18px]">chevron_left</span></button>
+      <button type="button" class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-container text-sm font-semibold text-on-primary">1</button>
+      <button type="button" class="flex h-10 w-10 items-center justify-center rounded-lg text-sm text-text hover:bg-surface-container-low">2</button>
+      <button type="button" class="flex h-10 w-10 items-center justify-center rounded-lg text-sm text-text hover:bg-surface-container-low">3</button>
+      <button type="button" class="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-container-low text-text"><span class="material-symbols-outlined text-[18px]">chevron_right</span></button>
+    </div>
+  </div>
+
+</div>
+<script src="/static/js/sales_history.js"></script>
+{% endblock %}
