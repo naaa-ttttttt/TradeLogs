@@ -125,3 +125,90 @@ pub async fn new_sale_page() -> NewSalePage {
         balance_text: naira(total - 30000),
     }
 }
+
+// ---------- receipt ----------
+
+// the amount the customer paid on the mock sale
+const PAID_AMOUNT: u32 = 30000;
+
+// what the customer already owed before this sale
+const PREVIOUS_DEBT: u32 = 20000;
+
+// one line on the receipt
+pub struct ReceiptLine {
+    pub name: &'static str,
+    pub detail: &'static str,
+    pub qty: u32,
+    pub unit_price: u32,
+    pub is_service: bool,
+}
+
+impl ReceiptLine {
+    // the price of one unit in naira
+    pub fn price_text(&self) -> String {
+        naira(self.unit_price)
+    }
+
+    // quantity times unit price in naira
+    pub fn total_text(&self) -> String {
+        naira(self.unit_price * self.qty)
+    }
+}
+
+// the lines of the mock receipt
+fn receipt_lines() -> Vec<ReceiptLine> {
+    vec![
+        ReceiptLine { name: "Grand Pure Soya Oil (25L)", detail: "PRD-008", qty: 1, unit_price: 40000, is_service: false },
+        ReceiptLine { name: "Express Delivery (Mainland)", detail: "SRV-003", qty: 1, unit_price: 5000, is_service: true },
+    ]
+}
+
+// adds up every line on the receipt
+fn receipt_total(lines: &[ReceiptLine]) -> u32 {
+    lines.iter().map(|line| line.unit_price * line.qty).sum()
+}
+
+#[derive(Template)]
+#[template(path = "sales/receipt.html")]
+pub struct ReceiptPage {
+    pub active: &'static str,
+    pub receipt_no: &'static str,
+    pub date_text: &'static str,
+    pub cashier: &'static str,
+    pub customer: &'static str,
+    pub customer_phone: &'static str,
+    pub due_text: &'static str,
+    pub lines: Vec<ReceiptLine>,
+    pub total_text: String,
+    pub paid_text: String,
+    pub balance_text: String,
+    pub has_balance: bool,
+    pub previous_text: String,
+    pub owed_now_text: String,
+    pub whatsapp_link: &'static str,
+}
+
+// the receipt shown after a sale is completed
+pub async fn receipt_page() -> ReceiptPage {
+    let lines = receipt_lines();
+    let total = receipt_total(&lines);
+    let balance = total - PAID_AMOUNT;
+
+    ReceiptPage {
+        active: "sales",
+        receipt_no: "TL-000124",
+        date_text: "15 May 2025, 14:48",
+        cashier: "Chinedu Eze",
+        customer: "Ngozi Eze",
+        customer_phone: "+234 802 345 6789",
+        due_text: "29 May 2025",
+        lines,
+        total_text: naira(total),
+        paid_text: naira(PAID_AMOUNT),
+        balance_text: naira(balance),
+        has_balance: balance > 0,
+        previous_text: naira(PREVIOUS_DEBT),
+        owed_now_text: naira(PREVIOUS_DEBT + balance),
+        whatsapp_link: "https://wa.me/2348023456789?text=Hello%20Ngozi%2C%20here%20is%20your%20receipt%20TL-000124",
+    }
+}
