@@ -1,20 +1,5 @@
+use crate::domains::format::naira;
 use askama_axum::Template;
-
-// writes an amount in naira with thousand commas, for example 20000 becomes ₦20,000
-fn naira(amount: u32) -> String {
-    let digits = amount.to_string();
-    let mut grouped = String::new();
-
-    for (index, digit) in digits.chars().enumerate() {
-        let digits_left = digits.len() - index;
-        if index > 0 && digits_left % 3 == 0 {
-            grouped.push(',');
-        }
-        grouped.push(digit);
-    }
-
-    format!("₦{}", grouped) // no semicolon
-}
 
 // how far the selling price is above the cost, in percent
 fn markup_percent(price: u32, cost: u32) -> f64 {
@@ -22,9 +7,8 @@ fn markup_percent(price: u32, cost: u32) -> f64 {
         return 0.0;
     }
 
-    (price as f64 - cost as f64) * 100.0 / cost as f64 // no semicolon
+    (price as f64 - cost as f64) * 100.0 / cost as f64
 }
-
 // ---------- items ----------
 
 // one product or service, kind is product or service
@@ -45,22 +29,22 @@ pub struct ItemRow {
 impl ItemRow {
     // the selling price in naira
     pub fn price_text(&self) -> String {
-        naira(self.price) // no semicolon
+        naira(self.price)
     }
 
     // the cost price in naira
     pub fn cost_text(&self) -> String {
-        naira(self.cost) // no semicolon
+        naira(self.cost)
     }
 
     // the markup written for the table, for example +17.1% markup
     pub fn markup_text(&self) -> String {
-        format!("{:+.1}% markup", markup_percent(self.price, self.cost)) // no semicolon
+        format!("{:+.1}% markup", markup_percent(self.price, self.cost))
     }
 
     // true for goods that are counted on the shelf
     pub fn is_product(&self) -> bool {
-        self.kind == "product" // no semicolon
+        self.kind == "product"
     }
 
     // the stock state is in, low, out or service
@@ -75,17 +59,17 @@ impl ItemRow {
             return "low";
         }
 
-        "in" // no semicolon
+        "in"
     }
 
     // the stock written with its unit, for example 48 bags
     pub fn stock_text(&self) -> String {
-        format!("{} {}", self.stock, self.stock_unit) // no semicolon
+        format!("{} {}", self.stock, self.stock_unit)
     }
 
     // how full the little stock bar is, from 0 to 100
     pub fn fill_percent(&self) -> u32 {
-        (self.stock * 100 / 70).min(100) // no semicolon
+        (self.stock * 100 / 70).min(100)
     }
 }
 
@@ -104,7 +88,7 @@ fn item(
     stock: u32,
     stock_unit: &'static str,
 ) -> ItemRow {
-    ItemRow { name, code, kind, category, unit, price_note, icon, price, cost, stock, stock_unit } // no semicolon
+    ItemRow { name, code, kind, category, unit, price_note, icon, price, cost, stock, stock_unit }
 }
 
 // the mock items
@@ -117,7 +101,7 @@ fn build_items() -> Vec<ItemRow> {
     let delivery = item("Intra-State Delivery (Mainland)", "SRV-009", "service", "Logistics & Delivery", "per trip", "standard trip", "local_shipping", 7500, 4000, 0, "");
     let offloading = item("Bulk Offloading & Stacking", "SRV-015", "service", "Warehouse & Labour", "per ton", "per metric ton", "group_work", 15000, 9500, 0, "");
 
-    vec![rice, oil, semovita, sugar, forklift, delivery, offloading] // no semicolon
+    vec![rice, oil, semovita, sugar, forklift, delivery, offloading]
 }
 
 // ---------- categories ----------
@@ -139,7 +123,7 @@ impl CategoryCard {
             return "1 item".to_string();
         }
 
-        format!("{} items", self.count) // no semicolon
+        format!("{} items", self.count)
     }
 
     // the stock value for goods, or a note for services
@@ -148,7 +132,7 @@ impl CategoryCard {
             return format!("{} in stock", naira(self.stock_value));
         }
 
-        "Service rates".to_string() // no semicolon
+        "Service rates".to_string()
     }
 }
 
@@ -163,7 +147,7 @@ fn category(
     let in_category: Vec<&ItemRow> = items.iter().filter(|item| item.category == name).collect();
     let stock_value: u32 = in_category.iter().map(|item| item.stock * item.price).sum();
 
-    CategoryCard { name, scope, icon, description, count: in_category.len(), stock_value } // no semicolon
+    CategoryCard { name, scope, icon, description, count: in_category.len(), stock_value }
 }
 
 // the mock categories
@@ -175,34 +159,34 @@ fn build_categories(items: &[ItemRow]) -> Vec<CategoryCard> {
     let logistics = category("Logistics & Delivery", "services", "local_shipping", "Deliveries within the state, port runs, truck dispatch and urgent courier.", items);
     let labour = category("Warehouse & Labour", "services", "engineering", "Offloading, container loading, pallet wrapping and warehouse handling.", items);
 
-    vec![grains, oils, packaged, equipment, logistics, labour] // no semicolon
+    vec![grains, oils, packaged, equipment, logistics, labour]
 }
 
 // ---------- catalogue page ----------
 
 // counts the items in one stock state
 fn count_state(items: &[ItemRow], state: &str) -> usize {
-    items.iter().filter(|item| item.stock_state() == state).count() // no semicolon
+    items.iter().filter(|item| item.stock_state() == state).count()
 }
 
 // counts the items of one kind
 fn count_kind(items: &[ItemRow], kind: &str) -> usize {
-    items.iter().filter(|item| item.kind == kind).count() // no semicolon
+    items.iter().filter(|item| item.kind == kind).count()
 }
 
 // counts the categories with one scope
 fn count_scope(categories: &[CategoryCard], scope: &str) -> usize {
-    categories.iter().filter(|category| category.scope == scope).count() // no semicolon
+    categories.iter().filter(|category| category.scope == scope).count()
 }
 
 // what the stock on the shelves would sell for
 fn stock_value(items: &[ItemRow]) -> u32 {
-    items.iter().map(|item| item.stock * item.price).sum() // no semicolon
+    items.iter().map(|item| item.stock * item.price).sum()
 }
 
 // what the stock on the shelves cost
 fn stock_cost(items: &[ItemRow]) -> u32 {
-    items.iter().map(|item| item.stock * item.cost).sum() // no semicolon
+    items.iter().map(|item| item.stock * item.cost).sum()
 }
 
 // the profit share of the stock, for example 35.2% margin
@@ -213,7 +197,7 @@ fn margin_text(value: u32, cost: u32) -> String {
 
     let profit = value as f64 - cost as f64;
 
-    format!("{:.1}% margin", profit * 100.0 / value as f64) // no semicolon
+    format!("{:.1}% margin", profit * 100.0 / value as f64)
 }
 
 #[derive(Template)]
@@ -253,7 +237,7 @@ pub async fn catalogue_page() -> CataloguePage {
         margin: margin_text(value, cost),
         items,
         categories,
-    } // no semicolon
+    }
 }
 
 // ---------- add item ----------
@@ -278,7 +262,7 @@ pub async fn new_item_page() -> NewItemPage {
         next_product_code: "PRD-029",
         next_service_code: "SRV-018",
         categories,
-    } // no semicolon
+    }
 }
 
 // an item counts as low stock at this many units or fewer
