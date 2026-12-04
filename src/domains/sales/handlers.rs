@@ -234,7 +234,6 @@ pub struct SaleRow {
     pub date: &'static str,
     pub time: &'static str,
     pub customer: &'static str,
-    pub walk_in: bool,
     pub total: u32,
     pub paid: u32,
     pub status: &'static str,
@@ -306,11 +305,11 @@ impl SaleRow {
 // the mock sales shown in the history
 fn mock_sales() -> Vec<SaleRow> {
     vec![
-        SaleRow { number: "TL-000124", date: "15 May 2025", time: "14:48", customer: "Ngozi Eze", walk_in: false, total: 45000, paid: 30000, status: "part", staff: "Chinedu Eze", staff_initials: "CE", void_note: "" },
-        SaleRow { number: "TL-000123", date: "15 May 2025", time: "13:12", customer: "Musa Bello", walk_in: false, total: 72000, paid: 72000, status: "paid", staff: "Blessing Okon", staff_initials: "BO", void_note: "" },
-        SaleRow { number: "TL-000121", date: "15 May 2025", time: "11:05", customer: "Walk-in customer", walk_in: true, total: 14200, paid: 14200, status: "paid", staff: "Chinedu Eze", staff_initials: "CE", void_note: "" },
-        SaleRow { number: "TL-000120", date: "15 May 2025", time: "09:30", customer: "Ade Stores Wholesale", walk_in: false, total: 180000, paid: 0, status: "unpaid", staff: "Chinedu Eze", staff_initials: "CE", void_note: "" },
-        SaleRow { number: "TL-000119", date: "14 May 2025", time: "16:20", customer: "Emeka Okafor", walk_in: false, total: 55000, paid: 0, status: "void", staff: "Adaeze Obi", staff_initials: "AO", void_note: "Voided by Adaeze Obi: duplicate entry" },
+        SaleRow { number: "TL-000124", date: "15 May 2025", time: "14:48", customer: "Ngozi Eze", total: 45000, paid: 30000, status: "part", staff: "Chinedu Eze", staff_initials: "CE", void_note: "" },
+        SaleRow { number: "TL-000123", date: "15 May 2025", time: "13:12", customer: "Musa Bello", total: 72000, paid: 72000, status: "paid", staff: "Blessing Okon", staff_initials: "BO", void_note: "" },
+        SaleRow { number: "TL-000121", date: "15 May 2025", time: "11:05", customer: "Walk-in customer", total: 14200, paid: 14200, status: "paid", staff: "Chinedu Eze", staff_initials: "CE", void_note: "" },
+        SaleRow { number: "TL-000120", date: "15 May 2025", time: "09:30", customer: "Ade Stores Wholesale", total: 180000, paid: 0, status: "unpaid", staff: "Chinedu Eze", staff_initials: "CE", void_note: "" },
+        SaleRow { number: "TL-000119", date: "14 May 2025", time: "16:20", customer: "Emeka Okafor", total: 55000, paid: 0, status: "void", staff: "Adaeze Obi", staff_initials: "AO", void_note: "Voided by Adaeze Obi: duplicate entry" },
     ]
 }
 
