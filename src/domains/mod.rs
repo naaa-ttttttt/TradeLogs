@@ -7,6 +7,7 @@ pub mod dashboard;
 pub mod finance;
 pub mod format;
 pub mod modules;
+pub mod payroll;
 pub mod products;
 pub mod sales;
 pub mod settings;

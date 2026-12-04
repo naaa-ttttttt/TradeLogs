@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block title %}Payroll · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+    <div class="flex flex-col gap-1">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-1 text-xs text-text-muted">
+        <span>Operations</span>
+        <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+        <span class="font-semibold text-text">Payroll</span>
+      </nav>
+      <div class="mt-1 flex items-center gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[24px]">payments</span></div>
+        <div>
+          <h1 class="font-title text-2xl font-semibold text-text">Payroll</h1>
+          <p class="text-sm text-text-muted">Set pay arrangements, prepare a run, get it approved, then pay staff.</p>
+        </div>
+      </div>
+    </div>
+    <a href="/payroll/run" class="flex h-11 items-center justify-center gap-2 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary hover:bg-primary-dark">
+      <span class="material-symbols-outlined text-[20px]">add_circle</span>Create payroll run
+    </a>
+  </div>
+
+  <div id="change-notice" class="hidden items-center gap-3 rounded-xl bg-primary-soft p-4 text-sm text-primary-dark">
+    <span class="material-symbols-outlined text-[22px]">task_alt</span>
+    <p>The pay change for {{ change.name }} was sent to {{ change.approver }} for approval. It takes effect once approved.</p>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="flex flex-col justify-between rounded-xl bg-surface p-4 shadow-sm">
+      <div class="mb-2 flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-text-muted">Due now</span>
+        <span class="rounded-lg bg-accent-soft p-1.5 text-tertiary"><span class="material-symbols-outlined text-[18px]">pending_actions</span></span>
+      </div>
+      <div class="font-title text-2xl font-semibold text-text">{{ due_count }} staff</div>
+      <p class="mt-1 text-sm text-text-muted">{{ due_total_text }} to pay on {{ pay_date }}</p>
+    </div>
+    <div class="flex flex-col justify-between rounded-xl bg-surface p-4 shadow-sm">
+      <div class="mb-2 flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-text-muted">Next run</span>
+        <span class="rounded-lg bg-primary-soft p-1.5 text-primary-container"><span class="material-symbols-outlined text-[18px]">calendar_month</span></span>
+      </div>
+      <div class="font-title text-2xl font-semibold text-text">{{ pay_date }}</div>
+      <p class="mt-1 text-sm text-text-muted">Monthly run, {{ due_count }} staff</p>
+    </div>
+    <div class="flex flex-col justify-between rounded-xl bg-surface p-4 shadow-sm">
+      <div class="mb-2 flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-text-muted">Last run (April)</span>
+        <span class="rounded-lg bg-success/10 p-1.5 text-success"><span class="material-symbols-outlined text-[18px]">check_circle</span></span>
+      </div>
+      <div class="font-title text-2xl font-semibold text-text">{{ last_total_text }}</div>
+      <p class="mt-1 text-sm text-text-muted">5 staff paid on 30 Apr</p>
+    </div>
+    <div class="flex flex-col justify-between rounded-xl bg-surface p-4 shadow-sm">
+      <div class="mb-2 flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-text-muted">Awaiting approval</span>
+        <span class="rounded-lg bg-secondary-container p-1.5 text-on-secondary-container"><span class="material-symbols-outlined text-[18px]">lock_clock</span></span>
+      </div>
+      <div class="font-title text-2xl font-semibold text-text">{{ awaiting_count }} run</div>
+      <p class="mt-1 text-sm text-text-muted">PR-2025-05M, {{ due_total_text }}</p>
+    </div>
+  </div>
+
+  <div class="flex flex-col overflow-hidden rounded-xl bg-surface shadow-sm">
+    <div class="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex items-center gap-2">
+        <h2 class="font-title text-base font-semibold text-text">Staff due for payment</h2>
+        <span class="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-bold text-tertiary">{{ due_count }} due</span>
+      </div>
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-text-muted">search</span>
+          <input id="due-search" type="text" placeholder="Search staff" class="h-11 w-full rounded-lg bg-surface-container-low pl-9 pr-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container sm:w-56">
+        </div>
+        <div class="flex items-center gap-1 overflow-x-auto rounded-lg bg-surface-container-low p-1">
+          <button type="button" data-kind-filter="all" class="whitespace-nowrap rounded bg-surface px-3 py-2 text-sm font-semibold text-text shadow-sm">All ({{ due_count }})</button>
+          <button type="button" data-kind-filter="fixed" class="whitespace-nowrap rounded px-3 py-2 text-sm text-text-muted">Fixed ({{ count_fixed }})</button>
+          <button type="button" data-kind-filter="daily" class="whitespace-nowrap rounded px-3 py-2 text-sm text-text-muted">Daily ({{ count_daily }})</button>
+          <button type="button" data-kind-filter="commission" class="whitespace-nowrap rounded px-3 py-2 text-sm text-text-muted">With commission ({{ count_commission }})</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hidden overflow-x-auto md:block">
+      <table class="w-full text-left">
+        <thead>
+          <tr class="bg-surface-container-low text-xs uppercase tracking-wider text-text-muted">
+            <th class="w-12 px-4 py-3 text-center"><input id="due-select-all" type="checkbox" checked aria-label="Select all staff" class="h-4 w-4 accent-primary-container"></th>
+            <th class="px-4 py-3 font-semibold">Staff</th>
+            <th class="px-4 py-3 font-semibold">Arrangement</th>
+            <th class="px-4 py-3 font-semibold">Pay date</th>
+            <th class="px-4 py-3 text-right font-semibold">Estimated net pay</th>
+            <th class="px-4 py-3 font-semibold">Bank</th>
+            <th class="px-4 py-3 text-right font-semibold">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-surface-container text-sm">
+          {% for row in due %}
+          <tr data-due data-kind="{{ row.kind }}" class="hover:bg-surface-container-low/60">
+            <td class="px-4 py-4 text-center"><input type="checkbox" checked data-pay="{{ row.amount }}" aria-label="Select {{ row.name }}" class="h-4 w-4 accent-primary-container"></td>
+            <td class="px-4 py-4">
+              <div class="flex items-center gap-3">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary-container">{{ row.initials }}</div>
+                <div class="min-w-0">
+                  <p class="truncate font-semibold text-text">{{ row.name }}</p>
+                  <p class="truncate text-xs text-text-muted">{{ row.role }}</p>
+                </div>
+              </div>
+            </td>
+            <td class="px-4 py-4">
+              <span class="inline-flex rounded-full bg-surface-container px-2.5 py-0.5 text-xs font-medium text-text">{{ row.arrangement }}</span>
+              <p class="mt-1 text-xs text-text-muted">{{ row.schedule }}</p>
+            </td>
+            <td class="whitespace-nowrap px-4 py-4 text-text">{{ pay_date }}</td>
+            <td class="px-4 py-4 text-right">
+              <p class="font-title text-base font-semibold text-text">{{ row.amount_text() }}</p>
+              <p class="text-xs text-text-muted">{{ row.note }}</p>
+            </td>
+            <td class="px-4 py-4">
+              {% if row.has_bank() %}
+              <span class="flex items-center gap-1.5 text-text"><span class="material-symbols-outlined text-[18px] text-text-muted">account_balance</span>{{ row.bank }}</span>
+              {% else %}
+              <span class="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-warning"><span class="material-symbols-outlined text-[14px]">warning</span>Bank details missing</span>
+              {% endif %}
+            </td>
+            <td class="px-4 py-4 text-right">
+              <button type="button" data-arrangement-open class="h-10 rounded-lg bg-surface-container px-3 text-xs font-medium text-text hover:bg-surface-container-high">Pay arrangement</button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flex flex-col gap-3 p-4 md:hidden">
+      {% for row in due %}
+      <div data-due data-kind="{{ row.kind }}" class="flex flex-col gap-3 rounded-xl bg-surface-container-low p-4">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex min-w-0 items-center gap-3">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary-container">{{ row.initials }}</div>
+            <div class="min-w-0">
+              <p class="truncate text-sm font-semibold text-text">{{ row.name }}</p>
+              <p class="truncate text-xs text-text-muted">{{ row.role }} · {{ row.arrangement }}</p>
+            </div>
+          </div>
+          <span class="font-title text-base font-semibold text-text">{{ row.amount_text() }}</span>
+        </div>
+        <p class="text-xs text-text-muted">{{ row.note }}</p>
+        {% if row.has_bank() %}
+        <p class="flex items-center gap-1.5 text-sm text-text"><span class="material-symbols-outlined text-[18px] text-text-muted">account_balance</span>{{ row.bank }}</p>
+        {% else %}
+        <p class="inline-flex items-center gap-1 self-start rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-warning"><span class="material-symbols-outlined text-[14px]">warning</span>Bank details missing</p>
+        {% endif %}
+        <button type="button" data-arrangement-open class="flex h-11 items-center justify-center rounded-lg bg-surface text-sm font-medium text-text">Pay arrangement</button>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="flex flex-col gap-3 bg-surface-container-low px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <p class="flex items-center gap-2 text-sm text-text">
+        <span class="material-symbols-outlined text-[20px] text-primary-container">checklist</span>
+        <span id="due-selected" class="font-semibold">{{ due_count }} staff selected</span>
+        <span id="due-selected-total" class="text-text-muted">(Total {{ due_total_text }})</span>
+      </p>
+      <a href="/payroll/run" class="flex h-11 items-center justify-center gap-2 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary hover:bg-primary-dark"><span class="material-symbols-outlined text-[18px]">play_arrow</span>Start payroll run</a>
+    </div>
+  </div>
+
+  <div class="flex flex-col overflow-hidden rounded-xl bg-surface shadow-sm">
+    <div class="flex items-center gap-3 p-4">
+      <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary-container text-on-secondary-container"><span class="material-symbols-outlined text-[18px]">history</span></div>
+      <div>
+        <h2 class="font-title text-base font-semibold text-text">Payroll runs</h2>
+        <p class="text-sm text-text-muted">Every run, from draft to paid.</p>
+      </div>
+    </div>
+
+    <div class="hidden overflow-x-auto md:block">
+      <table class="w-full text-left">
+        <thead>
+          <tr class="bg-surface-container-low text-xs uppercase tracking-wider text-text-muted">
+            <th class="px-4 py-3 font-semibold">Run</th>
+            <th class="px-4 py-3 font-semibold">Date</th>
+            <th class="px-4 py-3 text-center font-semibold">Staff</th>
+            <th class="px-4 py-3 text-right font-semibold">Total</th>
+            <th class="px-4 py-3 font-semibold">Status</th>
+            <th class="px-4 py-3 font-semibold">Prepared by</th>
+            <th class="px-4 py-3 text-right font-semibold">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-surface-container text-sm">
+          {% for run in runs %}
+          <tr class="hover:bg-surface-container-low/60">
+            <td class="px-4 py-4">
+              <p class="font-semibold text-text">#{{ run.number }}</p>
+              <p class="text-xs text-text-muted">{{ run.name }}</p>
+            </td>
+            <td class="whitespace-nowrap px-4 py-4 text-text">{{ run.date }}</td>
+            <td class="px-4 py-4 text-center">
+              <p class="font-semibold text-text">{{ run.staff }}</p>
+              {% if run.has_failed() %}<p class="text-xs font-medium text-error">{{ run.failed }} failed</p>{% endif %}
+            </td>
+            <td class="px-4 py-4 text-right font-title text-base font-semibold text-text">{{ run.total_text() }}</td>
+            <td class="px-4 py-4"><span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold {{ run.chip_class() }}"><span class="h-1.5 w-1.5 rounded-full {{ run.dot_class() }}"></span>{{ run.status_label() }}</span></td>
+            <td class="px-4 py-4 text-text-muted">{{ run.by }}</td>
+            <td class="px-4 py-4 text-right"><a href="{{ run.action_href() }}" class="inline-flex h-10 items-center rounded-lg bg-surface-container px-3 text-xs font-medium text-text hover:bg-surface-container-high">{{ run.action_label() }}</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flex flex-col gap-3 p-4 md:hidden">
+      {% for run in runs %}
+      <div class="flex flex-col gap-3 rounded-xl bg-surface-container-low p-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-sm font-semibold text-text">#{{ run.number }}</p>
+            <p class="text-xs text-text-muted">{{ run.name }}</p>
+          </div>
+          <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold {{ run.chip_class() }}"><span class="h-1.5 w-1.5 rounded-full {{ run.dot_class() }}"></span>{{ run.status_label() }}</span>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-text-muted">{{ run.date }} · {{ run.staff }} staff{% if run.has_failed() %} · {{ run.failed }} failed{% endif %}</span>
+          <span class="font-title text-base font-semibold text-text">{{ run.total_text() }}</span>
+        </div>
+        <a href="{{ run.action_href() }}" class="flex h-11 items-center justify-center rounded-lg bg-surface text-sm font-medium text-text">{{ run.action_label() }}</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% include "payroll/arrangement_drawer.html" %}
+</div>
+<script src="/static/js/payroll.js"></script>
+{% endblock %}
