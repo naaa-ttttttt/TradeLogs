@@ -371,11 +371,6 @@ pub struct JobRole {
 }
 
 impl JobRole {
-    // the first letter of the role name
-    pub fn letter(&self) -> String {
-        self.name.chars().take(1).collect()
-    }
-
     pub fn staff_count(&self) -> usize {
         self.staff.len()
     }
