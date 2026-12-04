@@ -210,3 +210,190 @@ pub async fn finance_page() -> FinancePage {
         entry_total: 48,
     }
 }
+
+// ---------- expenses and other income ----------
+
+// one expense voucher, status is cleared, pending or reversed
+pub struct ExpenseRow {
+    pub voucher: &'static str,
+    pub by: &'static str,
+    pub date: &'static str,
+    pub time: &'static str,
+    pub category: &'static str,
+    pub category_tone: &'static str,
+    pub title: &'static str,
+    pub detail_icon: &'static str,
+    pub detail: &'static str,
+    pub method_icon: &'static str,
+    pub method: &'static str,
+    pub amount: u32,
+    pub status: &'static str,
+    pub reversal_note: &'static str,
+}
+
+impl ExpenseRow {
+    // the amount without a sign
+    pub fn plain_amount(&self) -> String {
+        naira(self.amount)
+    }
+
+    // money going out, so the amount has a minus sign
+    pub fn amount_text(&self) -> String {
+        format!("-{}", naira(self.amount))
+    }
+
+    pub fn category_class(&self) -> &'static str {
+        chip_classes(self.category_tone)
+    }
+
+    pub fn category_dot(&self) -> &'static str {
+        dot_class(self.category_tone)
+    }
+
+    pub fn status_label(&self) -> &'static str {
+        money_status_label(self.status)
+    }
+
+    pub fn status_class(&self) -> &'static str {
+        chip_classes(money_status_tone(self.status))
+    }
+
+    // only cleared vouchers can be reversed
+    pub fn is_cleared(&self) -> bool {
+        self.status == "cleared"
+    }
+
+    pub fn is_reversed(&self) -> bool {
+        self.status == "reversed"
+    }
+}
+
+// one entry of other income, money that does not come from selling
+pub struct IncomeRow {
+    pub reference: &'static str,
+    pub title: &'static str,
+    pub detail: &'static str,
+    pub date: &'static str,
+    pub amount: u32,
+    pub icon: &'static str,
+}
+
+impl IncomeRow {
+    pub fn amount_text(&self) -> String {
+        format!("+{}", naira(self.amount))
+    }
+}
+
+// one expense category with its colour
+pub struct CategoryRow {
+    pub name: &'static str,
+    pub tone: &'static str,
+}
+
+impl CategoryRow {
+    pub fn dot(&self) -> &'static str {
+        dot_class(self.tone)
+    }
+}
+
+// one rule on the categories and rules tab
+pub struct RuleRow {
+    pub title: &'static str,
+    pub note: &'static str,
+    pub value: &'static str,
+    pub strict: bool,
+}
+
+#[derive(Template)]
+#[template(path = "finance/expenses.html")]
+pub struct ExpensesPage {
+    pub active: &'static str,
+    pub period: &'static str,
+    pub total_expenses: String,
+    pub voucher_count: u32,
+    pub pending_count: u32,
+    pub cleared_count: u32,
+    pub reversed_count: u32,
+    pub income_total: String,
+    pub income_count: usize,
+    pub net_impact: String,
+    pub expenses: Vec<ExpenseRow>,
+    pub incomes: Vec<IncomeRow>,
+    pub categories: Vec<CategoryRow>,
+    pub income_sources: Vec<&'static str>,
+    pub accounts: Vec<AccountBalance>,
+    pub rules: Vec<RuleRow>,
+    pub next_voucher: &'static str,
+    pub recorded_by: &'static str,
+}
+
+// five recent expense vouchers
+fn build_expenses() -> Vec<ExpenseRow> {
+    let diesel = ExpenseRow { voucher: "EXP-094", by: "Chinedu E.", date: "30 Nov 2026", time: "11:20 AM", category: "Facility and diesel", category_tone: "warning", title: "Generator diesel, 30 litres at ₦1,150 a litre", detail_icon: "storefront", detail: "Supplier: Oando Yaba", method_icon: "point_of_sale", method: "Main cash till", amount: 34_500, status: "cleared", reversal_note: "" };
+    let transport = ExpenseRow { voucher: "EXP-093", by: "Adaeze O.", date: "29 Nov 2026", time: "04:15 PM", category: "Transport and logistics", category_tone: "primary", title: "Staff transport and dispatch fuel", detail_icon: "directions_bus", detail: "Logistics team daily dispatch", method_icon: "account_balance", method: "First Bank transfer", amount: 12_500, status: "cleared", reversal_note: "" };
+    let packaging = ExpenseRow { voucher: "EXP-092", by: "Chinedu E.", date: "28 Nov 2026", time: "09:40 AM", category: "Packaging and supplies", category_tone: "info", title: "Packaging: 500 carton boxes and tape", detail_icon: "inventory_2", detail: "Supplier: BoxCraft Nig Ltd", method_icon: "credit_card", method: "Moniepoint POS", amount: 85_000, status: "pending", reversal_note: "" };
+    let power = ExpenseRow { voucher: "EXP-091", by: "Adaeze O.", date: "27 Nov 2026", time: "02:00 PM", category: "Utilities and power", category_tone: "success", title: "Shop electricity token", detail_icon: "bolt", detail: "Prepaid meter, Yaba shop", method_icon: "payments", method: "Petty cash box", amount: 18_000, status: "cleared", reversal_note: "" };
+    let cleaning = ExpenseRow { voucher: "EXP-088", by: "Chinedu E.", date: "25 Nov 2026", time: "08:50 AM", category: "Sundry and other", category_tone: "neutral", title: "Cleaning detergent and mop packs", detail_icon: "history", detail: "", method_icon: "point_of_sale", method: "Main cash till", amount: 6_800, status: "reversed", reversal_note: "Reversed by Adaeze Obi. Reason: duplicate voucher entry." };
+
+    vec![diesel, transport, packaging, power, cleaning]
+}
+
+// the other income entries for the period
+fn build_incomes() -> Vec<IncomeRow> {
+    let storage = IncomeRow { reference: "INC-014", title: "Storage space fee", detail: "Payer: Bisi Bakes. Paid into First Bank Business.", date: "14 Nov 2026", amount: 25_000, icon: "warehouse" };
+    let cartons = IncomeRow { reference: "INC-013", title: "Empty cartons and paper sold", detail: "Buyer: Shomolu Recyclers. Paid into the main cash till.", date: "11 Nov 2026", amount: 15_000, icon: "recycling" };
+    let delivery = IncomeRow { reference: "INC-012", title: "Delivery charge recovered", detail: "Courier refund. Paid into Moniepoint POS.", date: "8 Nov 2026", amount: 55_000, icon: "local_shipping" };
+
+    vec![storage, cartons, delivery]
+}
+
+// the expense categories
+fn build_categories() -> Vec<CategoryRow> {
+    let diesel = CategoryRow { name: "Facility and diesel", tone: "warning" };
+    let power = CategoryRow { name: "Utilities and power", tone: "success" };
+    let transport = CategoryRow { name: "Transport and logistics", tone: "primary" };
+    let packaging = CategoryRow { name: "Packaging and supplies", tone: "info" };
+    let rent = CategoryRow { name: "Rent and storage", tone: "neutral" };
+    let sundry = CategoryRow { name: "Sundry and other", tone: "neutral" };
+
+    vec![diesel, power, transport, packaging, rent, sundry]
+}
+
+// sample rules for the rules tab, the real limits are still an open question in the PRD
+fn build_rules() -> Vec<RuleRow> {
+    let petty = RuleRow { title: "Petty cash daily limit", note: "Vouchers below this can be paid by a cashier without a manager PIN.", value: "₦20,000", strict: false };
+    let dual = RuleRow { title: "Second approval limit", note: "Vouchers above this need the Owner or a manager to confirm with a PIN.", value: "Above ₦50,000", strict: false };
+    let reversal = RuleRow { title: "Reversals", note: "Every reversal needs a manager PIN and a written reason.", value: "Strict", strict: true };
+
+    vec![petty, dual, reversal]
+}
+
+// shows expenses and other income
+pub async fn expenses_page() -> ExpensesPage {
+    let incomes = build_incomes();
+    let income_total: u32 = incomes.iter().map(|income| income.amount).sum();
+    let income_count = incomes.len();
+    let sign = if income_total > EXPENSES { "+" } else { "-" };
+    let net_impact = format!("{}{}", sign, naira(EXPENSES.abs_diff(income_total)));
+
+    ExpensesPage {
+        active: "finance",
+        period: "November 2026",
+        total_expenses: naira(EXPENSES),
+        voucher_count: 14,
+        pending_count: 2,
+        cleared_count: 11,
+        reversed_count: 1,
+        income_total: naira(income_total),
+        income_count,
+        net_impact,
+        expenses: build_expenses(),
+        incomes,
+        categories: build_categories(),
+        income_sources: vec!["Storage or space rent", "Scrap and carton sales", "Delivery charge recovered", "Supplier rebate", "Bank interest", "Other income"],
+        accounts: build_accounts(),
+        rules: build_rules(),
+        next_voucher: "EXP-095",
+        recorded_by: "Adaeze Obi (Owner)",
+    }
+}

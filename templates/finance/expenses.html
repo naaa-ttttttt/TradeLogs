@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Expenses and other income · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+    <div>
+      <div class="mb-1 flex items-center gap-1 text-xs text-text-muted"><a class="hover:text-primary" href="/finance">Finance</a><span class="material-symbols-outlined text-[14px]">chevron_right</span><span class="font-semibold text-primary">Expenses and other income</span></div>
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[24px]">payments</span></div>
+        <div>
+          <h1 class="font-title text-2xl font-semibold text-text">Expenses and other income</h1>
+          <p class="text-sm text-text-muted">Money paid out for running the business, and money received that is not from selling.</p>
+        </div>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button class="flex h-11 items-center gap-1 rounded-lg bg-surface px-4 text-sm font-semibold text-success shadow-sm hover:bg-surface-container" data-open="income-modal" type="button"><span class="material-symbols-outlined text-[18px]">add_circle</span> Record other income</button>
+      <button class="flex h-11 items-center gap-1 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-dark" data-open="expense-drawer" type="button"><span class="material-symbols-outlined text-[20px]">add</span> Add expense</button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs uppercase tracking-wider text-text-muted">Expenses · {{ period }}</span><div class="mt-1 font-title text-3xl font-semibold text-error">{{ total_expenses }}</div><span class="text-xs text-text-muted">{{ voucher_count }} vouchers · {{ pending_count }} awaiting approval</span></div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs uppercase tracking-wider text-text-muted">Other income · {{ period }}</span><div class="mt-1 font-title text-3xl font-semibold text-success">{{ income_total }}</div><span class="text-xs text-text-muted">{{ income_count }} entries that are not sales</span></div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm"><span class="text-xs uppercase tracking-wider text-text-muted">Other income minus expenses</span><div class="mt-1 font-title text-3xl font-semibold text-text">{{ net_impact }}</div><span class="text-xs text-text-muted">Does not include sales or cost of goods sold</span></div>
+  </div>
+
+  <div class="rounded-xl bg-surface shadow-sm">
+    <div class="flex flex-col justify-between gap-2 rounded-t-xl bg-surface-container-low px-4 pt-2 sm:flex-row sm:items-end">
+      <div class="flex items-center gap-1 overflow-x-auto" role="tablist">
+        <button aria-selected="true" class="flex h-11 shrink-0 items-center gap-1 border-b-2 border-transparent px-3 font-title text-sm font-semibold text-text-muted hover:text-text aria-selected:border-primary-container aria-selected:text-primary" data-tab="expenses" role="tab" type="button">Expenses <span class="rounded-full bg-primary-soft px-2 py-0.5 text-xs text-primary">{{ voucher_count }}</span></button>
+        <button aria-selected="false" class="flex h-11 shrink-0 items-center gap-1 border-b-2 border-transparent px-3 font-title text-sm font-semibold text-text-muted hover:text-text aria-selected:border-primary-container aria-selected:text-primary" data-tab="income" role="tab" type="button">Other income <span class="rounded-full bg-surface-container px-2 py-0.5 text-xs text-text-muted">{{ income_count }}</span></button>
+        <button aria-selected="false" class="flex h-11 shrink-0 items-center gap-1 border-b-2 border-transparent px-3 font-title text-sm font-semibold text-text-muted hover:text-text aria-selected:border-primary-container aria-selected:text-primary" data-tab="rules" role="tab" type="button">Categories and rules <span class="material-symbols-outlined text-[16px]">tune</span></button>
+      </div>
+      <button class="mb-2 flex h-11 items-center gap-1 self-start rounded-lg bg-surface px-3 text-sm font-semibold text-text shadow-sm hover:bg-surface-container sm:self-auto" type="button"><span class="material-symbols-outlined text-[18px] text-text-muted">download</span> Export ledger</button>
+    </div>
+
+    <div class="p-4" data-tab-panel="expenses">
+      <div class="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex flex-1 flex-wrap items-center gap-2">
+          <div class="relative min-w-[220px] max-w-md flex-1">
+            <span class="material-symbols-outlined absolute left-3 top-3 text-[20px] text-text-muted">search</span>
+            <input aria-label="Search expenses" class="h-11 w-full rounded-lg bg-surface-container-low pl-10 pr-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="expense-search" placeholder="Search description, supplier or voucher" type="text">
+          </div>
+          <select aria-label="Category" class="h-11 rounded-lg bg-surface-container-low px-3 text-sm font-medium text-text outline-none focus:ring-2 focus:ring-primary-container" id="expense-category"><option value="">All categories</option>{% for category in categories %}<option value="{{ category.name }}">{{ category.name }}</option>{% endfor %}</select>
+          <button class="flex h-11 items-center gap-1 rounded-lg bg-surface-container-low px-3 text-sm text-text hover:bg-surface-container" type="button"><span class="material-symbols-outlined text-[18px] text-text-muted">calendar_today</span> 1 Nov to 30 Nov 2026</button>
+        </div>
+        <div class="flex items-center gap-1 overflow-x-auto">
+          <button aria-pressed="true" class="h-11 shrink-0 rounded-full bg-surface-container px-4 text-sm font-medium text-text hover:bg-surface-container-high aria-pressed:bg-primary-container aria-pressed:text-on-primary" data-status-filter="all" type="button">All ({{ voucher_count }})</button>
+          <button aria-pressed="false" class="h-11 shrink-0 rounded-full bg-surface-container px-4 text-sm font-medium text-text hover:bg-surface-container-high aria-pressed:bg-primary-container aria-pressed:text-on-primary" data-status-filter="cleared" type="button">Cleared ({{ cleared_count }})</button>
+          <button aria-pressed="false" class="h-11 shrink-0 rounded-full bg-surface-container px-4 text-sm font-medium text-text hover:bg-surface-container-high aria-pressed:bg-primary-container aria-pressed:text-on-primary" data-status-filter="pending" type="button">Pending ({{ pending_count }})</button>
+          <button aria-pressed="false" class="h-11 shrink-0 rounded-full bg-surface-container px-4 text-sm font-medium text-text hover:bg-surface-container-high aria-pressed:bg-primary-container aria-pressed:text-on-primary" data-status-filter="reversed" type="button">Reversed ({{ reversed_count }})</button>
+        </div>
+      </div>
+
+      <div class="hidden overflow-x-auto rounded-lg md:block">
+        <table class="w-full min-w-[960px] border-collapse text-left text-sm">
+          <thead>
+            <tr class="bg-surface-container-low text-xs uppercase tracking-wider text-text-muted">
+              <th class="px-4 py-3">Date and time</th><th class="px-4 py-3">Voucher</th><th class="px-4 py-3">Category</th><th class="px-4 py-3">Description</th><th class="px-4 py-3">Paid from</th><th class="px-4 py-3 text-right">Amount</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="text-text">
+            {% for expense in expenses %}
+            <tr class="{% if expense.is_reversed() %}bg-surface-container-low/60 text-text-muted{% else %}hover:bg-surface-container-low/70{% endif %}" data-category="{{ expense.category }}" data-expense-row data-status="{{ expense.status }}">
+              <td class="whitespace-nowrap px-4 py-3"><span class="block font-medium">{{ expense.date }}</span><span class="text-xs text-text-muted">{{ expense.time }}</span></td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="font-mono font-semibold {% if expense.is_reversed() %}line-through{% else %}text-primary{% endif %}">#{{ expense.voucher }}</span><span class="block text-[11px] text-text-muted">By: {{ expense.by }}</span></td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold {{ expense.category_class()|safe }}"><span class="h-1.5 w-1.5 rounded-full {{ expense.category_dot()|safe }}"></span> {{ expense.category }}</span></td>
+              <td class="px-4 py-3">
+                <span class="block font-medium {% if expense.is_reversed() %}line-through{% endif %}">{{ expense.title }}</span>
+                {% if expense.detail != "" %}<span class="mt-0.5 flex items-center gap-1 text-xs text-text-muted"><span class="material-symbols-outlined text-[14px]">{{ expense.detail_icon }}</span> {{ expense.detail }}</span>{% endif %}
+                {% if expense.reversal_note != "" %}<span class="mt-1 flex max-w-fit items-center gap-1 rounded bg-error-container px-1.5 py-0.5 text-xs text-on-error-container"><span class="material-symbols-outlined text-[14px]">history</span> {{ expense.reversal_note }}</span>{% endif %}
+              </td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-text-muted">{{ expense.method_icon }}</span> {{ expense.method }}</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-right font-semibold {% if expense.is_reversed() %}line-through{% else %}text-error{% endif %}">{{ expense.amount_text() }}</td>
+              <td class="px-4 py-3"><span class="inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold {{ expense.status_class()|safe }}">{{ expense.status_label() }}</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-right">
+                <button aria-label="View voucher {{ expense.voucher }}" class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-text-muted hover:bg-surface-container hover:text-text" type="button"><span class="material-symbols-outlined text-[18px]">{% if expense.is_reversed() %}policy{% else %}receipt_long{% endif %}</span></button>
+                {% if expense.is_cleared() %}<button class="h-11 rounded-lg px-3 text-xs font-semibold text-error hover:bg-error-container" data-amount="{{ expense.plain_amount() }}" data-reverse data-voucher="{{ expense.voucher }}" type="button">Reverse</button>{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-col gap-3 md:hidden">
+        {% for expense in expenses %}
+        <div class="flex flex-col gap-2 rounded-xl bg-surface-container-low p-4" data-category="{{ expense.category }}" data-expense-row data-status="{{ expense.status }}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0"><span class="block font-semibold text-text {% if expense.is_reversed() %}line-through{% endif %}">{{ expense.title }}</span><span class="text-xs text-text-muted">{{ expense.date }} · #{{ expense.voucher }}</span></div>
+            <span class="shrink-0 font-title font-semibold {% if expense.is_reversed() %}text-text-muted line-through{% else %}text-error{% endif %}">{{ expense.amount_text() }}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold {{ expense.category_class()|safe }}"><span class="h-1.5 w-1.5 rounded-full {{ expense.category_dot()|safe }}"></span> {{ expense.category }}</span>
+            <span class="inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold {{ expense.status_class()|safe }}">{{ expense.status_label() }}</span>
+            <span class="text-xs text-text-muted">{{ expense.method }}</span>
+          </div>
+          {% if expense.reversal_note != "" %}<span class="rounded bg-error-container px-2 py-1 text-xs text-on-error-container">{{ expense.reversal_note }}</span>{% endif %}
+          {% if expense.is_cleared() %}<button class="min-h-[44px] rounded-lg bg-surface text-sm font-semibold text-error" data-amount="{{ expense.plain_amount() }}" data-reverse data-voucher="{{ expense.voucher }}" type="button">Reverse</button>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+
+      <p class="hidden p-6 text-center text-sm text-text-muted" id="expense-empty">No expenses match your search.</p>
+
+      <div class="mt-4 flex flex-col items-center justify-between gap-3 text-sm text-text-muted sm:flex-row">
+        <span>Showing 1 to {{ expenses.len() }} of {{ voucher_count }} entries</span>
+        <div class="flex items-center gap-1">
+          <button class="h-11 rounded-lg bg-surface-container px-3 text-text-muted disabled:opacity-50" disabled type="button">Previous</button>
+          <button class="h-11 w-11 rounded-lg bg-primary-container font-semibold text-on-primary" type="button">1</button>
+          <button class="h-11 w-11 rounded-lg bg-surface-container text-text hover:bg-surface-container-high" type="button">2</button>
+          <button class="h-11 w-11 rounded-lg bg-surface-container text-text hover:bg-surface-container-high" type="button">3</button>
+          <button class="h-11 rounded-lg bg-surface-container px-3 text-text hover:bg-surface-container-high" type="button">Next</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hidden p-4" data-tab-panel="income">
+      <div class="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        <form class="flex flex-col gap-4 rounded-xl bg-surface-container-low p-4 xl:col-span-5" data-prototype-form>
+          <div class="flex items-center justify-between"><div class="flex items-center gap-1"><span class="material-symbols-outlined text-[22px] text-success">savings</span><h2 class="font-title text-base font-semibold text-text">Quick record other income</h2></div><span class="text-xs text-text-muted">Not from sales</span></div>
+          <div><label class="mb-1 block text-xs font-medium text-text" for="income-source">Source</label><select class="h-11 w-full rounded-lg bg-surface px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="income-source">{% for source in income_sources %}<option>{{ source }}</option>{% endfor %}</select></div>
+          <div><label class="mb-1 block text-xs font-medium text-text" for="income-amount">Amount received (₦)</label><input class="h-11 w-full rounded-lg bg-surface px-3 font-title text-base font-semibold text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="income-amount" inputmode="numeric" placeholder="25,000" type="text"></div>
+          <div><label class="mb-1 block text-xs font-medium text-text" for="income-account">Paid into</label><select class="h-11 w-full rounded-lg bg-surface px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container" id="income-account">{% for account in accounts %}<option>{{ account.name }}</option>{% endfor %}</select></div>
+          <div><label class="mb-1 block text-xs font-medium text-text" for="income-note">Description and payer</label><textarea class="w-full resize-none rounded-lg bg-surface p-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container" id="income-note" placeholder="For example: storage fee from Bisi Bakes" rows="3"></textarea></div>
+          <button class="flex h-11 w-full items-center justify-center gap-1 rounded-lg bg-success text-sm font-semibold text-on-primary shadow-sm hover:bg-success/90" type="submit"><span class="material-symbols-outlined text-[18px]">check</span> Save income</button>
+        </form>
+
+        <div class="rounded-xl bg-surface p-4 shadow-sm xl:col-span-7">
+          <div class="mb-4 flex items-center justify-between gap-2">
+            <div><h3 class="font-title text-base font-semibold text-text">Recorded other income</h3><p class="text-sm text-text-muted">{{ income_count }} entries in {{ period }}</p></div>
+            <span class="rounded-full bg-success/10 px-2.5 py-1 text-xs font-semibold text-success">Total: {{ income_total }}</span>
+          </div>
+          <div class="flex flex-col gap-2">
+            {% for income in incomes %}
+            <div class="flex items-center justify-between gap-3 rounded-lg bg-surface-container-low p-3">
+              <div class="flex items-start gap-3">
+                <div class="rounded-lg bg-success/10 p-2 text-success"><span class="material-symbols-outlined text-[20px]">{{ income.icon }}</span></div>
+                <div><span class="block text-sm font-semibold text-text">{{ income.title }}</span><span class="block text-xs text-text-muted">{{ income.detail }}</span><span class="text-[11px] text-text-muted">{{ income.date }} · #{{ income.reference }}</span></div>
+              </div>
+              <div class="shrink-0 text-right"><span class="block font-title font-semibold text-success">{{ income.amount_text() }}</span><span class="text-[11px] text-text-muted">Cleared</span></div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hidden p-4" data-tab-panel="rules">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="rounded-xl bg-surface-container-low p-4">
+          <h3 class="font-title text-base font-semibold text-text">Expense limits</h3>
+          <p class="mb-3 text-sm text-text-muted">Sample limits for money paid out. The real limits are still to be decided.</p>
+          <div class="flex flex-col gap-2">
+            {% for rule in rules %}
+            <div class="flex items-center justify-between gap-3 rounded-lg bg-surface p-3">
+              <div><span class="block text-sm font-semibold text-text">{{ rule.title }}</span><span class="text-xs text-text-muted">{{ rule.note }}</span></div>
+              {% if rule.strict %}<span class="shrink-0 rounded bg-accent-soft px-2 py-0.5 text-xs font-bold text-on-tertiary-fixed">{{ rule.value }}</span>{% else %}<span class="shrink-0 text-sm font-semibold text-text">{{ rule.value }}</span>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="rounded-xl bg-surface-container-low p-4">
+          <div class="mb-3 flex items-center justify-between gap-2"><h3 class="font-title text-base font-semibold text-text">Expense categories</h3><button class="h-11 rounded-lg bg-primary-soft px-3 text-xs font-semibold text-primary hover:bg-surface-container" type="button">Add category</button></div>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {% for category in categories %}
+            <div class="flex items-center justify-between gap-2 rounded-lg bg-surface p-3"><span class="text-sm font-medium text-text">{{ category.name }}</span><span class="h-3 w-3 shrink-0 rounded-full {{ category.dot()|safe }}"></span></div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% include "finance/expense_drawer.html" %}
+{% include "finance/reversal_modal.html" %}
+{% include "finance/income_modal.html" %}
+<script src="/static/js/expenses.js" defer></script>
+{% endblock %}
