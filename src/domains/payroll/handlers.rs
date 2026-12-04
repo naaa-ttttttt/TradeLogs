@@ -259,3 +259,144 @@ pub async fn payroll_page() -> PayrollPage {
         runs,
     }
 }
+
+// ---------- run preparation ----------
+
+// one staff line in the run being prepared, kind is fixed, daily or commission
+pub struct RunLine {
+    pub name: &'static str,
+    pub initials: &'static str,
+    pub role: &'static str,
+    pub arrangement: &'static str,
+    pub kind: &'static str,
+    pub amount: u32,
+    pub days: u32,
+    pub commission: u32,
+    pub deductions: u32,
+    pub bank: &'static str,
+}
+
+impl RunLine {
+    // true when the pay is a rate per day
+    pub fn is_daily(&self) -> bool {
+        self.kind == "daily"
+    }
+
+    // true when the commission box is open for this person
+    pub fn takes_commission(&self) -> bool {
+        self.kind == "commission"
+    }
+
+    // true when the staff record has bank details
+    pub fn has_bank(&self) -> bool {
+        !self.bank.is_empty()
+    }
+
+    // the pay before commission and deductions
+    pub fn line_pay(&self) -> u32 {
+        if self.is_daily() {
+            return self.amount * self.days;
+        }
+        self.amount
+    }
+
+    // the pay before commission and deductions, in naira
+    pub fn line_text(&self) -> String {
+        naira(self.line_pay())
+    }
+
+    // the base amount or day rate, in naira
+    pub fn rate_text(&self) -> String {
+        if self.is_daily() {
+            return format!("{} per day", naira(self.amount));
+        }
+        format!("{} per month", naira(self.amount))
+    }
+
+    // what the person takes home after commission and deductions
+    pub fn net(&self) -> u32 {
+        (self.line_pay() + self.commission).saturating_sub(self.deductions)
+    }
+
+    // the net pay in naira
+    pub fn net_text(&self) -> String {
+        naira(self.net())
+    }
+}
+
+// adds up the pay of every line before commission and deductions
+fn total_line_pay(lines: &[RunLine]) -> u32 {
+    lines.iter().map(|line| line.line_pay()).sum()
+}
+
+// adds up the commission of every line
+fn total_commission(lines: &[RunLine]) -> u32 {
+    lines.iter().map(|line| line.commission).sum()
+}
+
+// adds up the deductions of every line
+fn total_deductions(lines: &[RunLine]) -> u32 {
+    lines.iter().map(|line| line.deductions).sum()
+}
+
+// adds up the net pay of every line
+fn total_net(lines: &[RunLine]) -> u32 {
+    lines.iter().map(|line| line.net()).sum()
+}
+
+// counts the lines with no bank details
+fn count_missing_bank(lines: &[RunLine]) -> usize {
+    lines.iter().filter(|line| !line.has_bank()).count()
+}
+
+// the mock lines of the May run
+fn mock_lines() -> Vec<RunLine> {
+    vec![
+        RunLine { name: "Chinedu Eze", initials: "CE", role: "Cashier", arrangement: "Fixed monthly", kind: "fixed", amount: 100000, days: 0, commission: 0, deductions: 8000, bank: "Kuda ••••4819" },
+        RunLine { name: "Blessing Okon", initials: "BO", role: "Sales lead", arrangement: "Fixed + commission", kind: "commission", amount: 80000, days: 0, commission: 65000, deductions: 5000, bank: "Access ••••1024" },
+        RunLine { name: "Sunday Alabi", initials: "SA", role: "Gateman", arrangement: "Daily rate", kind: "daily", amount: 3500, days: 26, commission: 0, deductions: 0, bank: "" },
+        RunLine { name: "Emeka Nwosu", initials: "EN", role: "Warehouse officer", arrangement: "Daily rate", kind: "daily", amount: 4000, days: 24, commission: 0, deductions: 10000, bank: "GTBank ••••3301" },
+        RunLine { name: "Fatima Abubakar", initials: "FA", role: "Manager", arrangement: "Fixed monthly", kind: "fixed", amount: 220000, days: 0, commission: 0, deductions: 18000, bank: "Zenith ••••7712" },
+    ]
+}
+
+#[derive(Template)]
+#[template(path = "payroll/run.html")]
+pub struct RunPage {
+    pub active: &'static str,
+    pub number: &'static str,
+    pub name: &'static str,
+    pub period_text: &'static str,
+    pub pay_date: &'static str,
+    pub preparer: &'static str,
+    pub approver: &'static str,
+    pub lines: Vec<RunLine>,
+    pub line_count: usize,
+    pub base_text: String,
+    pub commission_text: String,
+    pub deductions_text: String,
+    pub net_text: String,
+    pub missing_bank: usize,
+}
+
+// the page where a payroll run is prepared before it goes for approval
+pub async fn run_page() -> RunPage {
+    let lines = mock_lines();
+
+    RunPage {
+        active: "payroll",
+        number: "PR-2025-05M",
+        name: "May 2025 payroll",
+        period_text: "1 May to 31 May 2025",
+        pay_date: PAY_DATE,
+        preparer: "Fatima Abubakar",
+        approver: "Adaeze Obi (Owner)",
+        line_count: lines.len(),
+        base_text: naira(total_line_pay(&lines)),
+        commission_text: naira(total_commission(&lines)),
+        deductions_text: naira(total_deductions(&lines)),
+        net_text: naira(total_net(&lines)),
+        missing_bank: count_missing_bank(&lines),
+        lines,
+    }
+}

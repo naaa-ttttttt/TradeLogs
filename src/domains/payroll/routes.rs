@@ -6,4 +6,5 @@ use super::handlers;
 pub fn routes() -> Router {
     Router::new()
         .route("/payroll", get(handlers::payroll_page))
+        .route("/payroll/run", get(handlers::run_page))
 }

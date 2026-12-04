@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Prepare payroll run · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+    <div class="flex flex-col gap-1">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-1 text-xs text-text-muted">
+        <a class="hover:text-primary-container" href="/payroll">Payroll</a>
+        <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+        <span class="font-semibold text-text">{{ name }} (#{{ number }})</span>
+      </nav>
+      <div class="mt-1 flex items-center gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[24px]">payments</span></div>
+        <div>
+          <h1 class="font-title text-2xl font-semibold text-text">Prepare payroll run</h1>
+          <p class="text-sm text-text-muted">Check each line, enter days, commission and deductions, then send the run for approval.</p>
+        </div>
+      </div>
+    </div>
+    <a href="/payroll" class="flex h-11 items-center justify-center gap-2 rounded-lg bg-surface px-4 text-sm font-semibold text-text shadow-sm hover:bg-surface-container"><span class="material-symbols-outlined text-[18px]">arrow_back</span>Back to payroll</a>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="inline-flex items-center gap-2 rounded-full bg-surface-container px-3 py-1.5 text-xs font-semibold text-text"><span class="h-2 w-2 rounded-full bg-accent"></span>Draft #{{ number }}</span>
+    <span class="inline-flex items-center gap-1.5 rounded-full bg-surface-container px-3 py-1.5 text-xs text-text"><span class="material-symbols-outlined text-[14px] text-text-muted">calendar_today</span>Pay period: {{ period_text }}</span>
+    <span class="inline-flex items-center gap-1.5 rounded-full bg-surface-container px-3 py-1.5 text-xs text-text"><span class="material-symbols-outlined text-[14px] text-text-muted">event</span>Pay date: {{ pay_date }}</span>
+    <span class="inline-flex items-center gap-1.5 rounded-full bg-surface-container px-3 py-1.5 text-xs text-text"><span class="material-symbols-outlined text-[14px] text-text-muted">badge</span>Prepared by {{ preparer }}</span>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+    {% if missing_bank > 0 %}
+    <div class="flex items-start gap-3 rounded-xl bg-accent-soft p-4 lg:col-span-7">
+      <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-text"><span class="material-symbols-outlined text-[20px]">warning</span></div>
+      <div>
+        <h2 class="font-title text-base font-semibold text-text">Bank details are missing</h2>
+        <p class="mt-1 text-sm text-text">Bank details are missing for {{ missing_bank }} of {{ line_count }} staff. Their pay cannot be sent until a bank account is added on the staff record.</p>
+        <a href="/staff" class="mt-2 inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-primary-dark hover:underline">Open staff records<span class="material-symbols-outlined text-[14px]">arrow_forward</span></a>
+      </div>
+    </div>
+    {% endif %}
+    <div class="flex items-start gap-3 rounded-xl bg-surface p-4 shadow-sm {% if missing_bank > 0 %}lg:col-span-5{% else %}lg:col-span-12{% endif %}">
+      <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[20px]">info</span></div>
+      <div>
+        <h2 class="font-title text-base font-semibold text-text">How the numbers work</h2>
+        <p class="mt-1 text-sm text-text-muted">Deductions are entered by hand. No tax or pension is worked out for you. Days and commission are typed in for each run.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div class="rounded-xl bg-surface p-4 shadow-sm">
+      <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">Pay before extras</p>
+      <p data-total="base" class="mt-1 font-title text-xl font-semibold text-text">{{ base_text }}</p>
+    </div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm">
+      <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">Commission</p>
+      <p data-total="commission" class="mt-1 font-title text-xl font-semibold text-success">{{ commission_text }}</p>
+    </div>
+    <div class="rounded-xl bg-surface p-4 shadow-sm">
+      <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">Deductions</p>
+      <p data-total="deductions" class="mt-1 font-title text-xl font-semibold text-error">{{ deductions_text }}</p>
+    </div>
+    <div class="rounded-xl bg-primary-container p-4 text-on-primary shadow-md">
+      <p class="text-xs font-semibold uppercase tracking-wider opacity-90">Net to pay</p>
+      <p data-total="net" class="mt-1 font-title text-xl font-semibold">{{ net_text }}</p>
+    </div>
+  </div>
+
+  <div class="overflow-hidden rounded-xl bg-surface shadow-sm">
+    <div class="flex items-center justify-between p-4">
+      <h2 class="font-title text-base font-semibold text-text">Staff in this run</h2>
+      <span class="text-sm text-text-muted">{{ line_count }} staff</span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <div class="md:min-w-[980px]">
+
+        <div class="hidden bg-surface-container-low px-4 py-3 text-xs font-semibold uppercase tracking-wider text-text-muted md:grid md:grid-cols-[2fr_1.4fr_1.3fr_1fr_1.3fr_1.3fr_1.3fr] md:gap-4">
+          <span>Staff</span>
+          <span>Arrangement</span>
+          <span>Pay</span>
+          <span>Days worked</span>
+          <span>Commission</span>
+          <span>Deductions</span>
+          <span class="text-right">Net pay</span>
+        </div>
+
+        <div class="divide-y divide-surface-container">
+          {% for row in lines %}
+          <div data-run-row data-kind="{{ row.kind }}" data-amount="{{ row.amount }}" class="flex flex-col gap-3 p-4 md:grid md:grid-cols-[2fr_1.4fr_1.3fr_1fr_1.3fr_1.3fr_1.3fr] md:items-center md:gap-4 {% if !row.has_bank() %}bg-accent-soft/30{% endif %}">
+
+            <div class="flex items-center gap-3">
+              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary-container">{{ row.initials }}</div>
+              <div class="min-w-0">
+                <p class="truncate text-sm font-semibold text-text">{{ row.name }}</p>
+                <p class="truncate text-xs text-text-muted">{{ row.role }}</p>
+                {% if row.has_bank() %}
+                <p class="mt-0.5 flex items-center gap-1 text-xs text-text-muted"><span class="material-symbols-outlined text-[14px]">account_balance</span>{{ row.bank }}</p>
+                {% else %}
+                <p class="mt-0.5 inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-warning"><span class="material-symbols-outlined text-[14px]">warning</span>No bank details</p>
+                {% endif %}
+              </div>
+            </div>
+
+            <div>
+              <span class="inline-flex rounded-full bg-surface-container px-2.5 py-0.5 text-xs font-medium text-text">{{ row.arrangement }}</span>
+            </div>
+
+            <div>
+              <span class="text-xs uppercase tracking-wider text-text-muted md:hidden">Pay</span>
+              <p data-line class="text-sm font-semibold text-text">{{ row.line_text() }}</p>
+              <p class="text-xs text-text-muted">{{ row.rate_text() }}</p>
+            </div>
+
+            {% if row.is_daily() %}
+            <div class="flex flex-col gap-1">
+              <label class="text-xs uppercase tracking-wider text-text-muted md:hidden">Days worked</label>
+              <div class="flex items-center gap-2">
+                <input data-input="days" type="text" inputmode="numeric" value="{{ row.days }}" aria-label="Days worked by {{ row.name }}" class="h-11 w-20 rounded-lg bg-surface-container-low px-3 text-center text-sm font-semibold text-text outline-none focus:ring-2 focus:ring-primary-container">
+                <span class="text-xs text-text-muted">days</span>
+              </div>
+            </div>
+            {% else %}
+            <div class="hidden text-text-muted md:block">—</div>
+            {% endif %}
+
+            {% if row.takes_commission() %}
+            <div class="flex flex-col gap-1">
+              <label class="text-xs uppercase tracking-wider text-text-muted md:hidden">Commission</label>
+              <div class="relative flex items-center">
+                <span class="absolute left-3 text-sm text-text-muted">₦</span>
+                <input data-input="commission" type="text" inputmode="numeric" value="{{ row.commission }}" aria-label="Commission for {{ row.name }}" class="h-11 w-full rounded-lg bg-surface-container-low pl-7 pr-3 text-sm font-semibold text-text outline-none focus:ring-2 focus:ring-primary-container">
+              </div>
+            </div>
+            {% else %}
+            <div class="hidden text-text-muted md:block">—</div>
+            {% endif %}
+
+            <div class="flex flex-col gap-1">
+              <label class="text-xs uppercase tracking-wider text-text-muted md:hidden">Deductions</label>
+              <div class="relative flex items-center">
+                <span class="absolute left-3 text-sm text-text-muted">₦</span>
+                <input data-input="deductions" type="text" inputmode="numeric" value="{{ row.deductions }}" aria-label="Deductions for {{ row.name }}" class="h-11 w-full rounded-lg bg-surface-container-low pl-7 pr-3 text-sm font-semibold text-text outline-none focus:ring-2 focus:ring-primary-container">
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between md:block md:text-right">
+              <span class="text-xs uppercase tracking-wider text-text-muted md:hidden">Net pay</span>
+              <p data-net class="font-title text-base font-semibold text-text">{{ row.net_text() }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-2 rounded-xl bg-surface p-4 shadow-sm">
+    <label for="approver-note" class="text-sm font-semibold text-text">Note for the approver (optional)</label>
+    <textarea id="approver-note" rows="3" placeholder="For example, Sunday Alabi worked 26 days. Blessing Okon's commission is from May sales." class="resize-none rounded-lg bg-surface-container-low p-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container"></textarea>
+    <p class="text-xs text-text-muted">{{ approver }} sees this note when reviewing the run.</p>
+  </div>
+
+  <div class="sticky bottom-4 z-30">
+    <div class="flex flex-col items-center justify-between gap-4 rounded-xl bg-sidebar p-4 text-on-primary shadow-xl md:flex-row">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-container"><span class="material-symbols-outlined text-[24px]">payments</span></div>
+        <div>
+          <p data-total="net" class="font-title text-lg font-bold">{{ net_text }}</p>
+          <p class="text-xs text-dark-text-muted">{{ line_count }} staff · pay date {{ pay_date }} · <span id="draft-state">Draft</span></p>
+        </div>
+      </div>
+      <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+        <button type="button" id="save-draft" class="flex h-11 items-center justify-center gap-2 rounded-lg bg-surface px-4 text-sm font-semibold text-text hover:bg-surface-container"><span class="material-symbols-outlined text-[18px]">save</span>Save draft</button>
+        <a href="/payroll/approval" class="flex h-11 items-center justify-center gap-2 rounded-lg bg-primary-container px-5 text-sm font-semibold text-on-primary hover:bg-primary-dark"><span class="material-symbols-outlined text-[18px]">send</span>Submit for approval</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script src="/static/js/payroll_run.js"></script>
+{% endblock %}
