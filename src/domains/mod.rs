@@ -4,6 +4,7 @@ pub mod audit;
 pub mod auth;
 pub mod customers;
 pub mod dashboard;
+pub mod finance;
 pub mod format;
 pub mod modules;
 pub mod products;
