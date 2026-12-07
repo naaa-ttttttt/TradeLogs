@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory &amp; Stock · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[24px]">inventory_2</span></div>
+      <div>
+        <h1 class="font-title text-2xl font-semibold text-text">Inventory &amp; Stock</h1>
+        <p class="text-sm text-text-muted">Stock balances, reorder levels, quick restocks and corrections.</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="/inventory/movements" class="flex h-11 items-center gap-2 rounded-lg bg-surface px-4 text-sm font-semibold text-text shadow-sm hover:bg-surface-container"><span class="material-symbols-outlined text-[18px] text-text-muted">swap_horiz</span>Stock movements</a>
+      <button type="button" data-open-panel="receive" class="flex h-11 items-center gap-2 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-dark"><span class="material-symbols-outlined text-[18px]">add_box</span>Add stock</button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+    <div class="rounded-xl bg-surface p-6 shadow-sm">
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">Items tracked</p>
+          <p class="mt-1 font-title text-2xl font-semibold text-text">{{ summary.tracked }} <span class="text-sm font-medium text-text-muted">products</span></p>
+        </div>
+        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[22px]">layers</span></div>
+      </div>
+      <div class="mt-4 flex items-center justify-between text-sm"><span class="text-text-muted">Catalogue coverage</span><span class="font-semibold text-text">{{ summary.coverage_text() }}</span></div>
+      <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-container"><div class="h-full rounded-full bg-primary-container" style="width: {{ summary.coverage_width() }}%"></div></div>
+      <div class="mt-2 flex items-center justify-between text-xs"><span class="text-text-muted">Out of {{ summary.total_items }} items ({{ summary.services }} services exempt)</span><span class="font-semibold text-primary">{{ summary.valuation_text() }} valuation</span></div>
+    </div>
+
+    <div class="rounded-xl bg-surface p-6 shadow-sm">
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">Low stock</p>
+          <p class="mt-1 font-title text-2xl font-semibold text-warning">{{ summary.low }} <span class="text-sm font-medium text-text-muted">items critical</span></p>
+        </div>
+        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft text-warning"><span class="material-symbols-outlined text-[22px]">warning</span></div>
+      </div>
+      <div class="mt-4 flex items-center justify-between text-sm"><span class="text-text-muted">Below the reorder level</span><span class="font-semibold text-warning">{{ summary.low }} SKUs below min</span></div>
+      <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-container"><div class="h-full rounded-full bg-warning" style="width: {{ summary.share(summary.low) }}%"></div></div>
+    </div>
+
+    <div class="rounded-xl bg-surface p-6 shadow-sm">
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">Out of stock</p>
+          <p class="mt-1 font-title text-2xl font-semibold text-error">{{ summary.out }} <span class="text-sm font-medium text-text-muted">items depleted</span></p>
+        </div>
+        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-error-container text-error"><span class="material-symbols-outlined text-[22px]">do_not_disturb_on</span></div>
+      </div>
+      <div class="mt-4 flex items-center justify-between text-sm"><span class="text-text-muted">Discrepancy flag</span><span class="font-semibold text-error">{{ summary.negative }} negative balance</span></div>
+      <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-container"><div class="h-full rounded-full bg-error" style="width: {{ summary.share(summary.out) }}%"></div></div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+
+    <div class="flex flex-col gap-4 xl:col-span-8">
+
+      <div class="flex flex-col gap-3 rounded-xl bg-surface p-4 shadow-sm">
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3 top-3 text-[20px] text-text-muted">search</span>
+          <input id="stock-search" type="text" placeholder="Search by item name, SKU or category" class="h-11 w-full rounded-lg bg-surface-container-low pl-10 pr-4 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container"/>
+        </div>
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          <button type="button" data-filter="all" class="flex shrink-0 items-center gap-2 rounded-full bg-primary-container px-3 py-1.5 text-xs font-semibold text-on-primary">All tracked <span class="text-[11px]">{{ summary.tracked }}</span></button>
+          <button type="button" data-filter="low" class="flex shrink-0 items-center gap-2 rounded-full bg-surface-container-low px-3 py-1.5 text-xs font-semibold text-text"><span class="h-2 w-2 rounded-full bg-warning"></span>Low stock <span class="text-[11px] text-text-muted">{{ summary.low }}</span></button>
+          <button type="button" data-filter="out" class="flex shrink-0 items-center gap-2 rounded-full bg-surface-container-low px-3 py-1.5 text-xs font-semibold text-text"><span class="h-2 w-2 rounded-full bg-error"></span>Out of stock <span class="text-[11px] text-text-muted">{{ summary.out }}</span></button>
+          <button type="button" data-filter="negative" class="flex shrink-0 items-center gap-2 rounded-full bg-surface-container-low px-3 py-1.5 text-xs font-semibold text-text"><span class="material-symbols-outlined text-[14px] text-error">flag</span>Negative <span class="text-[11px] text-text-muted">{{ summary.negative }}</span></button>
+          <button type="button" data-filter="ok" class="flex shrink-0 items-center gap-2 rounded-full bg-surface-container-low px-3 py-1.5 text-xs font-semibold text-text"><span class="h-2 w-2 rounded-full bg-success"></span>Healthy <span class="text-[11px] text-text-muted">{{ summary.healthy }}</span></button>
+        </div>
+      </div>
+
+      <div class="hidden overflow-hidden rounded-xl bg-surface shadow-sm md:block">
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-left">
+            <thead>
+              <tr class="bg-surface-container-low text-xs font-medium uppercase tracking-wider text-text-muted">
+                <th class="px-4 py-3">Item</th>
+                <th class="px-4 py-3">Quantity</th>
+                <th class="px-4 py-3">Reorder</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3">Location</th>
+                <th class="px-4 py-3">Last movement</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-surface-container text-sm text-text">
+              {% for row in rows %}
+              {% let state = row.state() %}
+              <tr data-row data-state="{{ state }}" data-search="{{ row.name }} {{ row.sku }} {{ row.category }}" data-name="{{ row.name }}" data-sku="{{ row.sku }}" data-qty="{{ row.qty_text() }}" class="{% if state == "negative" %}bg-error-container/20{% else if state == "low" %}bg-accent-soft/20{% endif %}">
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-3">
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-container text-lg">{{ row.icon }}</div>
+                    <div class="min-w-0">
+                      <p class="truncate font-semibold text-text">{{ row.name }}</p>
+                      <p class="text-[11px] text-text-muted"><span class="rounded bg-surface-container px-1 font-mono">{{ row.sku }}</span> • {{ row.category }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-4 py-3">
+                  <p class="font-title text-base font-bold {% if state == "negative" %}text-error{% else if state == "low" %}text-warning{% else if state == "out" %}text-text-muted{% else %}text-text{% endif %}">{{ row.qty_text() }}</p>
+                  <div class="mt-1.5 h-1 w-20 overflow-hidden rounded-full bg-surface-container"><div class="h-full rounded-full {% if state == "low" %}bg-warning{% else if state == "ok" %}bg-success{% else %}bg-error{% endif %}" style="width: {{ row.fill_percent() }}%"></div></div>
+                </td>
+                <td class="px-4 py-3 text-text-muted">{{ row.min_text() }}</td>
+                <td class="px-4 py-3">
+                  <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold {% if state == "negative" %}bg-error text-on-error{% else if state == "out" %}bg-surface-container text-text-muted{% else if state == "low" %}bg-accent-soft text-on-tertiary-fixed-variant{% else %}bg-success/10 text-success{% endif %}">
+                    <span class="material-symbols-outlined text-[14px]">{% if state == "negative" %}flag{% else if state == "out" %}do_not_disturb{% else if state == "low" %}warning{% else %}check_circle{% endif %}</span>{{ row.status_text() }}
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-xs"><p class="font-medium text-text">{{ row.warehouse }}</p><p class="text-text-muted">{{ row.spot }}</p></td>
+                <td class="px-4 py-3 text-xs text-text-muted"><p>{{ row.last_when }}</p><p class="text-[11px]">{{ row.last_note }}</p></td>
+                <td class="px-4 py-3 text-right">
+                  <div class="inline-flex items-center gap-1">
+                    <button type="button" data-pick="receive" class="flex h-8 items-center gap-1 rounded-lg bg-primary-soft px-2.5 text-xs font-semibold text-primary-container hover:bg-primary-container hover:text-on-primary"><span class="material-symbols-outlined text-[15px]">add</span>Add</button>
+                    <button type="button" data-pick="adjust" class="flex h-8 items-center gap-1 rounded-lg bg-surface-container-low px-2.5 text-xs font-medium text-text hover:bg-surface-container"><span class="material-symbols-outlined text-[15px] text-text-muted">tune</span>Adjust</button>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="px-4 py-3 text-xs text-text-muted">Showing {{ rows.len() }} of {{ summary.tracked }} inventory items</div>
+      </div>
+
+      <div class="flex flex-col gap-3 md:hidden">
+        {% for row in rows %}
+        {% let state = row.state() %}
+        <div data-row data-state="{{ state }}" data-search="{{ row.name }} {{ row.sku }} {{ row.category }}" data-name="{{ row.name }}" data-sku="{{ row.sku }}" data-qty="{{ row.qty_text() }}" class="rounded-xl bg-surface p-4 shadow-sm">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-[11px] text-text-muted"><span class="rounded bg-surface-container px-1 font-mono">{{ row.sku }}</span> {{ row.category }}</p>
+              <p class="mt-1 font-title text-[15px] font-bold text-text">{{ row.name }}</p>
+            </div>
+            <span class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold {% if state == "negative" %}bg-error text-on-error{% else if state == "out" %}bg-surface-container text-text-muted{% else if state == "low" %}bg-accent-soft text-on-tertiary-fixed-variant{% else %}bg-success/10 text-success{% endif %}">{{ row.status_text() }}</span>
+          </div>
+          <div class="mt-3 flex items-center justify-between rounded-lg bg-surface-container-low px-3 py-2">
+            <div><p class="text-xs text-text-muted">Quantity</p><p class="font-title text-lg font-bold text-text">{{ row.qty_text() }}</p></div>
+            <div class="text-right"><p class="text-xs text-text-muted">Reorder</p><p class="text-sm font-semibold text-text">{{ row.min_text() }}</p></div>
+          </div>
+          <p class="mt-2 text-xs text-text-muted">{{ row.warehouse }} • {{ row.spot }}</p>
+          <div class="mt-3 grid grid-cols-2 gap-2">
+            <button type="button" data-pick="receive" class="h-11 rounded-lg bg-primary-container text-sm font-semibold text-on-primary">Add stock</button>
+            <button type="button" data-pick="adjust" class="h-11 rounded-lg bg-surface-container text-sm font-medium text-text">Adjust</button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div id="stock-panel" class="flex flex-col gap-4 xl:sticky xl:top-20 xl:col-span-4">
+      <div class="flex flex-col gap-4 rounded-xl bg-surface p-6 shadow-md">
+        <div class="flex items-center gap-2"><span class="material-symbols-outlined text-[22px] text-primary">swap_horizontal_circle</span><h2 class="font-title text-base font-semibold text-text">Quick stock operations</h2></div>
+
+        <div class="grid grid-cols-2 gap-1 rounded-lg bg-surface-container-low p-1">
+          <button type="button" data-mode-tab="receive" class="rounded-md bg-surface py-2 text-xs font-bold text-primary shadow-sm">Receive / Add</button>
+          <button type="button" data-mode-tab="adjust" class="rounded-md py-2 text-xs font-medium text-text-muted">Reconcile / Adjust</button>
+        </div>
+
+        <div class="flex items-start gap-3 rounded-lg bg-surface-container-low p-3">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-container text-text-muted"><span class="material-symbols-outlined text-[20px]">inventory_2</span></div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2"><span id="picked-sku" class="font-mono text-[11px] text-text-muted">—</span><span id="picked-tag" class="rounded bg-surface-container px-1.5 py-0.5 text-[10px] font-bold text-text-muted">No item</span></div>
+            <p id="picked-name" class="truncate text-sm font-semibold text-text">Pick an item from the list</p>
+            <p class="mt-0.5 text-xs text-text-muted">Recorded balance: <strong id="picked-qty" class="text-text">—</strong></p>
+          </div>
+        </div>
+
+        <form id="stock-form" class="flex flex-col gap-3">
+          <label class="flex flex-col gap-1">
+            <span class="text-xs font-medium text-text">Warehouse</span>
+            <select class="h-11 w-full rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container"><option>Yaba Main Warehouse</option><option>Sabo Retail Floor</option></select>
+          </label>
+          <div class="flex flex-col gap-1">
+            <span id="qty-label" class="text-xs font-medium text-text">Quantity received</span>
+            <div class="flex items-center gap-1">
+              <button type="button" data-step="-1" class="h-11 w-11 rounded-lg bg-surface-container font-title text-text hover:bg-surface-container-high">-</button>
+              <input id="qty-input" type="number" value="1" class="h-11 flex-1 rounded-lg bg-surface-container-low text-center font-title text-lg text-text outline-none focus:ring-2 focus:ring-primary-container"/>
+              <button type="button" data-step="1" class="h-11 w-11 rounded-lg bg-surface-container font-title text-text hover:bg-surface-container-high">+</button>
+            </div>
+          </div>
+          <label class="flex flex-col gap-1">
+            <span class="text-xs font-medium text-text">Reason</span>
+            <select class="h-11 w-full rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container"><option>New supplier shipment</option><option>Count correction</option><option>Theft or unaccounted shrinkage</option><option>Damaged or expired goods</option><option>Found stock (surplus count)</option></select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="text-xs font-medium text-text">Reference or waybill number</span>
+            <input type="text" placeholder="e.g. WB-8919 or supplier invoice" class="h-11 w-full rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container"/>
+          </label>
+          <div class="flex flex-col gap-2 rounded-lg bg-accent-soft/30 p-3">
+            <div class="flex items-center justify-between"><span class="flex items-center gap-1 text-[11px] font-bold text-text"><span class="material-symbols-outlined text-[16px] text-warning">lock</span>Restricted audit action</span><span class="rounded bg-accent px-1.5 py-0.5 text-[10px] font-bold text-on-tertiary">Needs PIN</span></div>
+            <input id="pin-input" type="password" maxlength="4" placeholder="4-digit manager PIN" class="h-11 w-full rounded-md bg-surface px-3 font-mono text-sm tracking-widest text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container"/>
+            <span class="text-[10px] text-text-muted">Changes are logged under Adaeze Obi (Owner).</span>
+          </div>
+          <button type="submit" class="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary-container text-sm font-bold text-on-primary shadow-sm hover:bg-primary-dark"><span class="material-symbols-outlined text-[18px]">save</span><span id="submit-label">Confirm stock intake</span></button>
+          <button type="button" data-panel-reset class="h-10 w-full rounded-lg text-sm text-text-muted hover:bg-surface-container-low">Cancel / clear selection</button>
+        </form>
+      </div>
+
+      <div class="flex items-start gap-3 rounded-xl bg-surface p-4 shadow-sm">
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[18px]">help</span></div>
+        <div>
+          <h4 class="text-sm font-semibold text-text">Negative stock balances</h4>
+          <p class="mt-0.5 text-xs text-text-muted">TradeLogs lets a sale go through even when the ledger shows zero, so checkout never stalls on a busy shift. Clear the flag with a delivery record or an audit adjustment.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="pointer-events-none fixed bottom-6 right-6 z-[70] flex translate-y-20 items-center gap-2 rounded-xl bg-surface px-4 py-3 text-sm font-medium text-text opacity-0 shadow-xl transition-all duration-300" id="toast"><span class="material-symbols-outlined text-[20px] text-success">check_circle</span><span id="toast-text"></span></div>
+<script src="/static/js/inventory.js" defer></script>
+{% endblock %}
