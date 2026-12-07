@@ -105,7 +105,7 @@
               <p class="mt-0.5 text-[11px] text-text-muted"><span class="rounded bg-surface-container px-1.5 font-mono">{{ row.sku }}</span> • {{ row.category }}</p>
             </td>
             <td class="px-4 py-4">
-              <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold {% if row.kind == "sale" %}bg-primary-soft text-primary-dark{% else if row.kind == "purchase" %}bg-success/15 text-success{% else if row.kind == "adjustment" %}bg-accent-soft text-tertiary{% else if row.kind == "void" %}bg-info/15 text-info{% else %}bg-secondary-fixed text-on-secondary-fixed{% endif %}"><span class="material-symbols-outlined text-[14px]">{{ row.kind_icon() }}</span>{{ row.kind_label() }}</span>
+              <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold {% if row.kind == "sale" %}bg-primary-soft text-primary-dark{% else if row.kind == "purchase" %}bg-success/15 text-success{% else if row.kind == "adjustment" %}bg-accent-soft text-tertiary{% else if row.kind == "void" %}bg-info/15 text-info{% else %}bg-primary-soft text-primary-dark{% endif %}"><span class="material-symbols-outlined text-[14px]">{{ row.kind_icon() }}</span>{{ row.kind_label() }}</span>
             </td>
             <td class="whitespace-nowrap px-4 py-4 text-right font-semibold {% if row.change < 0 %}text-error{% else if row.kind == "void" %}text-info{% else if row.kind == "opening" %}text-primary{% else %}text-success{% endif %}">
               <span class="inline-flex items-center justify-end gap-0.5"><span class="material-symbols-outlined text-[16px]">{% if row.change < 0 %}arrow_downward{% else %}arrow_upward{% endif %}</span>{{ row.change_text() }}</span>
@@ -113,7 +113,7 @@
             <td class="whitespace-nowrap px-4 py-4 text-right"><p class="font-semibold text-text">{{ row.balance_text() }}</p><p class="text-[11px] text-text-muted">{{ row.prev_text() }}</p></td>
             <td class="px-4 py-4">
               <div class="flex items-center gap-2">
-                <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary-container text-[11px] font-bold text-on-secondary-fixed">{{ row.initials }}</div>
+                <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[11px] font-bold text-primary-dark">{{ row.initials }}</div>
                 <div><p class="font-medium leading-snug">{{ row.actor }}</p><p class="text-xs text-text-muted">{{ row.role }}</p></div>
               </div>
             </td>
@@ -136,7 +136,7 @@
           <p class="shrink-0 font-title text-base font-bold {% if row.change < 0 %}text-error{% else if row.kind == "void" %}text-info{% else if row.kind == "opening" %}text-primary{% else %}text-success{% endif %}">{{ row.change_text() }}</p>
         </div>
         <div class="mt-2 flex items-center justify-between text-sm">
-          <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold {% if row.kind == "sale" %}bg-primary-soft text-primary-dark{% else if row.kind == "purchase" %}bg-success/15 text-success{% else if row.kind == "adjustment" %}bg-accent-soft text-tertiary{% else if row.kind == "void" %}bg-info/15 text-info{% else %}bg-secondary-fixed text-on-secondary-fixed{% endif %}"><span class="material-symbols-outlined text-[13px]">{{ row.kind_icon() }}</span>{{ row.kind_label() }}</span>
+          <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold {% if row.kind == "sale" %}bg-primary-soft text-primary-dark{% else if row.kind == "purchase" %}bg-success/15 text-success{% else if row.kind == "adjustment" %}bg-accent-soft text-tertiary{% else if row.kind == "void" %}bg-info/15 text-info{% else %}bg-primary-soft text-primary-dark{% endif %}"><span class="material-symbols-outlined text-[13px]">{{ row.kind_icon() }}</span>{{ row.kind_label() }}</span>
           <span class="text-text-muted">Balance: <strong class="text-text">{{ row.balance_text() }}</strong></span>
         </div>
         <div class="mt-2 flex items-center justify-between text-xs text-text-muted">
