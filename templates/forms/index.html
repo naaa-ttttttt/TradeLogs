@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+
+{% block title %}Forms · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[24px]">assignment</span></div>
+      <div>
+        <h1 class="font-title text-2xl font-semibold text-text">Forms &amp; Data Collection</h1>
+        <p class="text-sm text-text-muted">Create customer intake forms, checklists and feedback forms, then review live submissions.</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" data-soon class="flex h-11 items-center gap-2 rounded-lg bg-surface px-4 text-sm font-medium text-text shadow-sm hover:bg-surface-container"><span class="material-symbols-outlined text-[18px] text-text-muted">tune</span>Form settings</button>
+      <button type="button" data-soon class="flex h-11 items-center gap-2 rounded-lg bg-surface px-4 text-sm font-medium text-text shadow-sm hover:bg-surface-container"><span class="material-symbols-outlined text-[18px] text-text-muted">file_upload</span>Import template</button>
+      <button type="button" data-tab-open="templates" class="flex h-11 items-center gap-2 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-dark"><span class="material-symbols-outlined text-[18px]">add</span>New form</button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="flex items-center justify-between rounded-xl bg-surface p-5 shadow-sm">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">Active intake forms</p>
+        <p class="mt-1 font-title text-2xl font-semibold text-text">{{ summary.active }} <span class="text-sm font-normal text-text-muted">/ {{ summary.total }} total</span></p>
+        <p class="mt-1 flex items-center gap-1 text-xs text-success"><span class="material-symbols-outlined text-[14px]">trending_up</span>+{{ summary.new_live }} live this week</p>
+      </div>
+      <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[24px]">ballot</span></div>
+    </div>
+    <div class="flex items-center justify-between rounded-xl bg-surface p-5 shadow-sm">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">Total submissions</p>
+        <p class="mt-1 font-title text-2xl font-semibold text-text">{{ summary.submissions_text() }}</p>
+        <p class="mt-1 flex items-center gap-1 text-xs text-success"><span class="material-symbols-outlined text-[14px]">arrow_upward</span>+{{ summary.new_today }} new today</p>
+      </div>
+      <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-tertiary-container"><span class="material-symbols-outlined text-[24px]">dynamic_feed</span></div>
+    </div>
+    <div class="flex items-center justify-between rounded-xl bg-surface p-5 shadow-sm">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">Customer records created</p>
+        <p class="mt-1 font-title text-2xl font-semibold text-text">{{ summary.crm_text() }}</p>
+        <p class="mt-1 flex items-center gap-1 text-xs text-text-muted"><span class="material-symbols-outlined text-[14px]">link</span>Synced to Customers</p>
+      </div>
+      <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-surface-container text-secondary"><span class="material-symbols-outlined text-[24px]">contacts</span></div>
+    </div>
+    <div class="flex items-center justify-between rounded-xl bg-surface p-5 shadow-sm">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">Completion rate</p>
+        <p class="mt-1 font-title text-2xl font-semibold text-text">{{ summary.completion }}</p>
+        <p class="mt-1 flex items-center gap-1 text-xs text-success"><span class="material-symbols-outlined text-[14px]">check_circle</span>Average time {{ summary.average_time }}</p>
+      </div>
+      <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary"><span class="material-symbols-outlined text-[24px]">speed</span></div>
+    </div>
+  </div>
+
+  <div class="overflow-hidden rounded-xl bg-surface shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-2 px-4 pt-3">
+      <div class="flex items-center gap-1">
+        <button type="button" data-tab="myforms" class="flex items-center gap-2 rounded-lg bg-primary-container px-4 py-2 text-xs font-semibold text-on-primary shadow-sm"><span class="material-symbols-outlined text-[18px]">inventory_2</span>My forms<span class="rounded-full bg-primary-soft px-1.5 py-0.5 text-[10px] font-bold text-primary-dark">{{ summary.total }}</span></button>
+        <button type="button" data-tab="templates" class="flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-medium text-text-muted hover:bg-surface-container"><span class="material-symbols-outlined text-[18px]">dashboard_customize</span>Templates gallery<span class="rounded-full bg-primary-soft px-1.5 py-0.5 text-[10px] font-bold text-primary-dark">{{ templates.len() }} ready</span></button>
+      </div>
+      <div class="hidden items-center gap-1 text-sm text-text-muted sm:flex"><span class="material-symbols-outlined text-[16px] text-success">cloud_done</span>Syncing to TradeLogs</div>
+    </div>
+
+    <div id="pane-myforms" class="flex flex-col gap-4 p-4">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center lg:max-w-3xl">
+        <div class="relative flex-1">
+          <span class="material-symbols-outlined absolute left-3 top-3 text-[18px] text-text-muted">search</span>
+          <input id="form-search" type="text" placeholder="Search forms by title, tag or creator" class="h-11 w-full rounded-lg bg-surface-container-low pl-9 pr-4 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container"/>
+        </div>
+        <select id="status-filter" class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container">
+          <option value="all">All statuses ({{ summary.total }})</option>
+          <option value="open">Open only ({{ summary.active }})</option>
+          <option value="closed">Closed only ({{ summary.closed() }})</option>
+        </select>
+        <select id="category-filter" class="h-11 rounded-lg bg-surface-container-low px-3 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container">
+          <option value="all">All categories</option>
+          <option value="crm">CRM &amp; Sales</option>
+          <option value="operations">Operations</option>
+          <option value="finance">Finance &amp; Claims</option>
+          <option value="logistics">Logistics</option>
+        </select>
+      </div>
+
+      <div class="hidden overflow-x-auto rounded-lg md:block">
+        <table class="w-full text-left">
+          <thead>
+            <tr class="bg-surface-container-low text-xs font-semibold uppercase tracking-wider text-text-muted">
+              <th class="px-4 py-3">Form</th>
+              <th class="px-4 py-3">Status</th>
+              <th class="px-4 py-3">Submissions</th>
+              <th class="px-4 py-3">Last activity</th>
+              <th class="px-4 py-3">Share link</th>
+              <th class="px-4 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="text-sm text-text">
+            {% for item in forms %}
+            <tr data-form-row data-status="{{ item.status_key() }}" data-category="{{ item.category }}" data-name="{{ item.name }} {{ item.tag }} {{ item.creator }}" class="hover:bg-surface-container-low/70">
+              <td class="px-4 py-4">
+                <div class="flex items-start gap-3">
+                  <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg {{ item.icon_classes() }}"><span class="material-symbols-outlined text-[20px]">{{ item.icon }}</span></div>
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1">
+                      <span class="font-title text-sm font-semibold text-text">{{ item.name }}</span>
+                      <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold {{ item.tag_classes() }}">{{ item.tag }}</span>
+                    </div>
+                    <p class="mt-0.5 max-w-md truncate text-xs text-text-muted">{{ item.blurb }}</p>
+                    <p class="mt-1 flex items-center gap-1 text-[11px] text-text-muted"><span class="flex h-4 w-4 items-center justify-center rounded-full bg-sidebar-deep text-[9px] font-bold text-on-primary">{{ item.initials() }}</span>Created by {{ item.creator }}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="whitespace-nowrap px-4 py-4">
+                {% if item.open %}
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-xs font-semibold text-success"><span class="h-2 w-2 animate-pulse rounded-full bg-success"></span>{{ item.status_text() }}</span>
+                {% else %}
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-surface-container-high px-2.5 py-1 text-xs font-semibold text-on-surface-variant"><span class="h-2 w-2 rounded-full bg-outline"></span>{{ item.status_text() }}</span>
+                {% endif %}
+              </td>
+              <td class="whitespace-nowrap px-4 py-4">
+                <p class="font-semibold text-text">{{ item.responses_text() }}</p>
+                <p class="text-xs {% if item.good %}text-success{% else %}text-text-muted{% endif %}">{{ item.note }}</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-4"><p class="font-medium text-text">{{ item.last_when }}</p></td>
+              <td class="whitespace-nowrap px-4 py-4">
+                {% if item.link != "" %}
+                <button type="button" data-copy="{{ item.link }}" title="Click to copy the link" class="inline-flex items-center gap-1 rounded-lg bg-surface-container-low px-2.5 py-1.5 text-xs text-text hover:bg-surface-container"><span class="material-symbols-outlined text-[16px] text-primary">link</span><span class="font-mono text-[12px]">{{ item.link }}</span><span class="material-symbols-outlined text-[14px] text-text-muted">content_copy</span></button>
+                {% else %}
+                <span class="inline-flex items-center gap-1 rounded-lg bg-surface-container px-2.5 py-1.5 text-xs text-text-muted"><span class="material-symbols-outlined text-[16px]">lock</span>{{ item.closed_note }}</span>
+                {% endif %}
+              </td>
+              <td class="whitespace-nowrap px-4 py-4 text-right">
+                <div class="flex items-center justify-end gap-1">
+                  <a href="/forms/submissions" class="rounded-lg px-2.5 py-1.5 text-xs font-medium {% if item.open %}bg-primary-soft text-primary-container hover:bg-primary-container hover:text-on-primary{% else %}bg-surface-container text-text hover:bg-surface-container-high{% endif %}">{{ item.entries_text() }}</a>
+                  {% if item.open %}
+                  <a href="/forms/builder" title="Edit form" class="rounded-lg p-1.5 text-text-muted hover:bg-surface-container hover:text-text"><span class="material-symbols-outlined text-[18px]">edit</span></a>
+                  {% endif %}
+                  <button type="button" data-soon title="More options" class="rounded-lg p-1.5 text-text-muted hover:bg-surface-container hover:text-text"><span class="material-symbols-outlined text-[18px]">more_vert</span></button>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-col gap-3 md:hidden">
+        {% for item in forms %}
+        <div data-form-row data-status="{{ item.status_key() }}" data-category="{{ item.category }}" data-name="{{ item.name }} {{ item.tag }} {{ item.creator }}" class="rounded-xl bg-surface-container-low/60 p-4">
+          <div class="flex items-start gap-3">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg {{ item.icon_classes() }}"><span class="material-symbols-outlined text-[20px]">{{ item.icon }}</span></div>
+            <div class="min-w-0 flex-1">
+              <p class="font-title text-sm font-semibold text-text">{{ item.name }}</p>
+              <p class="mt-0.5 text-xs text-text-muted">{{ item.tag }} • {{ item.responses_text() }}</p>
+            </div>
+            <span class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold {% if item.open %}bg-success/10 text-success{% else %}bg-surface-container-high text-on-surface-variant{% endif %}">{{ item.status_text() }}</span>
+          </div>
+          <div class="mt-3 grid grid-cols-2 gap-2">
+            {% if item.link != "" %}
+            <button type="button" data-copy="{{ item.link }}" class="flex h-11 items-center justify-center gap-1 rounded-lg bg-surface-container text-sm font-medium text-text"><span class="material-symbols-outlined text-[18px] text-primary">link</span>Copy link</button>
+            {% else %}
+            <span class="flex h-11 items-center justify-center gap-1 rounded-lg bg-surface-container text-sm text-text-muted"><span class="material-symbols-outlined text-[18px]">lock</span>Locked</span>
+            {% endif %}
+            <a href="/forms/submissions" class="flex h-11 items-center justify-center rounded-lg bg-primary-soft text-sm font-semibold text-primary-container">{{ item.entries_text() }}</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div id="no-results" class="hidden flex-col items-center justify-center py-8 text-center">
+        <span class="material-symbols-outlined mb-2 text-[48px] text-text-muted">manage_search</span>
+        <h4 class="font-title text-base font-semibold text-text">No matching forms found</h4>
+        <p class="mt-1 max-w-sm text-sm text-text-muted">Try another keyword, change the filters, or start a new form from a template.</p>
+        <button type="button" data-reset-filters class="mt-4 rounded-lg bg-primary-soft px-4 py-2 text-sm font-medium text-primary-container">Reset filters</button>
+      </div>
+
+      <p class="text-xs text-text-muted">Showing {{ forms.len() }} of {{ summary.total }} forms</p>
+    </div>
+
+    <div id="pane-templates" class="hidden flex-col gap-4 p-4">
+      <div class="flex flex-col gap-1 rounded-xl bg-surface-container-low p-4">
+        <div class="flex items-center gap-2"><span class="material-symbols-outlined text-[20px] text-primary">auto_fix_high</span><h2 class="font-title text-base font-bold text-text">Ready-to-use form templates</h2></div>
+        <p class="text-sm text-text-muted">Start collecting data with forms already connected to your customers and inventory.</p>
+      </div>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {% for card in templates %}
+        <div data-group="{{ card.group }}" class="flex flex-col justify-between rounded-xl bg-surface-container-low/50 p-4 shadow-sm">
+          <div>
+            <div class="mb-2 flex items-center justify-between gap-1">
+              <span class="flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold {% if card.popular %}bg-accent-soft text-on-tertiary-fixed-variant{% else %}bg-primary-soft text-primary-dark{% endif %}"><span class="material-symbols-outlined text-[14px]">{{ card.tag_icon }}</span>{{ card.tag }}</span>
+              <span class="flex items-center gap-0.5 text-xs text-text-muted"><span class="material-symbols-outlined text-[16px]">lists</span>{{ card.fields_text() }}</span>
+            </div>
+            <div class="mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[24px]">{{ card.icon }}</span></div>
+            <h3 class="font-title text-base font-semibold text-text">{{ card.title }}</h3>
+            <p class="mt-1 text-sm text-text-muted">{{ card.blurb }}</p>
+            <p class="mt-3 flex items-center gap-1 text-xs text-text-muted"><span class="material-symbols-outlined text-[16px] text-success">{{ card.footnote_icon }}</span>{{ card.footnote }}</p>
+          </div>
+          <div class="mt-4 flex items-center gap-2">
+            <button type="button" data-preview data-title="{{ card.title }}" data-fields="{{ card.preview }}" class="h-10 flex-1 rounded-lg bg-surface-container text-sm font-medium text-text hover:bg-surface-container-high">Preview</button>
+            <a href="/forms/builder" class="flex h-10 flex-1 items-center justify-center rounded-lg bg-primary-container text-sm font-medium text-on-primary hover:bg-primary-dark">Use template</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="relative overflow-hidden rounded-xl bg-sidebar p-6 text-on-primary shadow-md">
+    <div class="relative flex flex-col justify-between gap-4 md:flex-row md:items-center">
+      <div class="flex max-w-2xl items-start gap-4">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-container text-on-primary"><span class="material-symbols-outlined text-[24px]">hub</span></div>
+        <div>
+          <p class="flex items-center gap-2 font-title text-base font-bold">Automatic data links<span class="rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-on-tertiary-fixed">Real-time</span></p>
+          <p class="mt-1 text-sm text-dark-text-muted">Answers from your forms sync with Customers, Debts and the Audit Log without any CSV export.</p>
+        </div>
+      </div>
+      <div class="flex shrink-0 items-center gap-2">
+        <button type="button" data-soon class="h-10 rounded-lg bg-sidebar-deep px-4 text-sm font-medium text-dark-text hover:opacity-90">API &amp; webhooks</button>
+        <button type="button" data-soon class="h-10 rounded-lg bg-accent px-4 text-sm font-bold text-on-tertiary-fixed hover:opacity-90">Field mappings</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="preview-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-sidebar-deep/60 p-4 backdrop-blur-sm">
+  <div class="flex w-full max-w-lg flex-col gap-4 rounded-xl bg-surface p-6 shadow-xl">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2"><span class="material-symbols-outlined text-[24px] text-primary">visibility</span><h3 id="preview-title" class="font-title text-base font-bold text-text">Template preview</h3></div>
+      <button type="button" data-close-preview aria-label="Close" class="rounded-lg p-1 text-text-muted hover:bg-surface-container hover:text-text"><span class="material-symbols-outlined text-[20px]">close</span></button>
+    </div>
+    <div class="rounded-lg bg-surface-container-low p-4">
+      <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">Fields in this template</p>
+      <p id="preview-fields" class="mt-1 text-sm leading-relaxed text-text"></p>
+    </div>
+    <div class="flex items-center gap-2 rounded-lg bg-accent-soft p-3 text-sm text-on-tertiary-fixed-variant"><span class="material-symbols-outlined text-[18px]">verified</span>Works on phones and comes with a QR code.</div>
+    <div class="flex items-center justify-end gap-2">
+      <button type="button" data-close-preview class="h-10 rounded-lg bg-surface-container px-4 text-sm font-medium text-text hover:bg-surface-container-high">Close</button>
+      <a href="/forms/builder" class="flex h-10 items-center rounded-lg bg-primary-container px-4 text-sm font-medium text-on-primary hover:bg-primary-dark">Use this template</a>
+    </div>
+  </div>
+</div>
+
+<div class="pointer-events-none fixed bottom-6 right-6 z-[70] flex translate-y-20 items-center gap-2 rounded-xl bg-surface px-4 py-3 text-sm font-medium text-text opacity-0 shadow-xl transition-all duration-300" id="toast"><span class="material-symbols-outlined text-[20px] text-success">check_circle</span><span id="toast-text"></span></div>
+<script src="/static/js/forms.js" defer></script>
+{% endblock %}

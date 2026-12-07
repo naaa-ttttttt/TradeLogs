@@ -1,0 +1,8 @@
+use axum::{routing::get, Router};
+
+use super::handlers;
+
+// routes for the forms pages
+pub fn routes() -> Router {
+    Router::new().route("/forms", get(handlers::forms_page))
+}

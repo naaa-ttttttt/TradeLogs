@@ -6,6 +6,7 @@ pub mod customers;
 pub mod dashboard;
 pub mod finance;
 pub mod inventory;
+pub mod forms;
 pub mod format;
 pub mod modules;
 pub mod payroll;
