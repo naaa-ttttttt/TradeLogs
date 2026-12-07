@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Stock Movements · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[24px]">swap_horiz</span></div>
+      <div>
+        <h1 class="font-title text-2xl font-semibold text-text">Stock Movements</h1>
+        <p class="text-sm text-text-muted">A permanent log of every stock increase, deduction, adjustment and sale.</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="/inventory" class="flex h-11 items-center gap-2 rounded-lg bg-surface px-4 text-sm font-semibold text-text shadow-sm hover:bg-surface-container"><span class="material-symbols-outlined text-[18px] text-text-muted">inventory_2</span>Back to stock</a>
+      <a href="/inventory/adjust" class="flex h-11 items-center gap-2 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-dark"><span class="material-symbols-outlined text-[18px]">add</span>Record adjustment or intake</a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="rounded-xl bg-surface p-5 shadow-sm">
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">Movements today</p>
+          <p class="mt-1 font-title text-2xl font-semibold text-text">{{ summary.logs }} logs</p>
+        </div>
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-container-low text-primary-container"><span class="material-symbols-outlined text-[22px]">history_toggle_off</span></div>
+      </div>
+      <div class="mt-4 flex items-center justify-between text-sm"><span class="text-text-muted">Net change</span><span class="rounded-full bg-surface-container-low px-2 py-0.5 text-xs font-semibold text-success">{{ summary.net_text() }}</span></div>
+    </div>
+
+    <div class="rounded-xl bg-surface p-5 shadow-sm">
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">Outflow / sales</p>
+          <p class="mt-1 font-title text-2xl font-semibold text-error">{{ summary.out_text() }}</p>
+        </div>
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-error-container/40 text-error"><span class="material-symbols-outlined text-[22px]">shopping_cart_checkout</span></div>
+      </div>
+      <div class="mt-4 flex items-center justify-between text-sm"><span class="text-text-muted">Value</span><span class="rounded-full bg-surface-container-low px-2 py-0.5 text-xs font-semibold text-text">{{ summary.out_value_text() }}</span></div>
+    </div>
+
+    <div class="rounded-xl bg-surface p-5 shadow-sm">
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">Inflow / restock</p>
+          <p class="mt-1 font-title text-2xl font-semibold text-success">{{ summary.in_text() }}</p>
+        </div>
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-container-low text-success"><span class="material-symbols-outlined text-[22px]">local_shipping</span></div>
+      </div>
+      <div class="mt-4 flex items-center justify-between text-sm"><span class="text-text-muted">Received shipments</span><span class="rounded-full bg-surface-container-low px-2 py-0.5 text-xs font-semibold text-success">{{ summary.waybills }} waybills verified</span></div>
+    </div>
+
+    <div class="rounded-xl bg-surface p-5 shadow-sm">
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-text-muted">Discrepancies</p>
+          <p class="mt-1 font-title text-2xl font-semibold text-warning">{{ summary.events }} events</p>
+        </div>
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-tertiary"><span class="material-symbols-outlined text-[22px]">tune</span></div>
+      </div>
+      <div class="mt-4 flex items-center justify-between text-sm"><span class="text-text-muted">Variance</span><span class="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-error">{{ summary.variance_text() }}</span></div>
+    </div>
+  </div>
+
+  <div class="overflow-hidden rounded-2xl bg-surface shadow-sm">
+
+    <div class="flex flex-col gap-3 p-4">
+      <div class="relative max-w-lg">
+        <span class="material-symbols-outlined absolute left-3 top-3 text-[20px] text-text-muted">search</span>
+        <input id="ledger-search" type="text" placeholder="Search reference, waybill, receipt number or product" class="h-11 w-full rounded-xl bg-surface-container-low pl-10 pr-4 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container"/>
+      </div>
+      <div class="flex items-center gap-2 overflow-x-auto pb-1">
+        <button type="button" data-filter="all" class="flex shrink-0 items-center gap-2 rounded-full bg-primary-container px-4 py-1.5 text-xs font-semibold text-on-primary">All movements <span class="text-[11px]">{{ summary.logs }}</span></button>
+        <button type="button" data-filter="sale" class="flex shrink-0 items-center gap-2 rounded-full bg-surface-container-low px-4 py-1.5 text-xs font-semibold text-text"><span class="h-2 w-2 rounded-full bg-primary-container"></span>Sale <span class="text-[11px] text-text-muted">{{ summary.sales }}</span></button>
+        <button type="button" data-filter="purchase" class="flex shrink-0 items-center gap-2 rounded-full bg-surface-container-low px-4 py-1.5 text-xs font-semibold text-text"><span class="h-2 w-2 rounded-full bg-success"></span>Purchase <span class="text-[11px] text-text-muted">{{ summary.purchases }}</span></button>
+        <button type="button" data-filter="adjustment" class="flex shrink-0 items-center gap-2 rounded-full bg-surface-container-low px-4 py-1.5 text-xs font-semibold text-text"><span class="h-2 w-2 rounded-full bg-warning"></span>Adjustment <span class="text-[11px] text-text-muted">{{ summary.adjustments }}</span></button>
+        <button type="button" data-filter="opening" class="flex shrink-0 items-center gap-2 rounded-full bg-surface-container-low px-4 py-1.5 text-xs font-semibold text-text"><span class="h-2 w-2 rounded-full bg-secondary"></span>Opening <span class="text-[11px] text-text-muted">{{ summary.openings }}</span></button>
+        <button type="button" data-filter="void" class="flex shrink-0 items-center gap-2 rounded-full bg-surface-container-low px-4 py-1.5 text-xs font-semibold text-text"><span class="h-2 w-2 rounded-full bg-info"></span>Void restore <span class="text-[11px] text-text-muted">{{ summary.voids }}</span></button>
+      </div>
+    </div>
+
+    <div class="hidden overflow-x-auto md:block">
+      <table class="w-full text-left">
+        <thead>
+          <tr class="bg-surface-container-low text-xs font-semibold uppercase tracking-wider text-text-muted">
+            <th class="px-4 py-3">Date &amp; time</th>
+            <th class="px-4 py-3">Item</th>
+            <th class="px-4 py-3">Type</th>
+            <th class="px-4 py-3 text-right">Change</th>
+            <th class="px-4 py-3 text-right">Balance</th>
+            <th class="px-4 py-3">Done by</th>
+            <th class="px-4 py-3">Reference</th>
+            <th class="px-4 py-3 text-center">Details</th>
+          </tr>
+        </thead>
+        <tbody class="text-sm text-text">
+          {% for row in rows %}
+          <tr data-row data-kind="{{ row.kind }}" data-search="{{ row.item }} {{ row.sku }} {{ row.reference }} {{ row.actor }}" data-audit-id="{{ row.audit_id }}" data-when="{{ row.when_text() }}" data-actor="{{ row.actor }}" data-origin="{{ row.origin }}" data-ref="{{ row.reference }}" data-source="{{ row.source_note }}" data-note="{{ row.audit_note }}" class="hover:bg-surface-container-low/60">
+            <td class="whitespace-nowrap px-4 py-4 text-xs"><p class="font-semibold text-text">{{ row.date }}</p><p class="text-text-muted">{{ row.time }}</p></td>
+            <td class="px-4 py-4">
+              <p class="font-medium text-text">{{ row.item }}</p>
+              <p class="mt-0.5 text-[11px] text-text-muted"><span class="rounded bg-surface-container px-1.5 font-mono">{{ row.sku }}</span> • {{ row.category }}</p>
+            </td>
+            <td class="px-4 py-4">
+              <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold {% if row.kind == "sale" %}bg-primary-soft text-primary-dark{% else if row.kind == "purchase" %}bg-success/15 text-success{% else if row.kind == "adjustment" %}bg-accent-soft text-tertiary{% else if row.kind == "void" %}bg-info/15 text-info{% else %}bg-secondary-fixed text-on-secondary-fixed{% endif %}"><span class="material-symbols-outlined text-[14px]">{{ row.kind_icon() }}</span>{{ row.kind_label() }}</span>
+            </td>
+            <td class="whitespace-nowrap px-4 py-4 text-right font-semibold {% if row.change < 0 %}text-error{% else if row.kind == "void" %}text-info{% else if row.kind == "opening" %}text-primary{% else %}text-success{% endif %}">
+              <span class="inline-flex items-center justify-end gap-0.5"><span class="material-symbols-outlined text-[16px]">{% if row.change < 0 %}arrow_downward{% else %}arrow_upward{% endif %}</span>{{ row.change_text() }}</span>
+            </td>
+            <td class="whitespace-nowrap px-4 py-4 text-right"><p class="font-semibold text-text">{{ row.balance_text() }}</p><p class="text-[11px] text-text-muted">{{ row.prev_text() }}</p></td>
+            <td class="px-4 py-4">
+              <div class="flex items-center gap-2">
+                <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary-container text-[11px] font-bold text-on-secondary-fixed">{{ row.initials }}</div>
+                <div><p class="font-medium leading-snug">{{ row.actor }}</p><p class="text-xs text-text-muted">{{ row.role }}</p></div>
+              </div>
+            </td>
+            <td class="px-4 py-4"><button type="button" data-detail class="inline-flex items-center gap-1 rounded-lg bg-surface-container-low px-2.5 py-1 font-mono text-xs font-medium text-primary-container hover:bg-surface-container"><span class="material-symbols-outlined text-[14px]">receipt_long</span>{{ row.reference }}</button></td>
+            <td class="px-4 py-4 text-center"><button type="button" data-detail aria-label="View details" class="rounded-lg p-1 text-text-muted hover:bg-surface-container hover:text-text"><span class="material-symbols-outlined text-[18px]">visibility</span></button></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flex flex-col gap-3 p-4 md:hidden">
+      {% for row in rows %}
+      <div data-row data-kind="{{ row.kind }}" data-search="{{ row.item }} {{ row.sku }} {{ row.reference }} {{ row.actor }}" data-audit-id="{{ row.audit_id }}" data-when="{{ row.when_text() }}" data-actor="{{ row.actor }}" data-origin="{{ row.origin }}" data-ref="{{ row.reference }}" data-source="{{ row.source_note }}" data-note="{{ row.audit_note }}" class="rounded-xl bg-surface-container-low/60 p-4">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-medium text-text">{{ row.item }}</p>
+            <p class="text-xs text-text-muted">{{ row.sku }} • {{ row.category }}</p>
+          </div>
+          <p class="shrink-0 font-title text-base font-bold {% if row.change < 0 %}text-error{% else if row.kind == "void" %}text-info{% else if row.kind == "opening" %}text-primary{% else %}text-success{% endif %}">{{ row.change_text() }}</p>
+        </div>
+        <div class="mt-2 flex items-center justify-between text-sm">
+          <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold {% if row.kind == "sale" %}bg-primary-soft text-primary-dark{% else if row.kind == "purchase" %}bg-success/15 text-success{% else if row.kind == "adjustment" %}bg-accent-soft text-tertiary{% else if row.kind == "void" %}bg-info/15 text-info{% else %}bg-secondary-fixed text-on-secondary-fixed{% endif %}"><span class="material-symbols-outlined text-[13px]">{{ row.kind_icon() }}</span>{{ row.kind_label() }}</span>
+          <span class="text-text-muted">Balance: <strong class="text-text">{{ row.balance_text() }}</strong></span>
+        </div>
+        <div class="mt-2 flex items-center justify-between text-xs text-text-muted">
+          <span>{{ row.when_text() }}</span>
+          <button type="button" data-detail class="font-mono text-primary-container">{{ row.reference }}</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="px-4 py-3 text-xs text-text-muted">Showing 1–{{ rows.len() }} of {{ summary.logs }} ledger events</div>
+  </div>
+</div>
+
+<div id="detail-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-sidebar-deep/60 p-4 backdrop-blur-sm">
+  <div class="flex w-full max-w-lg flex-col gap-4 rounded-2xl bg-surface p-8 shadow-xl">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[20px]">verified</span></div>
+        <h3 class="font-title text-base font-semibold text-text">Audit record</h3>
+      </div>
+      <button type="button" data-close-detail aria-label="Close" class="rounded-lg p-1 text-text-muted hover:bg-surface-container-low hover:text-text"><span class="material-symbols-outlined text-[20px]">close</span></button>
+    </div>
+    <div class="flex flex-col gap-1 rounded-xl bg-surface-container-low p-4 font-mono text-sm">
+      <div class="flex justify-between gap-4 text-text-muted"><span>Audit ID</span><span id="m-id" class="font-semibold text-text"></span></div>
+      <div class="flex justify-between gap-4 text-text-muted"><span>Time</span><span id="m-when" class="text-right text-text"></span></div>
+      <div class="flex justify-between gap-4 text-text-muted"><span>Done by</span><span id="m-actor" class="font-semibold text-text"></span></div>
+      <div class="flex justify-between gap-4 text-text-muted"><span>Origin</span><span id="m-origin" class="text-right text-text"></span></div>
+      <div class="flex justify-between gap-4 text-text-muted"><span>Reference</span><span id="m-ref" class="font-semibold text-primary-container"></span></div>
+    </div>
+    <div class="flex flex-col gap-1">
+      <span class="text-xs font-semibold uppercase tracking-wider text-text-muted">Source</span>
+      <p id="m-source" class="rounded-xl bg-surface-container-low/70 p-4 text-sm leading-relaxed text-text"></p>
+    </div>
+    <div class="flex flex-col gap-1">
+      <span class="text-xs font-semibold uppercase tracking-wider text-text-muted">Audit note</span>
+      <p id="m-note" class="rounded-xl bg-surface-container-low/70 p-4 text-sm leading-relaxed text-text"></p>
+    </div>
+    <div class="flex justify-end"><button type="button" data-close-detail class="h-11 rounded-xl bg-surface-container px-5 text-sm font-medium text-text hover:bg-surface-container-high">Close</button></div>
+  </div>
+</div>
+
+<script src="/static/js/stock_movements.js" defer></script>
+{% endblock %}
