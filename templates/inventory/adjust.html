@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+
+{% block title %}Add Stock or Adjust · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+
+  <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[24px]">inventory_2</span></div>
+      <div>
+        <h1 class="font-title text-2xl font-semibold text-text">Add Stock or Adjust</h1>
+        <p class="text-sm text-text-muted">Record supplier deliveries, restock items or correct stock differences. Every posting is logged.</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="flex items-center gap-2 rounded-lg bg-surface px-3 py-1.5 shadow-sm"><span class="material-symbols-outlined text-[18px] text-primary">storefront</span><div><p class="text-[10px] uppercase tracking-wider text-text-muted">Active depot</p><p class="text-sm font-semibold text-text">{{ depot.name }}</p></div></div>
+      <a href="/inventory/movements" class="flex h-11 items-center gap-2 rounded-lg bg-surface px-4 text-sm font-semibold text-text shadow-sm hover:bg-surface-container"><span class="material-symbols-outlined text-[18px] text-text-muted">swap_horiz</span>Stock movements</a>
+      <a href="/inventory" class="flex h-11 items-center rounded-lg bg-surface-container-low px-4 text-sm font-medium text-text-muted hover:bg-surface-container hover:text-text">Cancel</a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+
+    <div class="flex flex-col gap-6 lg:col-span-8">
+
+      <div class="flex items-center gap-2 rounded-xl bg-surface p-1.5 shadow-sm">
+        <button type="button" data-tab="add" class="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary-container px-4 py-2.5 text-sm font-semibold text-on-primary shadow-sm"><span class="material-symbols-outlined text-[20px]">add_circle</span>Add stock</button>
+        <button type="button" data-tab="adjust" class="flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-text-muted hover:bg-surface-container-low"><span class="material-symbols-outlined text-[20px]">tune</span>Adjust stock</button>
+      </div>
+
+      <div id="view-add">
+        <form id="add-form" data-name="{{ add_item.name }}" data-base="{{ add_item.on_hand }}" data-unit="{{ add_item.unit }}" data-cost="{{ add_item.cost }}" class="flex flex-col gap-6 rounded-xl bg-surface p-6 shadow-sm sm:p-8">
+          <div class="flex flex-col gap-1">
+            <span class="w-fit rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success">Delivery receiving</span>
+            <h2 class="font-title text-xl font-semibold text-text">Stock intake and supplier purchase</h2>
+            <p class="text-xs text-text-muted">The balance updates as soon as you post.</p>
+          </div>
+
+          <div class="flex flex-col gap-3 rounded-xl bg-surface-container-low p-4">
+            <div class="flex items-center justify-between"><span class="text-xs font-semibold uppercase tracking-wide text-text">Product</span><a href="/products/new" class="flex items-center gap-1 text-sm text-primary hover:underline"><span class="material-symbols-outlined text-[16px]">add</span>New item</a></div>
+            <div class="flex items-center justify-between gap-3 rounded-lg bg-surface p-3 shadow-sm">
+              <div class="flex min-w-0 items-center gap-3">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-surface-container text-primary-dark"><span class="material-symbols-outlined text-[24px]">{{ add_item.icon }}</span></div>
+                <div class="min-w-0">
+                  <p class="truncate font-semibold text-text">{{ add_item.name }} <span class="ml-1 rounded-full bg-surface-container px-2 py-0.5 text-[11px] font-normal text-text-muted">{{ add_item.sku }}</span></p>
+                  <p class="truncate text-sm text-text-muted">{{ add_item.category }} • Retail {{ add_item.price_text() }}</p>
+                </div>
+              </div>
+              <div class="shrink-0 text-right"><p class="text-[10px] uppercase tracking-wider text-text-muted">On hand</p><p class="font-semibold text-text">{{ add_item.on_hand_text() }}</p></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <label class="flex flex-col gap-1.5">
+              <span class="flex justify-between text-xs font-medium text-text"><span>Quantity to add *</span><span class="text-text-muted">Unit: {{ add_item.unit }}</span></span>
+              <input id="add-qty" type="number" min="1" value="10" class="h-11 w-full rounded-lg bg-surface-container-low px-3.5 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container"/>
+              <span class="text-xs text-text-muted">Raises the shelf and warehouse count.</span>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="flex justify-between text-xs font-medium text-text"><span>Unit purchase cost (₦) *</span><span class="text-text-muted">Standard cost {{ add_item.cost_text() }}</span></span>
+              <input id="add-cost" type="text" inputmode="decimal" value="{{ add_item.cost }}" class="h-11 w-full rounded-lg bg-surface-container-low px-3.5 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container"/>
+              <span class="text-xs text-text-muted">Used to work out the average cost.</span>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="text-xs font-medium text-text">Date received *</span>
+              <input type="text" value="15 May 2025" class="h-11 w-full rounded-lg bg-surface-container-low px-3.5 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container"/>
+              <span class="text-xs text-text-muted">The posting date for your accounts.</span>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="flex justify-between text-xs font-medium text-text"><span>Supplier *</span><a href="/suppliers" class="font-semibold text-primary hover:underline">+ New supplier</a></span>
+              <select class="h-11 w-full rounded-lg bg-surface-container-low px-3.5 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container">
+                {% for name in suppliers %}<option>{{ name }}</option>{% endfor %}
+              </select>
+              <span class="text-xs text-text-muted">Added to the payables record for this supplier.</span>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="flex items-center justify-between text-xs font-medium text-text"><span>Amount paid (₦) *</span><span id="add-status" class="rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">Fully paid</span></span>
+              <input id="add-paid" type="text" inputmode="decimal" class="h-11 w-full rounded-lg bg-surface-container-low px-3.5 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container"/>
+              <span class="text-xs text-text-muted">Bank transfer • Access Bank business account</span>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="text-xs font-medium text-text">Reference or waybill number</span>
+              <input type="text" value="WB-LAG-2025-084" placeholder="e.g. WB-00912" class="h-11 w-full rounded-lg bg-surface-container-low px-3.5 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container"/>
+              <span class="text-xs text-text-muted">The reference on the delivery slip.</span>
+            </label>
+          </div>
+
+          <div class="flex flex-col items-center justify-between gap-4 rounded-xl bg-surface-container-low p-5 sm:flex-row">
+            <div class="flex w-full items-center gap-4 sm:w-auto">
+              <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-container"><span class="material-symbols-outlined text-[26px]">calculate</span></div>
+              <div>
+                <p class="text-xs uppercase tracking-wider text-text-muted">Stock after posting</p>
+                <p class="flex items-baseline gap-2"><span class="font-title text-base font-semibold text-text">{{ add_item.on_hand_text() }}</span><span class="material-symbols-outlined text-[16px] text-success">arrow_forward</span><span id="add-after" class="font-title text-xl font-bold text-success"></span></p>
+                <p id="add-detail" class="text-sm text-text-muted"></p>
+              </div>
+            </div>
+            <div class="w-full sm:w-auto sm:text-right">
+              <p class="text-xs uppercase tracking-wider text-text-muted">Stock value added</p>
+              <p id="add-value" class="font-title text-2xl font-bold text-primary-dark"></p>
+              <p class="text-xs text-text-muted">Recorded in total inventory assets</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-3">
+            <button type="submit" class="flex h-11 items-center gap-2 rounded-lg bg-primary-container px-6 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-dark"><span class="material-symbols-outlined text-[18px]">check</span>Save and add stock</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="view-adjust" class="hidden">
+        <form id="adjust-form" data-name="{{ adjust_item.name }}" data-base="{{ adjust_item.on_hand }}" data-unit="{{ adjust_item.unit }}" data-cost="{{ adjust_item.cost }}" class="flex flex-col gap-6 rounded-xl bg-surface p-6 shadow-sm sm:p-8">
+          <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+            <div class="flex flex-col gap-1">
+              <span class="w-fit rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-on-tertiary-fixed-variant">Audit adjustment</span>
+              <h2 class="font-title text-xl font-semibold text-text">Manual inventory adjustment</h2>
+              <p class="text-xs text-text-muted">Corrections for shrinkage, damage and recounts.</p>
+            </div>
+            <div class="flex w-fit items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-on-tertiary-fixed-variant"><span class="material-symbols-outlined text-[16px]">lock</span><span class="text-xs font-semibold">Needs PIN (supervisor or owner)</span></div>
+          </div>
+
+          <div class="flex flex-col gap-3 rounded-xl bg-surface-container-low p-4">
+            <div class="flex items-center justify-between"><span class="text-xs font-semibold uppercase tracking-wide text-text">Item to reconcile</span><span class="text-sm text-text-muted">{{ adjust_item.spot }}</span></div>
+            <div class="flex items-center justify-between gap-3 rounded-lg bg-surface p-3 shadow-sm">
+              <div class="flex min-w-0 items-center gap-3">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-surface-container text-primary-dark"><span class="material-symbols-outlined text-[24px]">{{ adjust_item.icon }}</span></div>
+                <div class="min-w-0">
+                  <p class="truncate font-semibold text-text">{{ adjust_item.name }} <span class="ml-1 rounded-full bg-surface-container px-2 py-0.5 text-[11px] font-normal text-text-muted">{{ adjust_item.sku }}</span></p>
+                  <p class="truncate text-sm text-text-muted">{{ adjust_item.category }} • Cost {{ adjust_item.cost_text() }} each</p>
+                </div>
+              </div>
+              <div class="shrink-0 text-right"><p class="text-[10px] uppercase tracking-wider text-text-muted">On hand</p><p class="font-semibold text-text">{{ adjust_item.on_hand_text() }}</p></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <span class="text-xs font-medium text-text">Adjustment direction *</span>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label class="flex cursor-pointer items-center gap-3 rounded-xl bg-surface-container-low p-3.5 hover:bg-surface-container">
+                <input type="radio" name="direction" value="deduct" checked class="h-4 w-4"/>
+                <div><p class="flex items-center gap-1.5 text-sm font-semibold text-error"><span class="material-symbols-outlined text-[18px]">remove_circle</span>Deduct (−)</p><p class="text-xs text-text-muted">Damaged, expired, stolen or wasted stock.</p></div>
+              </label>
+              <label class="flex cursor-pointer items-center gap-3 rounded-xl bg-surface-container-low p-3.5 hover:bg-surface-container">
+                <input type="radio" name="direction" value="increase" class="h-4 w-4"/>
+                <div><p class="flex items-center gap-1.5 text-sm font-semibold text-success"><span class="material-symbols-outlined text-[18px]">add_circle</span>Increase (+)</p><p class="text-xs text-text-muted">Stock found, supplier surplus or a recount.</p></div>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <label class="flex flex-col gap-1.5">
+              <span class="flex justify-between text-xs font-medium text-text"><span>Quantity to adjust *</span><span class="text-text-muted">Unit: {{ adjust_item.unit }}</span></span>
+              <input id="adjust-qty" type="number" min="1" value="2" class="h-11 w-full rounded-lg bg-surface-container-low px-3.5 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container"/>
+              <span class="text-xs text-text-muted">The exact difference to post.</span>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="text-xs font-medium text-text">Adjustment reason *</span>
+              <select class="h-11 w-full rounded-lg bg-surface-container-low px-3.5 text-sm text-text outline-none focus:ring-2 focus:ring-primary-container">
+                {% for name in reasons %}<option>{{ name }}</option>{% endfor %}
+              </select>
+              <span class="text-xs text-text-muted">Needed for audit reports.</span>
+            </label>
+          </div>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="flex items-center justify-between text-xs font-medium text-text"><span>Audit note *</span><span class="text-[11px] font-normal text-text-muted">At least 15 characters</span></span>
+            <textarea id="adjust-note" rows="3" placeholder="Explain the difference clearly for the ledger" class="w-full resize-none rounded-lg bg-surface-container-low p-3 text-sm text-text outline-none placeholder:text-text-muted focus:ring-2 focus:ring-primary-container"></textarea>
+          </label>
+
+          <div class="flex flex-col items-center justify-between gap-4 rounded-xl bg-accent-soft/40 p-4 sm:flex-row">
+            <div class="flex items-center gap-3">
+              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-sidebar"><span class="material-symbols-outlined text-[20px]">pin</span></div>
+              <div><p class="text-sm font-semibold text-text">Owner or supervisor PIN</p><p class="text-xs text-text-muted">Enter the 4-digit PIN to approve this write-off.</p></div>
+            </div>
+            <div class="flex w-full items-center gap-2 sm:w-auto">
+              <input id="adjust-pin" type="password" maxlength="4" placeholder="••••" class="h-11 w-28 rounded-lg bg-surface px-3 text-center font-title tracking-widest text-text shadow-sm outline-none focus:ring-2 focus:ring-primary-container"/>
+              <span id="pin-chip" class="hidden rounded-lg bg-success/10 px-2.5 py-1.5 text-[11px] font-bold text-success">Ready</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center justify-between gap-4 rounded-xl bg-surface-container-low p-5 sm:flex-row">
+            <div class="flex w-full items-center gap-4 sm:w-auto">
+              <div id="adjust-icon-box" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-error-container text-error"><span id="adjust-icon" class="material-symbols-outlined text-[26px]">trending_down</span></div>
+              <div>
+                <p class="text-xs uppercase tracking-wider text-text-muted">Stock after adjustment</p>
+                <p class="flex items-baseline gap-2"><span class="font-title text-base font-semibold text-text">{{ adjust_item.on_hand_text() }}</span><span class="material-symbols-outlined text-[16px] text-text-muted">arrow_forward</span><span id="adjust-after" class="font-title text-xl font-bold text-error"></span></p>
+                <p id="adjust-detail" class="text-sm text-text-muted"></p>
+              </div>
+            </div>
+            <div class="w-full sm:w-auto sm:text-right">
+              <p class="text-xs uppercase tracking-wider text-text-muted">Value effect</p>
+              <p id="adjust-value" class="font-title text-2xl font-bold text-error"></p>
+              <p class="text-xs text-text-muted">Written to inventory shrinkage</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-3">
+            <button type="button" data-tab="add" class="h-11 rounded-lg bg-surface-container-low px-4 text-sm font-medium text-text hover:bg-surface-container">Cancel</button>
+            <button type="submit" class="flex h-11 items-center gap-2 rounded-lg bg-primary-container px-6 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-dark"><span class="material-symbols-outlined text-[18px]">verified</span>Confirm and post adjustment</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-6 lg:col-span-4">
+
+      <div class="overflow-hidden rounded-xl bg-surface shadow-sm">
+        <div class="flex h-28 items-end justify-between bg-sidebar p-4 text-on-primary">
+          <div><p class="text-[11px] font-semibold uppercase tracking-wide text-accent">Active bay</p><p class="font-title text-base leading-tight">{{ depot.name }}</p></div>
+          <span class="rounded-full bg-surface/20 px-2.5 py-1 text-[11px] font-semibold">{{ depot.capacity }}% capacity</span>
+        </div>
+        <div class="flex items-center justify-between p-4">
+          <div><p class="text-xs text-text-muted">Total stock valuation</p><p class="font-title text-lg font-bold text-text">{{ depot.valuation_text() }}</p></div>
+          <div class="text-right"><p class="text-xs text-text-muted">SKU lines</p><p class="font-title text-lg font-bold text-text">{{ depot.sku_lines }} active</p></div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-4 rounded-xl bg-surface p-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2"><span class="material-symbols-outlined text-[20px] text-primary-container">swap_horiz</span><h3 class="font-title text-base font-semibold text-text">Recent operations</h3></div>
+          <a href="/inventory/movements" class="text-xs text-primary hover:underline">Full log</a>
+        </div>
+        <div class="flex flex-col gap-3">
+          {% for op in recent %}
+          <div class="flex items-start gap-3 rounded-lg bg-surface-container-low p-3">
+            <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full {% if op.kind == "add" %}bg-success/10 text-success{% else %}bg-accent-soft text-warning{% endif %}"><span class="material-symbols-outlined text-[18px]">{% if op.kind == "add" %}add{% else %}remove{% endif %}</span></div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1"><span class="truncate text-sm font-semibold text-text">{{ op.title }}</span><span class="shrink-0 text-[10px] text-text-muted">{{ op.when }}</span></div>
+              <p class="truncate text-xs text-text-muted">{{ op.note }}</p>
+              <p class="mt-0.5 flex items-center gap-1 text-[11px] text-text-muted">{% if op.verified %}<span class="material-symbols-outlined text-[12px] text-success">verified_user</span>{% endif %}{{ op.who }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-3 rounded-xl bg-sidebar p-5 text-on-primary shadow-sm">
+        <div class="flex items-center gap-2 text-accent"><span class="material-symbols-outlined text-[22px]">gavel</span><span class="font-title text-base">Permanent audit trail</span></div>
+        <p class="text-sm text-dark-text-muted">Every stock intake and manual adjustment is written to the ledger. Once confirmed, a posting cannot be erased, back-dated or edited.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="pointer-events-none fixed bottom-6 right-6 z-[70] flex translate-y-20 items-center gap-2 rounded-xl bg-surface px-4 py-3 text-sm font-medium text-text opacity-0 shadow-xl transition-all duration-300" id="toast"><span class="material-symbols-outlined text-[20px] text-success">check_circle</span><span id="toast-text"></span></div>
+<script src="/static/js/stock_adjust.js" defer></script>
+{% endblock %}
