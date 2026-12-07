@@ -16,6 +16,7 @@ async fn main() {
         .merge(domains::customers::routes::routes())
         .merge(domains::staff::routes::routes())
         .merge(domains::products::routes::routes())
+        .merge(domains::inventory::routes::routes())
 
         .merge(domains::sales::routes::routes())
         .merge(domains::finance::routes::routes())
