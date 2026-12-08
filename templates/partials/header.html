@@ -25,20 +25,51 @@
 
     <!-- notifications -->
     <div class="relative">
-      <button type="button" aria-label="Notifications" class="h-11 w-11 flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container">
+      <button type="button" data-menu-button="notifications-menu" aria-label="Notifications" class="h-11 w-11 flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container">
         <span class="material-symbols-outlined text-[20px]">notifications</span>
       </button>
-      <span class="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-accent ring-2 ring-surface"></span>
+      <span class="pointer-events-none absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-accent ring-2 ring-surface"></span>
+
+      <div id="notifications-menu" data-menu class="hidden absolute right-0 mt-2 w-72 rounded-xl bg-surface border border-border shadow-lg p-xs z-50">
+        <p class="px-md py-sm font-label text-label uppercase text-text-muted">Notifications</p>
+        <a href="/forms/submissions" class="block px-md py-sm rounded-lg hover:bg-surface-container-low">
+          <span class="block text-body-sm font-semibold text-text">New form submission</span>
+          <span class="block text-label text-text-muted">Ngozi Eze, 14 mins ago</span>
+        </a>
+        <a href="/inventory" class="block px-md py-sm rounded-lg hover:bg-surface-container-low">
+          <span class="block text-body-sm font-semibold text-text">Stock is running low</span>
+          <span class="block text-label text-text-muted">4 items need restocking</span>
+        </a>
+        <a href="/customers/debts" class="block px-md py-sm rounded-lg hover:bg-surface-container-low">
+          <span class="block text-body-sm font-semibold text-text">Overdue debts</span>
+          <span class="block text-label text-text-muted">Some customers are past their due date</span>
+        </a>
+      </div>
     </div>
 
     <div class="h-6 w-px bg-border mx-xs"></div>
 
     <!-- signed in user -->
-    <div class="flex items-center gap-sm pl-xs">
-      <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label text-label font-bold">AO</div>
-      <div class="hidden md:flex flex-col text-left">
-        <span class="font-body-sm text-body-sm font-semibold text-text">Adaeze Obi</span>
-        <span class="font-label text-label text-text-muted">Owner</span>
+    <div class="relative">
+      <button type="button" data-menu-button="user-menu" aria-label="Account menu" class="h-11 flex items-center gap-sm px-xs rounded-lg hover:bg-surface-container">
+        <span class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label text-label font-bold">AO</span>
+        <span class="hidden md:flex flex-col text-left">
+          <span class="font-body-sm text-body-sm font-semibold text-text">Adaeze Obi</span>
+          <span class="font-label text-label text-text-muted">Owner</span>
+        </span>
+        <span class="material-symbols-outlined text-text-muted text-[18px]">expand_more</span>
+      </button>
+
+      <div id="user-menu" data-menu class="hidden absolute right-0 mt-2 w-56 rounded-xl bg-surface border border-border shadow-lg p-xs z-50">
+        <a href="/settings" class="h-11 px-md rounded-lg flex items-center gap-sm text-body-md text-text hover:bg-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]">settings</span>Settings
+        </a>
+        <a href="/settings/users" class="h-11 px-md rounded-lg flex items-center gap-sm text-body-md text-text hover:bg-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]">group</span>Users
+        </a>
+        <a href="/sign-in" class="h-11 px-md rounded-lg flex items-center gap-sm text-body-md text-error hover:bg-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]">logout</span>Sign out
+        </a>
       </div>
     </div>
   </div>
