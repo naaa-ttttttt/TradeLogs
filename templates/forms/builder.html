@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Form builder · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <a href="/forms" class="text-sm text-primary">← Back to forms</a>
+      <h1 class="font-title text-2xl font-semibold text-text">{{ title }}</h1>
+    </div>
+    <div class="flex gap-2">
+      <button type="button" onclick="document.getElementById('share-dialog').showModal()" class="h-11 rounded-lg bg-surface px-4 text-sm text-text shadow-sm">Share</button>
+      <button type="button" class="h-11 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary">Save form</button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+    <div class="flex flex-col gap-2 rounded-xl bg-surface p-4 shadow-sm lg:col-span-3">
+      <h2 class="font-title text-base font-semibold text-text">Add a field</h2>
+      {% for kind in kinds %}
+      <button type="button" class="rounded-lg bg-surface-container-low px-3 py-2 text-left text-sm text-text hover:bg-primary-soft">+ {{ kind }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="flex flex-col gap-3 rounded-xl bg-surface p-4 shadow-sm lg:col-span-6">
+      {% for field in fields %}
+      <div class="rounded-lg bg-surface-container-low p-3">
+        <div class="flex justify-between gap-2 text-sm">
+          <span class="font-semibold text-text">{{ field.label }}{% if field.required %} <span class="text-error">*</span>{% endif %}</span>
+          <span class="text-xs text-text-muted">{{ field.kind }}</span>
+        </div>
+        <div class="mt-2 h-10 rounded-lg bg-surface"></div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="flex flex-col gap-3 rounded-xl bg-surface p-4 text-sm text-text shadow-sm lg:col-span-3">
+      <h2 class="font-title text-base font-semibold">Field settings</h2>
+      <label>Label<input type="text" class="mt-1 h-10 w-full rounded-lg bg-surface-container-low px-3"/></label>
+      <label>Help text<input type="text" class="mt-1 h-10 w-full rounded-lg bg-surface-container-low px-3"/></label>
+      <label class="flex items-center gap-2"><input type="checkbox"/>Required</label>
+      <label>Save to customer field
+        <select class="mt-1 h-10 w-full rounded-lg bg-surface-container-low px-3">
+          <option>Do not save</option><option>Name</option><option>Phone</option><option>Email</option><option>Address</option>
+        </select>
+      </label>
+    </div>
+  </div>
+</div>
+
+<dialog id="share-dialog" class="m-auto w-full max-w-md rounded-xl bg-surface p-6 text-text shadow-xl">
+  <h2 class="font-title text-lg font-semibold">Share form</h2>
+  <p class="mt-3 rounded-lg bg-surface-container-low p-3 font-mono text-sm">{{ link }}</p>
+  <p class="mt-3 text-sm text-text-muted">Anyone with the link can submit. Submissions are reviewed before they become customers.</p>
+  <form method="dialog" class="mt-4 flex justify-end gap-2">
+    <button type="button" onclick="navigator.clipboard.writeText('{{ link }}')" class="rounded-lg bg-primary-container px-3 py-2 text-sm text-on-primary">Copy link</button>
+    <button class="rounded-lg bg-surface-container px-3 py-2 text-sm">Done</button>
+  </form>
+</dialog>
+{% endblock %}

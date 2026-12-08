@@ -253,3 +253,42 @@ pub async fn submissions_page() -> SubmissionsTemplate {
         rows: mock_submissions(),
     }
 }
+
+// ---------- builder ----------
+
+pub struct FormField {
+    pub label: &'static str,
+    pub kind: &'static str,
+    pub required: bool,
+}
+
+fn mock_fields() -> Vec<FormField> {
+    vec![
+        FormField { label: "Business or trade name", kind: "Short text", required: true },
+        FormField { label: "Contact person full name", kind: "Short text", required: true },
+        FormField { label: "WhatsApp or phone", kind: "Phone", required: true },
+        FormField { label: "Preferred payment cycle", kind: "Dropdown", required: true },
+        FormField { label: "Monthly stock budget (₦)", kind: "Number", required: false },
+        FormField { label: "Need delivery help?", kind: "Yes or no", required: false },
+    ]
+}
+
+#[derive(Template)]
+#[template(path = "forms/builder.html")]
+pub struct BuilderTemplate {
+    pub active: &'static str,
+    pub title: &'static str,
+    pub link: &'static str,
+    pub kinds: Vec<&'static str>,
+    pub fields: Vec<FormField>,
+}
+
+pub async fn builder_page() -> BuilderTemplate {
+    BuilderTemplate {
+        active: "forms",
+        title: "Customer registration form",
+        link: "tradelogs.ng/f/ade-kyc",
+        kinds: vec!["Short text", "Long text", "Number", "Date", "Dropdown", "Yes or no", "File or image", "Phone"],
+        fields: mock_fields(),
+    }
+}
