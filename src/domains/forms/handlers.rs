@@ -212,3 +212,44 @@ pub async fn forms_page() -> FormsTemplate {
         templates: mock_templates(),
     }
 }
+
+// ---------- submissions ----------
+
+pub struct SubmissionRow {
+    pub code: &'static str,
+    pub sent_when: &'static str,
+    pub name: &'static str,
+    pub business: &'static str,
+    pub phone: &'static str,
+    pub staff: &'static str,
+    pub duplicate: bool,
+}
+
+impl SubmissionRow {
+    pub fn initials(&self) -> String {
+        initials_of(self.name)
+    }
+}
+
+fn mock_submissions() -> Vec<SubmissionRow> {
+    vec![
+        SubmissionRow { code: "#SUB-0982", sent_when: "14 mins ago", name: "Ngozi Eze", business: "Eze & Sons Trading", phone: "+234 801 234 5678", staff: "", duplicate: true },
+        SubmissionRow { code: "#SUB-0981", sent_when: "45 mins ago", name: "Babatunde Lawal", business: "Lawal Provisions Stores", phone: "+234 802 345 6789", staff: "Chinedu", duplicate: false },
+        SubmissionRow { code: "#SUB-0979", sent_when: "2 hours ago", name: "Amaka Okonkwo", business: "Divine Favour Ventures", phone: "+234 803 555 1204", staff: "", duplicate: false },
+        SubmissionRow { code: "#SUB-0975", sent_when: "3 hours ago", name: "Ibrahim Danladi", business: "Danladi Grain Depot", phone: "+234 814 772 9012", staff: "Fatima", duplicate: false },
+    ]
+}
+
+#[derive(Template)]
+#[template(path = "forms/submissions.html")]
+pub struct SubmissionsTemplate {
+    pub active: &'static str,
+    pub rows: Vec<SubmissionRow>,
+}
+
+pub async fn submissions_page() -> SubmissionsTemplate {
+    SubmissionsTemplate {
+        active: "forms",
+        rows: mock_submissions(),
+    }
+}
