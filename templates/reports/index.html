@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Reports · TradeLogs{% endblock %}
+
+{% block content %}
+<div class="flex flex-col gap-6">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="font-title text-2xl font-semibold text-text">Reports</h1>
+      <p class="text-sm text-text-muted">{{ period }}</p>
+    </div>
+    <div class="flex gap-2">
+      <button type="button" class="h-11 rounded-lg bg-surface px-4 text-sm text-text shadow-sm">Export CSV</button>
+      <button type="button" onclick="window.print()" class="h-11 rounded-lg bg-primary-container px-4 text-sm font-semibold text-on-primary">Print</button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    {% for card in cards %}
+    <div class="rounded-xl bg-surface p-5 shadow-sm">
+      <p class="text-xs font-semibold uppercase text-text-muted">{{ card.label }}</p>
+      <p class="mt-1 font-title text-2xl font-semibold text-text">{{ card.value }}</p>
+      <p class="text-xs text-text-muted">{{ card.note }}</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="overflow-x-auto rounded-xl bg-surface shadow-sm">
+    <h2 class="p-4 font-title text-base font-semibold text-text">Sales report</h2>
+    <table class="w-full whitespace-nowrap text-left text-sm text-text">
+      <thead class="bg-surface-container-low text-xs uppercase text-text-muted">
+        <tr><th class="px-4 py-3">Date</th><th class="px-4 py-3">Receipt</th><th class="px-4 py-3">Customer</th><th class="px-4 py-3">Seller</th><th class="px-4 py-3">Items</th><th class="px-4 py-3">Method</th><th class="px-4 py-3 text-right">Total</th><th class="px-4 py-3 text-right">Balance</th><th class="px-4 py-3">Status</th></tr>
+      </thead>
+      <tbody>
+        {% for sale in sales %}
+        <tr>
+          <td class="px-4 py-3">{{ sale.date }}</td>
+          <td class="px-4 py-3 text-primary">{{ sale.receipt }}</td>
+          <td class="px-4 py-3 font-semibold">{{ sale.customer }}</td>
+          <td class="px-4 py-3">{{ sale.seller }}</td>
+          <td class="px-4 py-3">{{ sale.items }}</td>
+          <td class="px-4 py-3">{{ sale.method }}</td>
+          <td class="px-4 py-3 text-right">{{ sale.total }}</td>
+          <td class="px-4 py-3 text-right">{{ sale.balance }}</td>
+          <td class="px-4 py-3"><span class="rounded-full px-2 py-1 text-xs font-semibold {% if sale.status == "Paid" %}bg-success/10 text-success{% else %}bg-accent-soft text-on-tertiary-fixed-variant{% endif %}">{{ sale.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

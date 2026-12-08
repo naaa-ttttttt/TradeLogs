@@ -7,6 +7,7 @@ pub mod dashboard;
 pub mod finance;
 pub mod inventory;
 pub mod forms;
+pub mod reports;
 pub mod imports;
 pub mod format;
 pub mod modules;
