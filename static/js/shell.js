@@ -24,15 +24,17 @@ function closeDrawer() {
 
 // close every open dropdown
 function closeAllMenus() {
-  var menus = document.querySelectorAll("[data-menu]");
-  menus.forEach(function (menu) {
+  document.querySelectorAll("[data-menu]").forEach(function (menu) {
     menu.classList.add("hidden");
+  });
+  document.querySelectorAll("[data-menu-button]").forEach(function (button) {
+    button.setAttribute("aria-expanded", "false");
   });
 }
 
 // open one dropdown, or close it if it is already open
-function toggleMenu(menu_id) {
-  var menu = document.getElementById(menu_id);
+function toggleMenu(button) {
+  var menu = document.getElementById(button.getAttribute("data-menu-button"));
   if (!menu) {
     return;
   }
@@ -40,10 +42,11 @@ function toggleMenu(menu_id) {
   closeAllMenus();
   if (was_hidden) {
     menu.classList.remove("hidden");
+    button.setAttribute("aria-expanded", "true");
   }
 }
 
-// connect the drawer buttons, the overlay and the escape key
+// connect the drawer buttons and the overlay
 function connectDrawer() {
   document.querySelectorAll("[data-open-drawer]").forEach(function (button) {
     button.addEventListener("click", openDrawer);
@@ -56,7 +59,22 @@ function connectDrawer() {
   if (overlay) {
     overlay.addEventListener("click", closeDrawer);
   }
+}
 
+// connect the dropdown buttons, a click anywhere else closes them
+function connectMenus() {
+  document.querySelectorAll("[data-menu-button]").forEach(function (button) {
+    button.setAttribute("aria-expanded", "false");
+    button.addEventListener("click", function (event) {
+      event.stopPropagation();
+      toggleMenu(button);
+    });
+  });
+  document.addEventListener("click", closeAllMenus);
+}
+
+// the escape key closes the drawer and any open menu
+function connectEscapeKey() {
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
       closeDrawer();
@@ -65,18 +83,8 @@ function connectDrawer() {
   });
 }
 
-// connect the dropdown buttons, a click anywhere else closes them
-function connectMenus() {
-  document.querySelectorAll("[data-menu-button]").forEach(function (button) {
-    button.addEventListener("click", function (event) {
-      event.stopPropagation();
-      toggleMenu(button.getAttribute("data-menu-button"));
-    });
-  });
-  document.addEventListener("click", closeAllMenus);
-}
-
 document.addEventListener("DOMContentLoaded", function () {
   connectDrawer();
   connectMenus();
+  connectEscapeKey();
 });
