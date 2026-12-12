@@ -1,0 +1,39 @@
+{% extends "base_auth.html" %}
+{% import "auth/macros.html" as ui %}
+
+{% block title %}Create organisation · TradeLogs{% endblock %}
+
+{% block account_area %}{% include "partials/account_menu.html" %}{% endblock %}
+
+{% block content %}
+<main class="w-full max-w-[640px] mt-14 sm:mt-0 bg-surface border border-border rounded-2xl shadow-sm p-6 sm:p-10">
+  <h1 class="font-headline-md text-headline-md text-text">Create your organisation</h1>
+  <p class="text-body-md text-text-muted mt-1 mb-6">You will be the Owner of this organisation.</p>
+
+  <form method="post" action="/organisations/new" class="space-y-4">
+    {% call ui::field("name", "Organisation name", "text", "organization") %}
+
+    <div>
+      <p class="font-label text-label uppercase tracking-wider text-text mb-1.5">Type of business</p>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-sm">
+        {% for kind in business_types %}
+        <button type="button" data-business-type="{{ kind.key }}" aria-pressed="{% if loop.first %}true{% else %}false{% endif %}" class="h-12 px-md flex items-center gap-sm rounded-xl bg-surface-container-low text-text text-body-sm aria-pressed:bg-primary aria-pressed:text-on-primary">
+          <span class="material-symbols-outlined text-[20px]">{{ kind.icon }}</span>
+          <span>{{ kind.label }}</span>
+        </button>
+        {% endfor %}
+      </div>
+      <input type="hidden" id="business_type" name="business_type" value="retail">
+    </div>
+
+    {% call ui::field("phone", "Contact phone", "tel", "tel") %}
+    {% call ui::field("contact_email", "Contact email", "email", "email") %}
+    {% call ui::field("address", "Address", "text", "street-address") %}
+    {% call ui::submit("Create organisation") %}
+  </form>
+
+  <a href="/organisations" class="mt-6 block text-center text-label text-text-muted hover:text-text">Back to organisations</a>
+</main>
+
+<script src="/static/js/business_type.js"></script>
+{% endblock %}
