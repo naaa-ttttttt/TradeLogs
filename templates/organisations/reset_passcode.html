@@ -1,0 +1,27 @@
+{% extends "base_auth.html" %}
+{% import "organisations/macros.html" as ui %}
+
+{% block title %}Reset passcode · TradeLogs{% endblock %}
+
+{% block account_area %}{% include "partials/account_menu.html" %}{% endblock %}
+
+{% block content %}
+<main class="w-full max-w-[560px] mt-14 sm:mt-0 bg-surface border border-border rounded-2xl shadow-sm p-6 sm:p-10">
+  {% call ui::brand() %}
+  {% call ui::badge(organisation.name, organisation.icon, "Resetting for") %}
+
+  <h1 class="font-headline-md text-headline-md text-text">Reset your passcode</h1>
+  <p class="text-body-md text-text-muted mt-1 mb-6">Create and confirm a new 6-digit passcode.</p>
+
+  {% call ui::alert() %}
+
+  <form method="post" action="/organisations/{{ organisation.slug }}/passcode/reset" data-passcode-form novalidate class="space-y-5">
+    {% call ui::pin_field("new", "New passcode", "new-password") %}
+    {% call ui::pin_field("confirm", "Confirm new passcode", "new-password") %}
+    {% call ui::show_button() %}
+    {% call ui::submit("Reset passcode") %}
+  </form>
+</main>
+
+<script src="/static/js/passcode.js"></script>
+{% endblock %}

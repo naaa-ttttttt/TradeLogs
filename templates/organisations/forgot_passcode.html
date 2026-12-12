@@ -1,0 +1,36 @@
+{% extends "base_auth.html" %}
+{% import "organisations/macros.html" as ui %}
+
+{% block title %}Forgot passcode · TradeLogs{% endblock %}
+
+{% block account_area %}{% include "partials/account_menu.html" %}{% endblock %}
+
+{% block content %}
+<main class="w-full max-w-[560px] mt-14 sm:mt-0 bg-surface border border-border rounded-2xl shadow-sm p-6 sm:p-10">
+  {% call ui::brand() %}
+  {% call ui::badge(organisation.name, organisation.icon, "Selected organisation") %}
+
+  <h1 class="font-headline-md text-headline-md text-text">Forgot your passcode?</h1>
+  <p class="text-body-md text-text-muted mt-1 mb-6">Enter your organisation username or email.</p>
+
+  <div data-sent role="status" class="hidden mb-5 p-md rounded-lg bg-success/15 text-text text-body-sm">
+    If an account matches, recovery instructions will be sent.
+  </div>
+  {% call ui::alert() %}
+
+  <!-- recovery method is not decided yet, so nothing is sent -->
+  <form data-passcode-form data-stay novalidate class="space-y-5">
+    <div>
+      <label for="identifier" class="block font-label text-label uppercase tracking-wider text-text mb-2">Username or email</label>
+      <input type="text" id="identifier" autocomplete="username" data-required="Enter your username or email." class="w-full h-11 px-md text-sm bg-surface border border-border rounded-lg text-text focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+    </div>
+    {% call ui::submit("Send recovery instructions") %}
+  </form>
+
+  <div class="mt-6 pt-5 border-t border-border text-center">
+    <a href="/organisations/{{ organisation.slug }}/sign-in" class="text-label font-label text-text-muted hover:text-text">Back to organisation sign in</a>
+  </div>
+</main>
+
+<script src="/static/js/passcode.js"></script>
+{% endblock %}
