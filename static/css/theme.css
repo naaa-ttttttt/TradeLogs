@@ -41,16 +41,16 @@ html.dark {
   color-scheme: dark;
 
   --c-background: 0 0 0;
-  --c-surface: 9 10 13;
-  --c-surface-low: 14 15 19;
-  --c-surface-mid: 20 22 27;
-  --c-surface-high: 28 30 37;
+  --c-surface: 0 0 0;
+  --c-surface-low: 10 10 12;
+  --c-surface-mid: 17 17 20;
+  --c-surface-high: 25 25 29;
 
   --c-text: 240 242 247;
-  --c-muted: 140 148 164;
-  --c-border: 30 33 41;
+  --c-muted: 140 144 156;
+  --c-border: 36 37 43;
   --c-on-surface: 240 242 247;
-  --c-on-surface-soft: 168 175 189;
+  --c-on-surface-soft: 168 172 184;
 
   --c-primary: 46 106 255;
   --c-primary-dark: 31 88 235;
@@ -69,9 +69,9 @@ html.dark {
   --c-on-error-soft: 254 202 202;
   --c-info: 56 189 248;
 
-  --c-sidebar: 4 5 7;
+  --c-sidebar: 0 0 0;
   --c-sidebar-deep: 0 0 0;
-  --c-sidebar-muted: 140 148 164;
+  --c-sidebar-muted: 140 144 156;
 }
 
 /* page defaults read the variables, so every page follows the theme */
