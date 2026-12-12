@@ -40,27 +40,27 @@
 html.dark {
   color-scheme: dark;
 
-  --c-background: 17 19 18;
-  --c-surface: 25 28 26;
-  --c-surface-low: 31 35 33;
-  --c-surface-mid: 39 43 41;
-  --c-surface-high: 48 53 50;
+  --c-background: 6 7 10;
+  --c-surface: 12 14 19;
+  --c-surface-low: 18 21 28;
+  --c-surface-mid: 26 30 39;
+  --c-surface-high: 36 41 52;
 
-  --c-text: 232 235 233;
-  --c-muted: 155 163 158;
-  --c-border: 45 50 47;
-  --c-on-surface: 232 235 233;
-  --c-on-surface-soft: 170 177 173;
+  --c-text: 236 239 245;
+  --c-muted: 144 152 168;
+  --c-border: 32 37 48;
+  --c-on-surface: 236 239 245;
+  --c-on-surface-soft: 168 175 189;
 
-  --c-primary: 34 139 98;
-  --c-primary-dark: 28 117 82;
-  --c-primary-soft: 24 52 40;
+  --c-primary: 46 106 255;
+  --c-primary-dark: 31 88 235;
+  --c-primary-soft: 14 28 66;
   --c-on-primary: 255 255 255;
 
-  --c-accent: 224 170 60;
-  --c-accent-soft: 56 44 16;
+  --c-accent: 255 200 61;
+  --c-accent-soft: 52 42 12;
   --c-on-accent: 255 228 170;
-  --c-accent-text: 235 188 80;
+  --c-accent-text: 255 205 80;
 
   --c-success: 34 197 94;
   --c-warning: 245 158 11;
@@ -69,9 +69,9 @@ html.dark {
   --c-on-error-soft: 254 202 202;
   --c-info: 56 189 248;
 
-  --c-sidebar: 12 14 13;
-  --c-sidebar-deep: 8 10 9;
-  --c-sidebar-muted: 155 163 158;
+  --c-sidebar: 3 4 7;
+  --c-sidebar-deep: 0 0 0;
+  --c-sidebar-muted: 144 152 168;
 }
 
 /* page defaults read the variables, so every page follows the theme */
