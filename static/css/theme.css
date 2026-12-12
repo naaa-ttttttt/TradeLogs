@@ -2,65 +2,65 @@
    so tailwind can still add opacity like bg-primary/20 */
 
 :root {
-  --c-background: 243 246 251;
+  --c-background: 247 247 245;
   --c-surface: 255 255 255;
-  --c-surface-low: 241 244 249;
-  --c-surface-mid: 235 238 243;
-  --c-surface-high: 229 232 237;
+  --c-surface-low: 244 244 242;
+  --c-surface-mid: 237 237 234;
+  --c-surface-high: 229 229 225;
 
-  --c-text: 15 31 61;
-  --c-muted: 100 116 139;
-  --c-border: 226 232 240;
-  --c-on-surface: 24 28 32;
-  --c-on-surface-soft: 67 70 85;
+  --c-text: 28 30 29;
+  --c-muted: 105 110 107;
+  --c-border: 228 228 224;
+  --c-on-surface: 28 30 29;
+  --c-on-surface-soft: 70 75 72;
 
-  --c-primary: 37 99 235;
-  --c-primary-dark: 29 78 216;
-  --c-primary-soft: 219 234 254;
+  --c-primary: 21 94 70;
+  --c-primary-dark: 15 73 54;
+  --c-primary-soft: 225 239 232;
   --c-on-primary: 255 255 255;
 
-  --c-accent: 255 197 49;
-  --c-accent-soft: 255 244 209;
+  --c-accent: 217 158 43;
+  --c-accent-soft: 251 241 218;
   --c-on-accent: 37 26 0;
-  --c-accent-text: 109 81 0;
+  --c-accent-text: 122 85 10;
 
   --c-success: 22 163 74;
-  --c-warning: 245 158 11;
-  --c-error: 220 38 38;
-  --c-error-soft: 255 218 214;
-  --c-on-error-soft: 147 0 10;
-  --c-info: 14 165 233;
+  --c-warning: 217 119 6;
+  --c-error: 200 40 40;
+  --c-error-soft: 253 228 225;
+  --c-on-error-soft: 140 20 20;
+  --c-info: 14 116 144;
 
-  --c-sidebar: 15 31 61;
-  --c-sidebar-deep: 10 22 48;
-  --c-sidebar-muted: 148 163 184;
+  --c-sidebar: 25 30 28;
+  --c-sidebar-deep: 18 22 20;
+  --c-sidebar-muted: 160 168 164;
 }
 
 /* dark theme: same names, new values */
 html.dark {
   color-scheme: dark;
 
-  --c-background: 11 18 32;
-  --c-surface: 17 27 46;
-  --c-surface-low: 21 33 56;
-  --c-surface-mid: 27 40 66;
-  --c-surface-high: 34 49 78;
+  --c-background: 17 19 18;
+  --c-surface: 25 28 26;
+  --c-surface-low: 31 35 33;
+  --c-surface-mid: 39 43 41;
+  --c-surface-high: 48 53 50;
 
-  --c-text: 230 236 248;
-  --c-muted: 148 163 184;
-  --c-border: 31 42 68;
-  --c-on-surface: 230 236 248;
-  --c-on-surface-soft: 148 163 184;
+  --c-text: 232 235 233;
+  --c-muted: 155 163 158;
+  --c-border: 45 50 47;
+  --c-on-surface: 232 235 233;
+  --c-on-surface-soft: 170 177 173;
 
-  --c-primary: 76 141 255;
-  --c-primary-dark: 59 125 240;
-  --c-primary-soft: 23 37 71;
+  --c-primary: 34 139 98;
+  --c-primary-dark: 28 117 82;
+  --c-primary-soft: 24 52 40;
   --c-on-primary: 255 255 255;
 
-  --c-accent: 255 197 49;
-  --c-accent-soft: 58 46 12;
-  --c-on-accent: 255 223 157;
-  --c-accent-text: 247 190 41;
+  --c-accent: 224 170 60;
+  --c-accent-soft: 56 44 16;
+  --c-on-accent: 255 228 170;
+  --c-accent-text: 235 188 80;
 
   --c-success: 34 197 94;
   --c-warning: 245 158 11;
@@ -69,9 +69,9 @@ html.dark {
   --c-on-error-soft: 254 202 202;
   --c-info: 56 189 248;
 
-  --c-sidebar: 7 13 26;
-  --c-sidebar-deep: 5 9 18;
-  --c-sidebar-muted: 148 163 184;
+  --c-sidebar: 12 14 13;
+  --c-sidebar-deep: 8 10 9;
+  --c-sidebar-muted: 155 163 158;
 }
 
 /* page defaults read the variables, so every page follows the theme */
