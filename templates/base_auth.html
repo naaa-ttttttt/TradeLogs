@@ -8,9 +8,12 @@
 </head>
 <body class="min-h-screen bg-background font-body-md text-on-surface antialiased">
 
-  <!-- theme menu stays in the top right corner -->
-  <div class="fixed top-4 right-4 z-50 rounded-full bg-surface border border-border shadow-md">
-    {% include "partials/theme_menu.html" %}
+  <!-- top right corner: the theme menu on every page, and the account menu on pages that fill the block -->
+  <div class="fixed top-4 right-4 z-50 flex items-center gap-sm">
+    <div class="rounded-full bg-surface border border-border shadow-md">
+      {% include "partials/theme_menu.html" %}
+    </div>
+    {% block account_area %}{% endblock %}
   </div>
 
   <div class="min-h-screen flex items-center justify-center p-3 sm:p-6 lg:p-10">

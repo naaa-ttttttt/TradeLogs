@@ -1,0 +1,14 @@
+<div class="relative">
+  <button type="button" data-menu-button="account-menu" aria-label="Account menu" aria-haspopup="true" class="w-9 h-9 rounded-full bg-surface border border-border shadow-md hover:bg-surface-container text-on-surface font-label text-label flex items-center justify-center transition-colors">{{ initials }}</button>
+
+  <div id="account-menu" data-menu class="hidden absolute right-0 mt-2 w-48 rounded-xl bg-surface border border-border shadow-lg p-xs z-50">
+    <a href="#" class="w-full h-11 px-md rounded-lg flex items-center gap-sm text-body-md font-body-md text-text hover:bg-surface-container-low">
+      <span class="material-symbols-outlined text-[20px]">manage_accounts</span>
+      <span>Account settings</span>
+    </a>
+    <a href="#" class="w-full h-11 px-md rounded-lg flex items-center gap-sm text-body-md font-body-md text-text hover:bg-surface-container-low">
+      <span class="material-symbols-outlined text-[20px]">logout</span>
+      <span>Sign out</span>
+    </a>
+  </div>
+</div>
