@@ -1,0 +1,19 @@
+{% extends "base_auth.html" %}
+
+{% block title %}Email verification · TradeLogs{% endblock %}
+
+{% block content %}
+<main class="w-full max-w-[480px] bg-surface border border-border rounded-2xl shadow-sm p-8 text-center">
+  {% if expired %}
+  <span class="material-symbols-outlined text-[40px] text-warning">link_off</span>
+  <h1 class="font-headline-md text-headline-md text-text mt-2">This link has expired</h1>
+  <p class="text-body-md text-text-muted mt-2">Request a new verification email.</p>
+  <a href="/verify-email" class="mt-6 flex h-11 items-center justify-center rounded-lg bg-primary text-on-primary font-semibold">Request a new link</a>
+  {% else %}
+  <span class="material-symbols-outlined text-[40px] text-success">verified</span>
+  <h1 class="font-headline-md text-headline-md text-text mt-2">Email verified</h1>
+  <p class="text-body-md text-text-muted mt-2">Your account is ready. Sign in to continue.</p>
+  <a href="/sign-in" class="mt-6 flex h-11 items-center justify-center rounded-lg bg-primary text-on-primary font-semibold">Sign in</a>
+  {% endif %}
+</main>
+{% endblock %}

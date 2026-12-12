@@ -1,0 +1,17 @@
+{% extends "base_auth.html" %}
+
+{% block title %}Check your email · TradeLogs{% endblock %}
+
+{% block content %}
+<main class="w-full max-w-[480px] bg-surface border border-border rounded-2xl shadow-sm p-8 text-center">
+  <span class="material-symbols-outlined text-[40px] text-primary">mark_email_unread</span>
+  <h1 class="font-headline-md text-headline-md text-text mt-2">Check your email</h1>
+  <p class="text-body-md text-text-muted mt-2">We sent a verification link to your email address. Open it to activate your account.</p>
+
+  <button type="button" onclick="document.getElementById('resent').classList.remove('hidden')" class="mt-6 w-full h-11 rounded-lg border border-border hover:bg-surface-container-low text-text font-semibold">Resend email</button>
+  <p id="resent" role="status" class="hidden mt-2 text-body-sm text-success">Verification email sent again.</p>
+
+  <!-- stands in for the link in the email until real emails are sent -->
+  <a href="/verify-email/confirm" class="mt-6 block text-label text-primary hover:underline">Prototype: open the verification link</a>
+</main>
+{% endblock %}
