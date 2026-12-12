@@ -1,165 +1,27 @@
 {% extends "base_auth.html" %}
+{% import "auth/macros.html" as ui %}
 
-{% block title %}Register · TradeLogs{% endblock %}
+{% block title %}Create account · TradeLogs{% endblock %}
 
 {% block content %}
-<main class="w-full max-w-5xl bg-surface rounded-2xl md:rounded-3xl shadow-xl border border-border overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[660px]">
+<main class="w-full max-w-5xl mt-14 sm:mt-0 flex bg-surface border border-border rounded-3xl shadow-xl overflow-hidden">
+  {% include "auth/brand_panel.html" %}
+  <div class="flex-1 p-6 sm:p-12">
+    <div class="max-w-md mx-auto">
+      <h1 class="font-headline-lg text-headline-lg text-text">Create your account</h1>
+      <p class="text-body-md text-text-muted mt-1 mb-6">Your account is personal. You can create or join organisations after signing in.</p>
 
-  <!-- left panel, hidden on phone -->
-  <div class="hidden lg:flex lg:col-span-5 relative p-12 text-white flex-col justify-between overflow-hidden bg-gradient-to-br from-stat-gradient-navy-start via-primary-container to-stat-gradient-blue-end">
-    <div class="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-white/10 blur-3xl pointer-events-none"></div>
-    <div class="absolute top-1/2 -right-20 w-72 h-72 rounded-full bg-accent/20 blur-2xl pointer-events-none"></div>
-
-    <div class="relative z-10 flex flex-col gap-6">
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-xl bg-white text-primary-container flex items-center justify-center font-title font-bold text-xl">T</div>
-        <span class="font-headline-md text-headline-md tracking-tight font-bold">TradeLogs</span>
-      </div>
-
-      <div class="pt-4">
-        <h2 class="font-headline-lg text-headline-lg font-bold tracking-tight leading-tight">
-          Record every sale.<br>
-          <span class="relative inline-block">
-            Know your business.
-            <svg class="absolute left-0 -bottom-1 w-full h-2.5 text-accent" preserveAspectRatio="none" viewBox="0 0 240 10"><path d="M0 6 Q120 0 240 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="4"></path></svg>
-          </span>
-        </h2>
-        <p class="mt-4 font-body-md text-body-md text-white/90 max-w-sm">
-          Set up a private workspace for your sales, stock, customers and staff.
-        </p>
-      </div>
-
-      <div class="flex flex-col gap-3 pt-2">
-        <div class="flex items-start gap-3 p-3 rounded-xl bg-white/10">
-          <span class="material-symbols-outlined text-accent text-[20px]">point_of_sale</span>
-          <div>
-            <p class="font-title text-sm font-semibold">Sales and receipts</p>
-            <p class="font-body-sm text-body-sm text-white/80">Record sales, part payments and share receipts.</p>
-          </div>
-        </div>
-        <div class="flex items-start gap-3 p-3 rounded-xl bg-white/10">
-          <span class="material-symbols-outlined text-accent text-[20px]">inventory_2</span>
-          <div>
-            <p class="font-title text-sm font-semibold">Stock and debts</p>
-            <p class="font-body-sm text-body-sm text-white/80">Track what you hold and what customers owe.</p>
-          </div>
-        </div>
-        <div class="flex items-start gap-3 p-3 rounded-xl bg-white/10">
-          <span class="material-symbols-outlined text-accent text-[20px]">groups</span>
-          <div>
-            <p class="font-title text-sm font-semibold">Staff and permissions</p>
-            <p class="font-body-sm text-body-sm text-white/80">Give each person only the access they need.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="relative z-10 pt-8 text-xs text-white/80">Every organisation sees only its own records.</div>
-  </div>
-
-  <!-- right panel with the form -->
-  <div class="lg:col-span-7 bg-surface p-6 sm:p-10 lg:p-12 flex flex-col justify-between">
-
-    <div class="flex items-center justify-between pb-6">
-      <div class="flex lg:hidden items-center gap-2">
-        <div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center font-title font-bold text-sm">T</div>
-        <span class="font-title font-semibold text-lg text-text">TradeLogs</span>
-      </div>
-      <div class="text-right ml-auto">
-        <span class="font-body-sm text-body-sm text-text-muted">Already registered? </span>
-        <a href="/sign-in" class="font-label text-label text-primary font-semibold hover:underline">Sign in</a>
-      </div>
-    </div>
-
-    <div class="flex flex-col gap-6">
-      <div>
-        <h1 class="font-headline-lg text-headline-lg font-bold text-text tracking-tight">Register your organisation</h1>
-        <p class="font-body-md text-body-md text-text-muted mt-1">Set up your TradeLogs workspace in two quick steps.</p>
-      </div>
-
-      <!-- two step indicator -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-1.5 rounded-2xl bg-surface-container-low">
-        <div class="flex items-center justify-between p-3 rounded-xl bg-surface">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-7 h-7 rounded-full bg-success text-on-primary flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-[16px] font-bold">check</span>
-            </div>
-            <div class="truncate">
-              <span class="font-label text-label text-text-muted block leading-none">Step 1: Done</span>
-              <span class="font-title text-body-sm font-semibold text-text truncate block mt-0.5">Your details</span>
-            </div>
-          </div>
-        </div>
-        <div class="flex items-center gap-2.5 p-3 rounded-xl bg-primary-soft">
-          <div class="w-7 h-7 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0 font-label text-xs font-bold">2</div>
-          <div class="min-w-0">
-            <span class="font-label text-label text-primary font-bold block leading-none">Step 2: Now</span>
-            <span class="font-title text-body-sm font-semibold text-primary truncate block mt-0.5">Your organisation</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- no required fields yet, the backend adds validation -->
-      <form action="/onboarding" method="get" class="flex flex-col gap-5">
-
-        <div class="flex flex-col gap-1.5">
-          <label for="org_name" class="font-label text-label text-text font-semibold">Organisation name</label>
-          <div class="relative">
-            <span class="material-symbols-outlined absolute left-3.5 top-3 text-text-muted text-[20px]">domain</span>
-            <input type="text" id="org_name" name="org_name" placeholder="e.g. Ade Stores" class="w-full h-11 pl-11 pr-4 rounded-xl bg-surface-container-low border border-border text-text font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary placeholder:text-text-muted">
-          </div>
-        </div>
-
-        <div class="flex flex-col gap-2">
-          <div class="flex items-center justify-between">
-            <span class="font-label text-label text-text font-semibold">Type of business</span>
-            <span class="font-label text-label text-text-muted">Pick the closest</span>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-            {% for kind in business_types %}
-            <button type="button" data-business-type="{{ kind.key }}" onclick="selectBusinessType(this)" aria-pressed="{% if loop.first %}true{% else %}false{% endif %}" class="group min-h-[44px] flex items-center justify-between p-3 rounded-xl bg-surface-container-low text-text hover:bg-surface-container aria-pressed:bg-primary-container aria-pressed:text-on-primary transition-colors text-left">
-              <span class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-[20px]">{{ kind.icon }}</span>
-                <span class="font-title text-body-sm font-medium">{{ kind.label }}</span>
-              </span>
-              <span class="material-symbols-outlined text-[18px] hidden group-aria-pressed:inline-block">check_circle</span>
-            </button>
-            {% endfor %}
-          </div>
-          <input type="hidden" id="business_type" name="business_type" value="retail">
-        </div>
-
-        <div class="flex flex-col gap-1.5">
-          <label for="org_address" class="font-label text-label text-text font-semibold">Organisation address</label>
-          <div class="relative">
-            <span class="material-symbols-outlined absolute left-3.5 top-3 text-text-muted text-[20px]">pin_drop</span>
-            <input type="text" id="org_address" name="org_address" placeholder="Street, town, state" class="w-full h-11 pl-11 pr-4 rounded-xl bg-surface-container-low border border-border text-text font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary placeholder:text-text-muted">
-          </div>
-        </div>
-
-        <div class="flex items-start gap-3 p-3.5 rounded-xl bg-accent-soft text-text">
-          <span class="material-symbols-outlined text-warning text-[22px] shrink-0 mt-0.5">admin_panel_settings</span>
-          <div class="flex flex-col">
-            <span class="font-title text-body-sm font-bold text-text">You will be the Owner of this organisation.</span>
-            <p class="font-body-sm text-body-sm text-text-muted mt-0.5">Owners manage staff, settings and permissions, and can see every audit record.</p>
-          </div>
-        </div>
-
-        <div class="flex flex-col sm:flex-row items-center gap-3 pt-2">
-          <button type="submit" class="w-full sm:flex-1 h-12 px-6 rounded-xl bg-primary-container hover:bg-primary-dark text-on-primary font-title text-sm font-semibold flex items-center justify-center gap-2 shadow-md transition-colors">
-            <span>Create workspace</span>
-            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
-          </button>
-          <a href="#" class="w-full sm:w-auto h-12 px-4 rounded-xl text-text hover:bg-surface-container-low font-label text-label font-medium flex items-center justify-center gap-1.5 transition-colors">
-            <span class="material-symbols-outlined text-[18px]">arrow_back</span>
-            <span>Back to your details</span>
-          </a>
-        </div>
+      <form method="post" action="/register" data-match class="space-y-4">
+        {% call ui::field("full_name", "Full name", "text", "name") %}
+        {% call ui::field("email", "Email", "email", "email") %}
+        {% call ui::password("password", "Password", "new-password") %}
+        {% call ui::password("confirm_password", "Confirm password", "new-password") %}
+        <p data-match-error role="alert" class="hidden text-body-sm text-error">The passwords do not match.</p>
+        {% call ui::submit("Create account") %}
       </form>
-    </div>
+      {% call ui::google() %}
 
-    <div class="pt-6 font-label text-label text-text-muted">
-      By creating a workspace, you agree to the <a href="#" class="text-primary hover:underline">Terms of Service</a> and <a href="#" class="text-primary hover:underline">Privacy Policy</a>.
+      <p class="mt-6 text-center text-body-sm text-text-muted">Already have an account? <a href="/sign-in" class="text-primary font-semibold hover:underline">Sign in</a></p>
     </div>
   </div>
 </main>
