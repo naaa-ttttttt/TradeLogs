@@ -40,38 +40,38 @@
 html.dark {
   color-scheme: dark;
 
-  --c-background: 6 7 10;
-  --c-surface: 12 14 19;
-  --c-surface-low: 18 21 28;
-  --c-surface-mid: 26 30 39;
-  --c-surface-high: 36 41 52;
+  --c-background: 0 0 0;
+  --c-surface: 9 10 13;
+  --c-surface-low: 14 15 19;
+  --c-surface-mid: 20 22 27;
+  --c-surface-high: 28 30 37;
 
-  --c-text: 236 239 245;
-  --c-muted: 144 152 168;
-  --c-border: 32 37 48;
-  --c-on-surface: 236 239 245;
+  --c-text: 240 242 247;
+  --c-muted: 140 148 164;
+  --c-border: 30 33 41;
+  --c-on-surface: 240 242 247;
   --c-on-surface-soft: 168 175 189;
 
   --c-primary: 46 106 255;
   --c-primary-dark: 31 88 235;
-  --c-primary-soft: 14 28 66;
+  --c-primary-soft: 8 18 48;
   --c-on-primary: 255 255 255;
 
   --c-accent: 255 200 61;
-  --c-accent-soft: 52 42 12;
+  --c-accent-soft: 44 35 8;
   --c-on-accent: 255 228 170;
   --c-accent-text: 255 205 80;
 
   --c-success: 34 197 94;
   --c-warning: 245 158 11;
   --c-error: 248 113 113;
-  --c-error-soft: 69 26 26;
+  --c-error-soft: 60 20 20;
   --c-on-error-soft: 254 202 202;
   --c-info: 56 189 248;
 
-  --c-sidebar: 3 4 7;
+  --c-sidebar: 4 5 7;
   --c-sidebar-deep: 0 0 0;
-  --c-sidebar-muted: 144 152 168;
+  --c-sidebar-muted: 140 148 164;
 }
 
 /* page defaults read the variables, so every page follows the theme */
