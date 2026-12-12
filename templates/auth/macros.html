@@ -1,0 +1,27 @@
+{% macro field(id, label, kind, autocomplete) %}
+<div>
+  <label for="{{ id }}" class="block font-label text-label uppercase tracking-wider text-text mb-1.5">{{ label }}</label>
+  <input type="{{ kind }}" id="{{ id }}" name="{{ id }}" autocomplete="{{ autocomplete }}" required class="w-full h-11 px-md text-sm bg-surface-container-low border border-border rounded-xl text-text focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+</div>
+{% endmacro %}
+
+{% macro password(id, label, autocomplete) %}
+<div>
+  <label for="{{ id }}" class="block font-label text-label uppercase tracking-wider text-text mb-1.5">{{ label }}</label>
+  <div class="relative">
+    <input type="password" id="{{ id }}" name="{{ id }}" autocomplete="{{ autocomplete }}" required class="w-full h-11 pl-md pr-12 text-sm bg-surface-container-low border border-border rounded-xl text-text focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+    <button type="button" data-target="{{ id }}" onclick="togglePassword(this)" aria-label="Show or hide password" class="absolute right-0 top-0 h-11 w-11 flex items-center justify-center text-text-muted">
+      <span class="material-symbols-outlined text-[20px]">visibility_off</span>
+    </button>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro submit(label) %}
+<button type="submit" class="w-full h-12 rounded-xl bg-primary hover:bg-primary-dark text-on-primary text-body-md font-semibold">{{ label }}</button>
+{% endmacro %}
+
+{% macro google() %}
+<!-- visual only until google sign-in is built -->
+<button type="button" class="mt-md w-full h-12 rounded-xl border border-border hover:bg-surface-container-low text-text text-body-md font-semibold">Continue with Google</button>
+{% endmacro %}
