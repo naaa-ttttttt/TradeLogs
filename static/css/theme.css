@@ -2,25 +2,25 @@
    so tailwind can still add opacity like bg-primary/20 */
 
 :root {
-  --c-background: 247 247 245;
+  --c-background: 246 247 250;
   --c-surface: 255 255 255;
-  --c-surface-low: 244 244 242;
-  --c-surface-mid: 237 237 234;
-  --c-surface-high: 229 229 225;
+  --c-surface-low: 241 243 248;
+  --c-surface-mid: 233 236 243;
+  --c-surface-high: 224 228 238;
 
-  --c-text: 28 30 29;
-  --c-muted: 105 110 107;
-  --c-border: 228 228 224;
-  --c-on-surface: 28 30 29;
-  --c-on-surface-soft: 70 75 72;
+  --c-text: 22 24 31;
+  --c-muted: 100 106 120;
+  --c-border: 226 230 238;
+  --c-on-surface: 22 24 31;
+  --c-on-surface-soft: 66 72 86;
 
-  --c-primary: 21 94 70;
-  --c-primary-dark: 15 73 54;
-  --c-primary-soft: 225 239 232;
+  --c-primary: 31 91 255;
+  --c-primary-dark: 20 68 214;
+  --c-primary-soft: 224 233 255;
   --c-on-primary: 255 255 255;
 
-  --c-accent: 217 158 43;
-  --c-accent-soft: 251 241 218;
+  --c-accent: 255 200 61;
+  --c-accent-soft: 255 244 214;
   --c-on-accent: 37 26 0;
   --c-accent-text: 122 85 10;
 
@@ -31,9 +31,9 @@
   --c-on-error-soft: 140 20 20;
   --c-info: 14 116 144;
 
-  --c-sidebar: 25 30 28;
-  --c-sidebar-deep: 18 22 20;
-  --c-sidebar-muted: 160 168 164;
+  --c-sidebar: 10 12 18;
+  --c-sidebar-deep: 5 6 10;
+  --c-sidebar-muted: 150 158 175;
 }
 
 /* dark theme: same names, new values */
