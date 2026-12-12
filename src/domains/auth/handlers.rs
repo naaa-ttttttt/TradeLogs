@@ -1,22 +1,14 @@
 use askama_axum::Template;
+use axum::response::Redirect;
 
 // sign-in has no data yet, so the page is an empty struct
 #[derive(Template)]
 #[template(path = "auth/sign_in.html")]
 pub struct SignInPage;
 
-// one tile in the business type grid on the register page
-pub struct BusinessType {
-    pub key: &'static str,
-    pub label: &'static str,
-    pub icon: &'static str,
-}
-
 #[derive(Template)]
 #[template(path = "auth/register.html")]
-pub struct RegisterPage {
-    pub business_types: Vec<BusinessType>,
-}
+pub struct RegisterPage;
 
 // one row of the setup checklist
 pub struct OnboardingStep {
@@ -44,18 +36,6 @@ pub struct OnboardingPage {
 }
 
 
-// the six business types on the register page
-fn build_business_types() -> Vec<BusinessType> {
-    let retail = BusinessType { key: "retail", label: "Retail", icon: "shopping_cart" };
-    let food = BusinessType { key: "food", label: "Food", icon: "restaurant" };
-    let salon = BusinessType { key: "salon", label: "Salon", icon: "content_cut" };
-    let health = BusinessType { key: "health", label: "Health centre", icon: "local_hospital" };
-    let services = BusinessType { key: "services", label: "Services", icon: "handshake" };
-    let other = BusinessType { key: "other", label: "Other", icon: "more_horiz" };
-
-    vec![retail, food, salon, health, services, other]
-}
-
 // the six setup steps, with the first two already done
 fn build_steps() -> Vec<OnboardingStep> {
     let profile = OnboardingStep { number: 1, title: "Complete organisation profile", description: "Name, address, contact details and logo are saved.", status: "done", icon: "domain", action_label: "Edit details", action_icon: "arrow_forward", hint: "Done today" };
@@ -73,11 +53,7 @@ pub async fn sign_in_page() -> SignInPage {
 }
 
 pub async fn register_page() -> RegisterPage {
-    let page = RegisterPage {
-        business_types: build_business_types(),
-    };
-
-    page
+    RegisterPage
 }
 
 pub async fn onboarding_page() -> OnboardingPage {
@@ -100,4 +76,36 @@ pub async fn onboarding_page() -> OnboardingPage {
     };
 
     page
+}
+
+#[derive(Template)]
+#[template(path = "auth/check_email.html")]
+pub struct CheckEmailPage;
+
+#[derive(Template)]
+#[template(path = "auth/email_result.html")]
+pub struct EmailResultPage {
+    pub expired: bool,
+}
+
+pub async fn check_email_page() -> CheckEmailPage {
+    CheckEmailPage
+}
+
+pub async fn verified_page() -> EmailResultPage {
+    EmailResultPage { expired: false }
+}
+
+pub async fn expired_page() -> EmailResultPage {
+    EmailResultPage { expired: true }
+}
+
+// mock registration: ask the person to check their email
+pub async fn submit_register() -> Redirect {
+    Redirect::to("/verify-email")
+}
+
+// mock account sign-in: go to the organisation list
+pub async fn submit_account_sign_in() -> Redirect {
+    Redirect::to("/organisations")
 }
