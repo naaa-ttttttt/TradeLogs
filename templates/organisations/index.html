@@ -1,0 +1,55 @@
+{% extends "base_auth.html" %}
+{% import "organisations/macros.html" as ui %}
+
+{% block title %}Your organisations · TradeLogs{% endblock %}
+
+{% block account_area %}{% include "partials/account_menu.html" %}{% endblock %}
+
+{% block content %}
+<main class="w-full max-w-[560px] mt-14 sm:mt-0 bg-surface border border-border rounded-2xl shadow-sm p-6 sm:p-10">
+  {% call ui::brand() %}
+
+  <h1 class="font-headline-md text-headline-md text-text">Welcome back, {{ first_name }}</h1>
+
+  {% if organisations.is_empty() %}
+  <div class="my-5 p-lg rounded-xl bg-surface-container-low border border-border text-center">
+    <span class="material-symbols-outlined text-[32px] text-text-muted">domain</span>
+    <h2 class="font-title text-title text-text">You are not part of any organisation yet</h2>
+    <p class="text-body-md text-text-muted mt-1">Create your business workspace, or accept an invitation if someone invited you.</p>
+  </div>
+  {% else %}
+  <p class="text-body-md text-text-muted mt-1 mb-5">Choose an organisation to continue.</p>
+
+  <div class="relative mb-4">
+    <span class="material-symbols-outlined absolute left-3 top-2.5 text-[20px] text-text-muted">search</span>
+    <input type="search" id="organisation-search" placeholder="Search your organisations" aria-label="Search your organisations" class="w-full h-11 pl-11 pr-4 text-sm bg-surface border border-border rounded-lg text-text focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+  </div>
+
+  <div id="organisation-list" class="mb-5 rounded-lg border border-border divide-y divide-border max-h-[248px] overflow-y-auto">
+    {% for organisation in organisations %}
+    <a href="/organisations/{{ organisation.slug }}/sign-in" data-name="{{ organisation.name }}" class="flex items-center gap-md min-h-[56px] px-md py-sm hover:bg-surface-container-low">
+      <span class="w-10 h-10 rounded-lg bg-primary-soft text-primary flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[20px]">{{ organisation.icon }}</span>
+      </span>
+      <span class="flex-1 min-w-0">
+        <span class="block text-body-md font-semibold text-text truncate">{{ organisation.name }}</span>
+        <span class="block text-label text-text-muted">{{ organisation.role }}</span>
+      </span>
+      <span class="material-symbols-outlined text-[20px] text-text-muted">chevron_right</span>
+    </a>
+    {% endfor %}
+  </div>
+
+  <p id="organisation-no-match" class="hidden mb-5 py-xl rounded-lg border border-border text-center text-body-md text-text-muted">No organisation matches your search.</p>
+  {% endif %}
+
+  <a href="/organisations/new" class="w-full h-11 rounded-lg border border-border hover:bg-surface-container-low text-text text-body-md font-semibold flex items-center justify-center gap-sm">
+    <span class="material-symbols-outlined text-[18px]">add</span>
+    <span>Create an organisation</span>
+  </a>
+
+  <p class="mt-6 text-center text-label text-text-muted">Have an invitation? <a href="#" class="text-primary font-semibold hover:underline">Accept invitation</a></p>
+</main>
+
+<script src="/static/js/organisations.js"></script>
+{% endblock %}
