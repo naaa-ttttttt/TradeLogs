@@ -1,2 +1,9 @@
-/target
-/target
+# Rust build artifacts
+/target/
+
+# Environment variables
+.env
+.env.*
+
+# Allow example environment file
+!.env.example
