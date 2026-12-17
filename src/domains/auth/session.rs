@@ -11,3 +11,16 @@ pub const REMEMBER_IDLE_MINUTES: i32 = 60 * 24 * 30;
 pub const SESSION_HOURS: i64 = 24;
 pub const REMEMBER_DAYS: i64 = 30;
 
+pub fn session_cookie(token: String, remember: bool, secure: bool) -> Cookie<'static> {
+    let mut builder = Cookie::build((COOKIE_NAME, token))
+        .path("/")
+        .http_only(true)
+        .same_site(SameSite::Lax)
+        .secure(secure);
+
+    if remember {
+        builder = builder.max_age(Duration::days(REMEMBER_DAYS));
+    }
+
+    builder.build()
+}
