@@ -157,3 +157,20 @@ pub async fn verify_email(pool: &PgPool, token: &str) -> Result<bool, sqlx::Erro
         None => Ok(false),
     }
 }
+
+
+pub async fn resend_verification(
+    pool: &PgPool,
+    app_url: &str,
+    email: &str,
+) -> Result<(), sqlx::Error> {
+    let email = email.trim().to_lowercase();
+
+    if let Some(user) = repo::find_user_by_email(pool, &email).await? {
+        if user.email_verified_at.is_none() {
+            send_verification_email(pool, app_url, &user).await?;
+        }
+    }
+
+    Ok(())
+}
