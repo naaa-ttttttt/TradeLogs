@@ -115,3 +115,27 @@ pub async fn mark_email_verified(
 
     Ok(())
 }
+
+
+pub async fn insert_session(
+    pool: &PgPool,
+    session_id: Uuid,
+    user_id: Uuid,
+    token_hash: &str,
+    remember: bool,
+    expires_at: DateTime<Utc>,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "INSERT INTO sessions (session_id, user_id, token_hash, remember, expires_at)
+         VALUES ($1, $2, $3, $4, $5)",
+    )
+    .bind(session_id)
+    .bind(user_id)
+    .bind(token_hash)
+    .bind(remember)
+    .bind(expires_at)
+    .execute(pool)
+    .await?;
+
+    Ok(())
+}
