@@ -6,3 +6,7 @@ pub fn generate_token() -> String {
     OsRng.fill_bytes(&mut bytes);
     hex::encode(bytes)
 }
+
+pub fn hash_token(token: &str) -> String {
+    hex::encode(Sha256::digest(token.as_bytes()))
+}
