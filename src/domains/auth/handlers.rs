@@ -1,5 +1,13 @@
 use askama_axum::Template;
-use axum::response::Redirect;
+use axum::{
+    extract::State,
+    response::{IntoResponse, Redirect, Response},
+    Form,
+};
+use serde::Deserialize;
+
+use super::service;
+use crate::state::AppState;
 
 // sign-in has no data yet, so the page is an empty struct
 #[derive(Template)]
@@ -8,7 +16,18 @@ pub struct SignInPage;
 
 #[derive(Template)]
 #[template(path = "auth/register.html")]
-pub struct RegisterPage;
+pub struct RegisterPage {
+    pub error: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub struct RegisterForm {
+    pub first_name: String,
+    pub last_name: String,
+    pub email: String,
+    pub password: String,
+    pub confirm_password: String,
+}
 
 // one row of the setup checklist
 pub struct OnboardingStep {
@@ -53,7 +72,7 @@ pub async fn sign_in_page() -> SignInPage {
 }
 
 pub async fn register_page() -> RegisterPage {
-    RegisterPage
+    RegisterPage { error: None }
 }
 
 pub async fn onboarding_page() -> OnboardingPage {
@@ -100,9 +119,32 @@ pub async fn expired_page() -> EmailResultPage {
     EmailResultPage { expired: true }
 }
 
-// mock registration: ask the person to check their email
-pub async fn submit_register() -> Redirect {
-    Redirect::to("/verify-email")
+pub async fn submit_register(
+    State(state): State<AppState>,
+    Form(form): Form<RegisterForm>,
+) -> Response {
+    if form.password != form.confirm_password {
+        return RegisterPage {
+            error: Some("The passwords do not match".to_string()),
+        }
+        .into_response();
+    }
+
+    match service::register_user(
+        &state.db,
+        &form.first_name,
+        &form.last_name,
+        &form.email,
+        &form.password,
+    )
+    .await
+    {
+        Ok(_) => Redirect::to("/verify-email").into_response(),
+        Err(err) => RegisterPage {
+            error: Some(err.to_string()),
+        }
+        .into_response(),
+    }
 }
 
 // mock account sign-in: go to the organisation list

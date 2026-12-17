@@ -12,8 +12,12 @@
       <p class="text-body-md text-text-muted mt-1 mb-6">Your account is personal. You can create or join organisations after signing in.</p>
 
       <form method="post" action="/register" data-match class="space-y-4">
-        {% call ui::field("full_name", "Full name", "text", "name") %}
-        {% call ui::field("email", "Email", "email", "email") %}
+        {% if let Some(error) = error %}
+        <p role="alert" class="text-body-sm text-error">{{ error }}</p>
+        {% endif %}
+        {% call ui::field("first_name", "First name", "text", "given-name") %}
+        {% call ui::field("last_name", "Last name", "text", "family-name") %}
+       {% call ui::field("email", "Email", "email", "email") %}
         {% call ui::password("password", "Password", "new-password") %}
         {% call ui::password("confirm_password", "Confirm password", "new-password") %}
         <p data-match-error role="alert" class="hidden text-body-sm text-error">The passwords do not match.</p>
