@@ -1,7 +1,8 @@
+use chrono::{DateTime, Utc};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use super::model::User;
+use super::model::{AuthToken, User};
 
 pub async fn insert_user(
     pool: &PgPool,
