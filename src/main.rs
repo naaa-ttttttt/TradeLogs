@@ -4,6 +4,7 @@ use tower_http::services::ServeDir;
 
 mod domains;
 mod state;
+mod email;
 
 use state::AppState;
 
@@ -21,7 +22,10 @@ async fn main() {
         .await
         .expect("failed to connect to the database");
 
-    let state = AppState { db };
+    let app_url = std::env::var("APP_URL")
+    .unwrap_or_else(|_| "http://127.0.0.1:3000".to_string());
+
+    let state = AppState { db, app_url };
 
     let app = Router::new()
         .merge(domains::dashboard::routes())
