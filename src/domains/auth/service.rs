@@ -79,3 +79,31 @@ async fn hash_password(password: String) -> Result<String, RegisterError> {
     .await
     .map_err(|_| RegisterError::Internal)?
 }
+
+pub async fn register_user(
+    pool: &PgPool,
+    first_name: &str,
+    last_name: &str,
+    email: &str,
+    password: &str,
+) -> Result<User, RegisterError> {
+    let first_name = clean_name(first_name, "First name")?;
+    let last_name = clean_name(last_name, "Last name")?;
+    let email = clean_email(email)?;
+    check_password(password)?;
+
+    let password_hash = hash_password(password.to_string()).await?;
+    let user_id = Uuid::new_v4();
+
+    repo::insert_user(pool, user_id, &first_name, &last_name, &email, &password_hash)
+        .await
+        .map_err(|err| match &err {
+            sqlx::Error::Database(db_err) if db_err.is_unique_violation() => {
+                RegisterError::EmailTaken
+            }
+            _ => {
+                eprintln!("register_user failed: {err}");
+                RegisterError::Internal
+            }
+        })
+}
