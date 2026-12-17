@@ -139,3 +139,29 @@ pub async fn insert_session(
 
     Ok(())
 }
+
+
+pub async fn find_user_by_session(
+    pool: &PgPool,
+    token_hash: &str,
+    idle_minutes: i32,
+    remember_idle_minutes: i32,
+) -> Result<Option<User>, sqlx::Error> {
+    sqlx::query_as::<_, User>(
+        "UPDATE sessions s
+         SET last_seen_at = NOW()
+         FROM users u
+         WHERE s.token_hash = $1
+           AND s.user_id = u.user_id
+           AND s.expires_at > NOW()
+           AND s.last_seen_at > NOW() - make_interval(
+                 mins => CASE WHEN s.remember THEN $3::int ELSE $2::int END)
+         RETURNING u.*",
+    )
+    .bind(token_hash)
+    .bind(idle_minutes)
+    .bind(remember_idle_minutes)
+    .fetch_optional(pool)
+    .await
+}
+
