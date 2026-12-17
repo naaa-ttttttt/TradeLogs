@@ -1,6 +1,6 @@
 use askama_axum::Template;
 use axum::{
-    extract::State,
+    extract::{Query, State},
     response::{IntoResponse, Redirect, Response},
     Form,
 };
@@ -99,7 +99,16 @@ pub async fn onboarding_page() -> OnboardingPage {
 
 #[derive(Template)]
 #[template(path = "auth/check_email.html")]
-pub struct CheckEmailPage;
+pub struct CheckEmailPage {
+    pub email: String,
+    pub sent: bool,
+}
+
+#[derive(Deserialize)]
+pub struct CheckEmailQuery {
+    pub email: Option<String>,
+    pub sent: Option<String>,
+}
 
 #[derive(Template)]
 #[template(path = "auth/email_result.html")]
@@ -107,8 +116,11 @@ pub struct EmailResultPage {
     pub expired: bool,
 }
 
-pub async fn check_email_page() -> CheckEmailPage {
-    CheckEmailPage
+pub async fn check_email_page(Query(query): Query<CheckEmailQuery>) -> CheckEmailPage {
+    CheckEmailPage {
+        email: query.email.unwrap_or_default(),
+        sent: query.sent.is_some(),
+    }
 }
 
 pub async fn verified_page() -> EmailResultPage {
@@ -139,7 +151,15 @@ pub async fn submit_register(
     )
     .await
     {
-        Ok(_) => Redirect::to("/verify-email").into_response(),
+        Ok(user) => {
+            if let Err(err) =
+                service::send_verification_email(&state.db, &state.app_url, &user).await
+            {
+                eprintln!("send_verification_email failed: {err}");
+            }
+            let email = urlencoding::encode(&user.email);
+            Redirect::to(&format!("/verify-email?email={email}")).into_response()
+        }
         Err(err) => RegisterPage {
             error: Some(err.to_string()),
         }
@@ -150,4 +170,45 @@ pub async fn submit_register(
 // mock account sign-in: go to the organisation list
 pub async fn submit_account_sign_in() -> Redirect {
     Redirect::to("/organisations")
+}
+
+#[derive(Deserialize)]
+pub struct ConfirmQuery {
+    pub token: Option<String>,
+}
+
+pub async fn confirm_email(
+    State(state): State<AppState>,
+    Query(query): Query<ConfirmQuery>,
+) -> EmailResultPage {
+    let verified = match query.token {
+        Some(token) => service::verify_email(&state.db, &token)
+            .await
+            .unwrap_or_else(|err| {
+                eprintln!("verify_email failed: {err}");
+                false
+            }),
+        None => false,
+    };
+
+    EmailResultPage { expired: !verified }
+}
+
+#[derive(Deserialize)]
+pub struct ResendForm {
+    pub email: String,
+}
+
+pub async fn submit_resend(
+    State(state): State<AppState>,
+    Form(form): Form<ResendForm>,
+) -> Redirect {
+    if let Err(err) =
+        service::resend_verification(&state.db, &state.app_url, &form.email).await
+    {
+        eprintln!("resend_verification failed: {err}");
+    }
+
+    let email = urlencoding::encode(form.email.trim());
+    Redirect::to(&format!("/verify-email?email={email}&sent=1"))
 }
