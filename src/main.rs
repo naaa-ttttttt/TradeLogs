@@ -25,7 +25,7 @@ async fn main() {
 
     let app = Router::new()
         .merge(domains::dashboard::routes())
-        .merge(domains::auth::routes::routes())
+        .merge(domains::auth::routes::routes(state))
         .merge(domains::settings::routes::routes())
         .merge(domains::modules::routes::routes())
         .merge(domains::access::routes::routes())
