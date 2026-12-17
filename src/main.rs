@@ -1,8 +1,13 @@
 use axum::Router;
+use sqlx::postgres::PgPoolOptions;
 use tower_http::services::ServeDir;
 
 mod domains;
+mod state;
 
+use state::AppState;
+
+// main function
 #[tokio::main]
 async fn main() {
     let app = Router::new()
