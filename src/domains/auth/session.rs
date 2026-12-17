@@ -24,3 +24,7 @@ pub fn session_cookie(token: String, remember: bool, secure: bool) -> Cookie<'st
 
     builder.build()
 }
+
+pub fn removal_cookie() -> Cookie<'static> {
+    Cookie::build(COOKIE_NAME).path("/").build()
+}
