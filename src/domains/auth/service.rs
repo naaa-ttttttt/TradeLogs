@@ -2,11 +2,14 @@ use argon2::{
     password_hash::{rand_core::OsRng, PasswordHasher, SaltString},
     Argon2,
 };
+use chrono::{Duration, Utc};
 use sqlx::PgPool;
 use thiserror::Error;
 use uuid::Uuid;
 
-use super::{model::User, repo};
+use super::{model::User, repo, tokens};
+use crate::email;
+
 
 #[derive(Debug, Error)]
 pub enum RegisterError {
