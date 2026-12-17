@@ -35,3 +35,27 @@ pub async fn find_user_by_email(
         .fetch_optional(pool)
         .await
 }
+
+
+pub async fn insert_token(
+    pool: &PgPool,
+    token_id: Uuid,
+    user_id: Uuid,
+    purpose: &str,
+    token_hash: &str,
+    expires_at: DateTime<Utc>,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "INSERT INTO auth_tokens (token_id, user_id, purpose, token_hash, expires_at)
+         VALUES ($1, $2, $3, $4, $5)",
+    )
+    .bind(token_id)
+    .bind(user_id)
+    .bind(purpose)
+    .bind(token_hash)
+    .bind(expires_at)
+    .execute(pool)
+    .await?;
+
+    Ok(())
+}
