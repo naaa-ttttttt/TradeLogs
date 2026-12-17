@@ -80,3 +80,21 @@ pub async fn consume_token(
     .fetch_optional(pool)
     .await
 }
+
+pub async fn invalidate_user_tokens(
+    pool: &PgPool,
+    user_id: Uuid,
+    purpose: &str,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "UPDATE auth_tokens
+         SET used_at = NOW()
+         WHERE user_id = $1 AND purpose = $2 AND used_at IS NULL",
+    )
+    .bind(user_id)
+    .bind(purpose)
+    .execute(pool)
+    .await?;
+
+    Ok(())
+}
