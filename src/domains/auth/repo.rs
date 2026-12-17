@@ -98,3 +98,20 @@ pub async fn invalidate_user_tokens(
 
     Ok(())
 }
+
+
+pub async fn mark_email_verified(
+    pool: &PgPool,
+    user_id: Uuid,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "UPDATE users
+         SET email_verified_at = NOW(), updated_at = NOW()
+         WHERE user_id = $1 AND email_verified_at IS NULL",
+    )
+    .bind(user_id)
+    .execute(pool)
+    .await?;
+
+    Ok(())
+}
