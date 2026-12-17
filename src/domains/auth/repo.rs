@@ -165,3 +165,11 @@ pub async fn find_user_by_session(
     .await
 }
 
+pub async fn delete_session(pool: &PgPool, token_hash: &str) -> Result<(), sqlx::Error> {
+    sqlx::query("DELETE FROM sessions WHERE token_hash = $1")
+        .bind(token_hash)
+        .execute(pool)
+        .await?;
+
+    Ok(())
+}
