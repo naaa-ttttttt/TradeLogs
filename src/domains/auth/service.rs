@@ -145,3 +145,15 @@ pub async fn send_verification_email(
 
     Ok(())
 }
+
+pub async fn verify_email(pool: &PgPool, token: &str) -> Result<bool, sqlx::Error> {
+    let token_hash = tokens::hash_token(token);
+
+    match repo::consume_token(pool, &token_hash, tokens::EMAIL_VERIFICATION).await? {
+        Some(found) => {
+            repo::mark_email_verified(pool, found.user_id).await?;
+            Ok(true)
+        }
+        None => Ok(false),
+    }
+}
