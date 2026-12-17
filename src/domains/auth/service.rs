@@ -67,3 +67,15 @@ fn check_password(password: &str) -> Result<(), RegisterError> {
     }
     Ok(())
 }
+
+async fn hash_password(password: String) -> Result<String, RegisterError> {
+    tokio::task::spawn_blocking(move || {
+        let salt = SaltString::generate(&mut OsRng);
+        Argon2::default()
+            .hash_password(password.as_bytes(), &salt)
+            .map(|hash| hash.to_string())
+            .map_err(|_| RegisterError::Internal)
+    })
+    .await
+    .map_err(|_| RegisterError::Internal)?
+}
