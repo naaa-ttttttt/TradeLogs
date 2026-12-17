@@ -10,6 +10,19 @@ use state::AppState;
 // main function
 #[tokio::main]
 async fn main() {
+    dotenvy::dotenv().ok();
+
+    let database_url =
+        std::env::var("DATABASE_URL").expect("DATABASE_URL must be set");
+
+    let db = PgPoolOptions::new()
+        .max_connections(5)
+        .connect(&database_url)
+        .await
+        .expect("failed to connect to the database");
+
+    let state = AppState { db };
+
     let app = Router::new()
         .merge(domains::dashboard::routes())
         .merge(domains::auth::routes::routes())
