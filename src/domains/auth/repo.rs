@@ -59,3 +59,24 @@ pub async fn insert_token(
 
     Ok(())
 }
+
+
+pub async fn consume_token(
+    pool: &PgPool,
+    token_hash: &str,
+    purpose: &str,
+) -> Result<Option<AuthToken>, sqlx::Error> {
+    sqlx::query_as::<_, AuthToken>(
+        "UPDATE auth_tokens
+         SET used_at = NOW()
+         WHERE token_hash = $1
+           AND purpose = $2
+           AND used_at IS NULL
+           AND expires_at > NOW()
+         RETURNING *",
+    )
+    .bind(token_hash)
+    .bind(purpose)
+    .fetch_optional(pool)
+    .await
+}
