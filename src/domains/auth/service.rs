@@ -110,3 +110,38 @@ pub async fn register_user(
             }
         })
 }
+
+
+pub async fn send_verification_email(
+    pool: &PgPool,
+    app_url: &str,
+    user: &User,
+) -> Result<(), sqlx::Error> {
+    repo::invalidate_user_tokens(pool, user.user_id, tokens::EMAIL_VERIFICATION).await?;
+
+    let token = tokens::generate_token();
+    let token_hash = tokens::hash_token(&token);
+    let expires_at = Utc::now() + Duration::hours(tokens::EMAIL_VERIFICATION_HOURS);
+
+    repo::insert_token(
+        pool,
+        Uuid::new_v4(),
+        user.user_id,
+        tokens::EMAIL_VERIFICATION,
+        &token_hash,
+        expires_at,
+    )
+    .await?;
+
+    let link = format!("{app_url}/verify-email/confirm?token={token}");
+    let body = format!(
+        "Hi {},\n\nConfirm your email address to activate your TradeLogs account:\n{}\n\nThis link expires in {} hours. If you did not create this account, you can ignore this email.",
+        user.first_name,
+        link,
+        tokens::EMAIL_VERIFICATION_HOURS
+    );
+
+    email::send_email(&user.email, "Verify your TradeLogs email", &body).await;
+
+    Ok(())
+}
