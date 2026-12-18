@@ -277,3 +277,8 @@ pub async fn user_from_session(
     )
     .await
 }
+
+
+pub async fn logout_user(pool: &PgPool, token: &str) -> Result<(), sqlx::Error> {
+    repo::delete_session(pool, &tokens::hash_token(token)).await
+}
