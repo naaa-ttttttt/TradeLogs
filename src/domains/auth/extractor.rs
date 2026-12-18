@@ -61,35 +61,3 @@ impl FromRequestParts<AppState> for AuthUser {
         }
     }
 }
-
-
-#[async_trait]
-impl FromRequestParts<AppState> for AuthUser {
-    type Rejection = Redirect;
-
-    async fn from_request_parts(
-        parts: &mut Parts,
-        state: &AppState,
-    ) -> Result<Self, Self::Rejection> {
-        let jar = CookieJar::from_headers(&parts.headers);
-
-        let token = match jar.get(session::COOKIE_NAME) {
-            Some(cookie) => cookie.value().to_string(),
-            None => return Err(Redirect::to("/sign-in")),
-        };
-
-        match service::user_from_session(&state.db, &token).await {
-            Ok(Some(user)) => Ok(AuthUser {
-                user_id: user.user_id,
-                first_name: user.first_name,
-                last_name: user.last_name,
-                email: user.email,
-            }),
-            Ok(None) => Err(Redirect::to("/sign-in")),
-            Err(err) => {
-                eprintln!("user_from_session failed: {err}");
-                Err(Redirect::to("/sign-in"))
-            }
-        }
-    }
-}
