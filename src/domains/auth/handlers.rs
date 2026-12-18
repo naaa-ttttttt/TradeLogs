@@ -5,14 +5,23 @@ use axum::{
     Form,
 };
 use serde::Deserialize;
+use axum_extra::extract::cookie::CookieJar;
 
-use super::service;
+use super::{service, session};
 use crate::state::AppState;
 
-// sign-in has no data yet, so the page is an empty struct
 #[derive(Template)]
 #[template(path = "auth/sign_in.html")]
-pub struct SignInPage;
+pub struct SignInPage {
+    pub error: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub struct SignInForm {
+    pub email: String,
+    pub password: String,
+    pub remember: Option<String>,
+}
 
 #[derive(Template)]
 #[template(path = "auth/register.html")]
@@ -68,7 +77,7 @@ fn build_steps() -> Vec<OnboardingStep> {
 }
 
 pub async fn sign_in_page() -> SignInPage {
-    SignInPage
+    SignInPage { error: None }
 }
 
 pub async fn register_page() -> RegisterPage {
@@ -167,9 +176,24 @@ pub async fn submit_register(
     }
 }
 
-// mock account sign-in: go to the organisation list
-pub async fn submit_account_sign_in() -> Redirect {
-    Redirect::to("/organisations")
+pub async fn submit_account_sign_in(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Form(form): Form<SignInForm>,
+) -> Response {
+    let remember = form.remember.is_some();
+
+    match service::login_user(&state.db, &form.email, &form.password, remember).await {
+        Ok(token) => {
+            let secure = state.app_url.starts_with("https://");
+            let jar = jar.add(session::session_cookie(token, remember, secure));
+            (jar, Redirect::to("/organisations")).into_response()
+        }
+        Err(err) => SignInPage {
+            error: Some(err.to_string()),
+        }
+        .into_response(),
+    }
 }
 
 #[derive(Deserialize)]
@@ -211,4 +235,20 @@ pub async fn submit_resend(
 
     let email = urlencoding::encode(form.email.trim());
     Redirect::to(&format!("/verify-email?email={email}&sent=1"))
+}
+
+pub async fn sign_out(
+    State(state): State<AppState>,
+    jar: CookieJar,
+) -> (CookieJar, Redirect) {
+    if let Some(cookie) = jar.get(session::COOKIE_NAME) {
+        if let Err(err) = service::logout_user(&state.db, cookie.value()).await {
+            eprintln!("logout_user failed: {err}");
+        }
+    }
+
+    (
+        jar.remove(session::removal_cookie()),
+        Redirect::to("/sign-in"),
+    )
 }

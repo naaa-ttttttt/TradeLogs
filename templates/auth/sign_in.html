@@ -12,6 +12,9 @@
       <p class="text-body-md text-text-muted mt-1 mb-6">Enter your email and password.</p>
 
       <form method="post" action="/sign-in" class="space-y-4">
+        {% if let Some(error) = error %}
+        <p role="alert" class="text-body-sm text-error">{{ error }}</p>
+        {% endif %}
         {% call ui::field("email", "Email", "email", "email") %}
         {% call ui::password("password", "Password", "current-password") %}
         <div class="flex items-center justify-between text-body-sm">
