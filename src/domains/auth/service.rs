@@ -1,5 +1,5 @@
 use argon2::{
-    password_hash::{rand_core::OsRng, PasswordHasher, SaltString},
+    password_hash::{rand_core::OsRng, PasswordHash, PasswordHasher, PasswordVerifier, SaltString},
     Argon2,
 };
 use chrono::{Duration, Utc};
@@ -7,8 +7,9 @@ use sqlx::PgPool;
 use thiserror::Error;
 use uuid::Uuid;
 
-use super::{model::User, repo, tokens};
+use super::{model::User, repo, session, tokens};
 use crate::email;
+use std::sync::LazyLock;
 
 
 #[derive(Debug, Error)]
@@ -173,4 +174,14 @@ pub async fn resend_verification(
     }
 
     Ok(())
+}
+
+#[derive(Debug, Error)]
+pub enum LoginError {
+    #[error("Incorrect email or password")]
+    InvalidCredentials,
+    #[error("Please verify your email before signing in")]
+    EmailNotVerified,
+    #[error("Something went wrong, please try again")]
+    Internal,
 }
