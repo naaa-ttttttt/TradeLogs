@@ -185,3 +185,79 @@ pub enum LoginError {
     #[error("Something went wrong, please try again")]
     Internal,
 }
+
+
+static DUMMY_HASH: LazyLock<String> = LazyLock::new(|| {
+    let salt = SaltString::generate(&mut OsRng);
+    Argon2::default()
+        .hash_password(tokens::generate_token().as_bytes(), &salt)
+        .expect("failed to build dummy hash")
+        .to_string()
+});
+
+async fn verify_password(password: String, stored_hash: String) -> bool {
+    tokio::task::spawn_blocking(move || match PasswordHash::new(&stored_hash) {
+        Ok(parsed) => Argon2::default()
+            .verify_password(password.as_bytes(), &parsed)
+            .is_ok(),
+        Err(_) => false,
+    })
+    .await
+    .unwrap_or(false)
+}
+
+
+pub async fn login_user(
+    pool: &PgPool,
+    email: &str,
+    password: &str,
+    remember: bool,
+) -> Result<String, LoginError> {
+    let email = email.trim().to_lowercase();
+
+    let user = repo::find_user_by_email(pool, &email)
+        .await
+        .map_err(|err| {
+            eprintln!("login_user lookup failed: {err}");
+            LoginError::Internal
+        })?;
+
+    let real_hash = user.as_ref().and_then(|u| u.password_hash.clone());
+    let has_hash = real_hash.is_some();
+    let stored_hash = real_hash.unwrap_or_else(|| DUMMY_HASH.clone());
+
+    let password_ok = verify_password(password.to_string(), stored_hash).await;
+
+    let user = match user {
+        Some(u) if has_hash && password_ok => u,
+        _ => return Err(LoginError::InvalidCredentials),
+    };
+
+    if user.email_verified_at.is_none() {
+        return Err(LoginError::EmailNotVerified);
+    }
+
+    let token = tokens::generate_token();
+    let token_hash = tokens::hash_token(&token);
+    let expires_at = if remember {
+        Utc::now() + Duration::days(session::REMEMBER_DAYS)
+    } else {
+        Utc::now() + Duration::hours(session::SESSION_HOURS)
+    };
+
+    repo::insert_session(
+        pool,
+        Uuid::new_v4(),
+        user.user_id,
+        &token_hash,
+        remember,
+        expires_at,
+    )
+    .await
+    .map_err(|err| {
+        eprintln!("login_user insert_session failed: {err}");
+        LoginError::Internal
+    })?;
+
+    Ok(token)
+}
