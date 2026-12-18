@@ -4,7 +4,7 @@ use axum::{
 };
 
 use super::handlers::{
-    check_email_page, confirm_email, onboarding_page, register_page, sign_in_page,
+    check_email_page, confirm_email, onboarding_page, register_page, sign_in_page, sign_out,
     submit_account_sign_in, submit_register, submit_resend,
 };
 use crate::state::AppState;
@@ -17,6 +17,7 @@ pub fn routes(state: AppState) -> Router {
         .route("/verify-email/resend", post(submit_resend))
         .route("/verify-email/confirm", get(confirm_email))
         .route("/sign-in", get(sign_in_page).post(submit_account_sign_in))
+        .route("/sign-out", post(sign_out))
         .route("/onboarding", get(onboarding_page))
         .with_state(state)
 }
