@@ -261,3 +261,19 @@ pub async fn login_user(
 
     Ok(token)
 }
+
+
+pub async fn user_from_session(
+    pool: &PgPool,
+    token: &str,
+) -> Result<Option<User>, sqlx::Error> {
+    let token_hash = tokens::hash_token(token);
+
+    repo::find_user_by_session(
+        pool,
+        &token_hash,
+        session::IDLE_MINUTES,
+        session::REMEMBER_IDLE_MINUTES,
+    )
+    .await
+}
