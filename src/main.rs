@@ -1,4 +1,4 @@
-use axum::Router;
+use axum::{middleware, Router};
 use sqlx::postgres::PgPoolOptions;
 use tower_http::services::ServeDir;
 
@@ -11,11 +11,13 @@ use state::AppState;
 // main function
 #[tokio::main]
 async fn main() {
+    // 1. read the settings from .env
     dotenvy::dotenv().ok();
 
     let database_url =
         std::env::var("DATABASE_URL").expect("DATABASE_URL must be set");
 
+    // 2. connect to the database
     let db = PgPoolOptions::new()
         .max_connections(5)
         .connect(&database_url)
@@ -23,13 +25,14 @@ async fn main() {
         .expect("failed to connect to the database");
 
     let app_url = std::env::var("APP_URL")
-    .unwrap_or_else(|_| "http://127.0.0.1:3000".to_string());
+        .unwrap_or_else(|_| "http://127.0.0.1:3000".to_string());
 
+    // 3. pack what the handlers need into one bag
     let state = AppState { db, app_url };
 
-    let app = Router::new()
+    // 4. private pages: the guard stands in front of these
+    let private_routes = Router::new()
         .merge(domains::dashboard::routes())
-        .merge(domains::auth::routes::routes(state))
         .merge(domains::settings::routes::routes())
         .merge(domains::modules::routes::routes())
         .merge(domains::access::routes::routes())
@@ -42,13 +45,22 @@ async fn main() {
         .merge(domains::reports::routes::routes())
         .merge(domains::imports::routes::routes())
         .merge(domains::inventory::routes::routes())
-
         .merge(domains::sales::routes::routes())
         .merge(domains::finance::routes::routes())
         .merge(domains::payroll::routes::routes())
         .merge(domains::organisations::routes::routes())
+        .route_layer(middleware::from_fn_with_state(
+            state.clone(),
+            domains::auth::guard::require_sign_in,
+        ));
+
+    // 5. the whole app: private + public + static files
+    let app = Router::new()
+        .merge(private_routes)
+        .merge(domains::auth::routes::routes(state))
         .nest_service("/static", ServeDir::new("static"));
 
+    // 6. open the door on port 3000 and start serving
     let listener = tokio::net::TcpListener::bind("127.0.0.1:3000")
         .await
         .unwrap();

@@ -67,10 +67,12 @@
         <a href="/settings/users" class="h-11 px-md rounded-lg flex items-center gap-sm text-body-md text-text hover:bg-surface-container-low">
           <span class="material-symbols-outlined text-[20px]">group</span>Users
         </a>
-        <a href="/sign-in" class="h-11 px-md rounded-lg flex items-center gap-sm text-body-md text-error hover:bg-surface-container-low">
-          <span class="material-symbols-outlined text-[20px]">logout</span>Sign out
-        </a>
-      </div>
+         <form method="post" action="/sign-out">
+          <button type="submit" class="w-full h-11 px-md rounded-lg flex items-center gap-sm text-body-md text-error hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-[20px]">logout</span>Sign out
+          </button>
+        </form>
+        </div>
     </div>
   </div>
 </header>
