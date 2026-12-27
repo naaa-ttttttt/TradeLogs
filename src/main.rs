@@ -27,8 +27,19 @@ async fn main() {
     let app_url = std::env::var("APP_URL")
         .unwrap_or_else(|_| "http://127.0.0.1:3000".to_string());
 
-    // 3. pack what the handlers need into one bag
-    let state = AppState { db, app_url };
+        let google_client_id =
+        std::env::var("GOOGLE_CLIENT_ID").expect("GOOGLE_CLIENT_ID must be set");
+
+    let google_client_secret =
+        std::env::var("GOOGLE_CLIENT_SECRET").expect("GOOGLE_CLIENT_SECRET must be set");
+
+    let state = AppState {
+        db,
+        app_url,
+        google_client_id,
+        google_client_secret,
+    };
+
 
     // 4. private pages: the guard stands in front of these
     let private_routes = Router::new()
