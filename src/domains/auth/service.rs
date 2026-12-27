@@ -7,6 +7,7 @@ use sqlx::PgPool;
 use thiserror::Error;
 use uuid::Uuid;
 
+use super::google::GoogleUser;
 use super::{model::User, repo, session, tokens};
 use crate::email;
 use std::sync::LazyLock;
@@ -237,31 +238,11 @@ pub async fn login_user(
         return Err(LoginError::EmailNotVerified);
     }
 
-    let token = tokens::generate_token();
-    let token_hash = tokens::hash_token(&token);
-    let expires_at = if remember {
-        Utc::now() + Duration::days(session::REMEMBER_DAYS)
-    } else {
-        Utc::now() + Duration::hours(session::SESSION_HOURS)
-    };
-
-    repo::insert_session(
-        pool,
-        Uuid::new_v4(),
-        user.user_id,
-        &token_hash,
-        remember,
-        expires_at,
-    )
-    .await
-    .map_err(|err| {
-        eprintln!("login_user insert_session failed: {err}");
+    create_session(pool, user.user_id, remember).await.map_err(|err| {
+        eprintln!("login_user create_session failed: {err}");
         LoginError::Internal
-    })?;
-
-    Ok(token)
+    })
 }
-
 
 pub async fn user_from_session(
     pool: &PgPool,
@@ -281,4 +262,60 @@ pub async fn user_from_session(
 
 pub async fn logout_user(pool: &PgPool, token: &str) -> Result<(), sqlx::Error> {
     repo::delete_session(pool, &tokens::hash_token(token)).await
+}
+
+
+async fn create_session(pool: &PgPool, user_id: Uuid, remember: bool) -> Result<String, sqlx::Error> {
+    let token = tokens::generate_token();
+    let expires_at = if remember {
+        Utc::now() + Duration::days(session::REMEMBER_DAYS)
+    } else {
+        Utc::now() + Duration::hours(session::SESSION_HOURS)
+    };
+
+    repo::insert_session(pool, Uuid::new_v4(), user_id, &tokens::hash_token(&token), remember, expires_at)
+        .await?;
+
+    Ok(token)
+}
+
+async fn find_or_create_google_user(pool: &PgPool, google: &GoogleUser) -> Result<Option<User>, sqlx::Error> {
+    if let Some(user) = repo::find_user_by_google_id(pool, &google.sub).await? {
+        return Ok(Some(user));
+    }
+
+    let email = google.email.trim().to_lowercase();
+
+    if let Some(user) = repo::find_user_by_email(pool, &email).await? {
+        if !(email.ends_with("@gmail.com") || google.hd.is_some()) {
+            return Ok(None);
+        }
+        return repo::link_google_account(pool, user.user_id, &google.sub).await;
+    }
+
+    let first_name = google.given_name.as_deref().unwrap_or("Google user");
+    let last_name = google.family_name.as_deref().unwrap_or("");
+
+    repo::insert_google_user(pool, Uuid::new_v4(), first_name, last_name, &email, &google.sub)
+        .await
+        .map(Some)
+}
+
+pub async fn sign_in_google_user(pool: &PgPool, google: GoogleUser) -> Result<String, LoginError> {
+    if !google.email_verified {
+        return Err(LoginError::EmailNotVerified);
+    }
+
+    let user = find_or_create_google_user(pool, &google)
+        .await
+        .map_err(|err| {
+            eprintln!("google user lookup failed: {err}");
+            LoginError::Internal
+        })?
+        .ok_or(LoginError::InvalidCredentials)?;
+
+    create_session(pool, user.user_id, false).await.map_err(|err| {
+        eprintln!("google create_session failed: {err}");
+        LoginError::Internal
+    })
 }

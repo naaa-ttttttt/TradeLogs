@@ -6,7 +6,7 @@ use serde::Deserialize;
 use axum_extra::extract::cookie::{Cookie, CookieJar, SameSite};
 use time::Duration;
 
-use super::tokens;
+use super::{handlers::SignInPage, service, session, tokens};
 use crate::state::AppState;
 
 pub const STATE_COOKIE: &str = "tradelogs_google_state";
@@ -58,6 +58,7 @@ pub struct GoogleUser {
     pub email_verified: bool,
     pub given_name: Option<String>,
     pub family_name: Option<String>,
+    pub hd: Option<String>, // set for Google work accounts
 }
 
 async fn fetch_google_user(state: &AppState, code: &str) -> Result<GoogleUser, reqwest::Error> {
@@ -117,12 +118,27 @@ pub async fn finish_google_sign_in(
         return (jar, Redirect::to("/sign-in").into_response());
     };
 
-    // temporary, until we save the user
-    match fetch_google_user(&state, &code).await {
-        Ok(user) => (jar, format!("Google says you are {}", user.email).into_response()),
+        let failed = SignInPage {
+        error: Some("Google sign-in failed, please try again".to_string()),
+    };
+
+    let google_user = match fetch_google_user(&state, &code).await {
+        Ok(user) => user,
         Err(err) => {
             eprintln!("google sign-in failed: {err}");
-            (jar, Redirect::to("/sign-in").into_response())
+            return (jar, failed.into_response());
+        }
+    };
+
+    match service::sign_in_google_user(&state.db, google_user).await {
+        Ok(token) => {
+            let secure = state.app_url.starts_with("https://");
+            let jar = jar.add(session::session_cookie(token, false, secure));
+            (jar, Redirect::to("/organisations").into_response())
+        }
+        Err(err) => {
+            eprintln!("google sign-in refused: {err}");
+            (jar, failed.into_response())
         }
     }
 }
