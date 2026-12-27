@@ -3,7 +3,7 @@ use axum::{
     Router,
 };
 
-use super::google::start_google_sign_in;
+use super::google::{finish_google_sign_in, start_google_sign_in};
 use super::handlers::{
     check_email_page, confirm_email, onboarding_page, register_page, sign_in_page, sign_out,
     submit_account_sign_in, submit_register, submit_resend,
@@ -21,5 +21,6 @@ pub fn routes(state: AppState) -> Router {
         .route("/sign-out", post(sign_out))
         .route("/onboarding", get(onboarding_page))
         .route("/auth/google", get(start_google_sign_in))
+        .route("/auth/google/callback", get(finish_google_sign_in))
         .with_state(state)
 }

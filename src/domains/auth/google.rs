@@ -1,4 +1,8 @@
-use axum::{extract::State, response::Redirect};
+use axum::{
+    extract::{Query, State},
+    response::{IntoResponse, Redirect, Response},
+};
+use serde::Deserialize;
 use axum_extra::extract::cookie::{Cookie, CookieJar, SameSite};
 use time::Duration;
 
@@ -33,4 +37,92 @@ pub async fn start_google_sign_in(
     );
 
     (jar.add(cookie), Redirect::to(&url))
+}
+
+#[derive(Deserialize)]
+pub struct CallbackQuery {
+    pub code: Option<String>,
+    pub state: Option<String>,
+    pub error: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct TokenResponse {
+    access_token: String,
+}
+
+#[derive(Deserialize)]
+pub struct GoogleUser {
+    pub sub: String, // the permanent Google ID
+    pub email: String,
+    pub email_verified: bool,
+    pub given_name: Option<String>,
+    pub family_name: Option<String>,
+}
+
+async fn fetch_google_user(state: &AppState, code: &str) -> Result<GoogleUser, reqwest::Error> {
+    // give up if Google takes more than 10 seconds
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(10))
+        .build()?;
+
+    let redirect_uri = format!("{}/auth/google/callback", state.app_url);
+
+    // swap the code for an access token
+    let token: TokenResponse = client
+        .post("https://oauth2.googleapis.com/token")
+        .form(&[
+            ("code", code),
+            ("client_id", state.google_client_id.as_str()),
+            ("client_secret", state.google_client_secret.as_str()),
+            ("redirect_uri", redirect_uri.as_str()),
+            ("grant_type", "authorization_code"),
+        ])
+        .send()
+        .await?
+        .error_for_status()?
+        .json()
+        .await?;
+
+    // ask Google who this is
+    client
+        .get("https://openidconnect.googleapis.com/v1/userinfo")
+        .bearer_auth(&token.access_token)
+        .send()
+        .await?
+        .error_for_status()?
+        .json()
+        .await
+}
+
+pub async fn finish_google_sign_in(
+    jar: CookieJar,
+    Query(query): Query<CallbackQuery>,
+    State(state): State<AppState>,
+) -> (CookieJar, Response) {
+    // read our copy of state, then throw the cookie away
+    let expected = jar.get(STATE_COOKIE).map(|c| c.value().to_string());
+    let jar = jar.remove(Cookie::build(STATE_COOKIE).path("/").build());
+
+    if query.error.is_some() {
+        return (jar, Redirect::to("/sign-in").into_response());
+    }
+
+    if expected.is_none() || query.state != expected {
+        eprintln!("google sign-in: state did not match");
+        return (jar, Redirect::to("/sign-in").into_response());
+    }
+
+    let Some(code) = query.code else {
+        return (jar, Redirect::to("/sign-in").into_response());
+    };
+
+    // temporary, until we save the user
+    match fetch_google_user(&state, &code).await {
+        Ok(user) => (jar, format!("Google says you are {}", user.email).into_response()),
+        Err(err) => {
+            eprintln!("google sign-in failed: {err}");
+            (jar, Redirect::to("/sign-in").into_response())
+        }
+    }
 }

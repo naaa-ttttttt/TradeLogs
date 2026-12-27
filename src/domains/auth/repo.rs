@@ -173,3 +173,56 @@ pub async fn delete_session(pool: &PgPool, token_hash: &str) -> Result<(), sqlx:
 
     Ok(())
 }
+
+
+pub async fn find_user_by_google_id(
+    pool: &PgPool,
+    google_id: &str,
+) -> Result<Option<User>, sqlx::Error> {
+    sqlx::query_as::<_, User>("SELECT * FROM users WHERE google_id = $1")
+        .bind(google_id)
+        .fetch_optional(pool)
+        .await
+}
+
+pub async fn link_google_account(
+    pool: &PgPool,
+    user_id: Uuid,
+    google_id: &str,
+) -> Result<Option<User>, sqlx::Error> {
+    sqlx::query_as::<_, User>(
+        "UPDATE users
+         SET google_id = $2,
+             password_hash = CASE WHEN email_verified_at IS NULL THEN NULL ELSE password_hash END,
+             email_verified_at = COALESCE(email_verified_at, NOW()),
+             updated_at = NOW()
+         WHERE user_id = $1 AND google_id IS NULL
+         RETURNING *",
+    )
+    .bind(user_id)
+    .bind(google_id)
+    .fetch_optional(pool)
+    .await
+}
+
+pub async fn insert_google_user(
+    pool: &PgPool,
+    user_id: Uuid,
+    first_name: &str,
+    last_name: &str,
+    email: &str,
+    google_id: &str,
+) -> Result<User, sqlx::Error> {
+    sqlx::query_as::<_, User>(
+        "INSERT INTO users (user_id, first_name, last_name, email, google_id, email_verified_at)
+         VALUES ($1, $2, $3, $4, $5, NOW())
+         RETURNING *",
+    )
+    .bind(user_id)
+    .bind(first_name)
+    .bind(last_name)
+    .bind(email)
+    .bind(google_id)
+    .fetch_one(pool)
+    .await
+}
