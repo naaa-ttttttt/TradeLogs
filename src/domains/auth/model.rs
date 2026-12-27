@@ -12,6 +12,7 @@ pub struct User {
     pub email_verified_at: Option<DateTime<Utc>>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+    pub google_id: Option<String>,
 }
 
 #[derive(Debug, Clone, FromRow)]
