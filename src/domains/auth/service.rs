@@ -177,6 +177,47 @@ pub async fn resend_verification(
     Ok(())
 }
 
+
+pub async fn request_password_reset(
+    pool: &PgPool,
+    app_url: &str,
+    email: &str,
+) -> Result<(), sqlx::Error> {
+    let email = email.trim().to_lowercase();
+
+    let Some(user) = repo::find_user_by_email(pool, &email).await? else {
+        return Ok(());
+    };
+
+    repo::invalidate_user_tokens(pool, user.user_id, tokens::PASSWORD_RESET).await?;
+
+    let token = tokens::generate_token();
+    let token_hash = tokens::hash_token(&token);
+    let expires_at = Utc::now() + Duration::minutes(tokens::PASSWORD_RESET_MINUTES);
+
+    repo::insert_token(
+        pool,
+        Uuid::new_v4(),
+        user.user_id,
+        tokens::PASSWORD_RESET,
+        &token_hash,
+        expires_at,
+    )
+    .await?;
+
+    let link = format!("{app_url}/reset-password?token={token}");
+    let body = format!(
+        "Hi {},\n\nReset your TradeLogs password:\n{}\n\nThis link expires in {} minutes. If you did not ask for this, you can ignore this email.",
+        user.first_name,
+        link,
+        tokens::PASSWORD_RESET_MINUTES
+    );
+
+    email::send_email(&user.email, "Reset your TradeLogs password", &body).await;
+
+    Ok(())
+}
+
 #[derive(Debug, Error)]
 pub enum LoginError {
     #[error("Incorrect email or password")]
