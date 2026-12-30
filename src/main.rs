@@ -25,7 +25,7 @@ async fn main() {
         .expect("failed to connect to the database");
 
     let app_url = std::env::var("APP_URL")
-        .unwrap_or_else(|_| "http://127.0.0.1:3000".to_string());
+        .unwrap_or_else(|_| "http://127.0.0.1:3030".to_string());
 
         let google_client_id =
         std::env::var("GOOGLE_CLIENT_ID").expect("GOOGLE_CLIENT_ID must be set");
@@ -71,12 +71,12 @@ async fn main() {
         .merge(domains::auth::routes::routes(state))
         .nest_service("/static", ServeDir::new("static"));
 
-    // 6. open the door on port 3000 and start serving
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000")
+    // 6. open the door on port 3030 and start serving
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:3030")
         .await
         .unwrap();
 
-    println!("TradeLogs running at http://127.0.0.1:3000");
+    println!("TradeLogs running at http://127.0.0.1:3030");
 
     axum::serve(listener, app).await.unwrap();
 }
