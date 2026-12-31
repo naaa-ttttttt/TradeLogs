@@ -5,8 +5,9 @@ use axum::{
 
 use super::google::{finish_google_sign_in, start_google_sign_in};
 use super::handlers::{
-    check_email_page, confirm_email, onboarding_page, register_page, sign_in_page, sign_out,
-    submit_account_sign_in, submit_register, submit_resend,
+    check_email_page, confirm_email, forgot_password_page, onboarding_page, register_page,
+    reset_password_page, sign_in_page, sign_out, submit_account_sign_in,
+    submit_forgot_password, submit_register, submit_resend, submit_reset_password,
 };
 use crate::state::AppState;
 
@@ -22,5 +23,7 @@ pub fn routes(state: AppState) -> Router {
         .route("/onboarding", get(onboarding_page))
         .route("/auth/google", get(start_google_sign_in))
         .route("/auth/google/callback", get(finish_google_sign_in))
+        .route("/forgot-password", get(forgot_password_page).post(submit_forgot_password))
+        .route("/reset-password", get(reset_password_page).post(submit_reset_password))
         .with_state(state)
 }
