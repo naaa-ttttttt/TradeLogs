@@ -252,3 +252,87 @@ pub async fn sign_out(
         Redirect::to("/sign-in"),
     )
 }
+
+
+#[derive(Template)]
+#[template(path = "auth/forgot_password.html")]
+pub struct ForgotPasswordPage {
+    pub sent: bool,
+}
+
+#[derive(Deserialize)]
+pub struct ForgotPasswordQuery {
+    pub sent: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub struct ForgotPasswordForm {
+    pub email: String,
+}
+
+pub async fn forgot_password_page(
+    Query(query): Query<ForgotPasswordQuery>,
+) -> ForgotPasswordPage {
+    ForgotPasswordPage {
+        sent: query.sent.is_some(),
+    }
+}
+
+pub async fn submit_forgot_password(
+    State(state): State<AppState>,
+    Form(form): Form<ForgotPasswordForm>,
+) -> Redirect {
+    if let Err(err) =
+        service::request_password_reset(&state.db, &state.app_url, &form.email).await
+    {
+        eprintln!("request_password_reset failed: {err}");
+    }
+
+    Redirect::to("/forgot-password?sent=1")
+}
+
+
+#[derive(Template)]
+#[template(path = "auth/reset_password.html")]
+pub struct ResetPasswordPage {
+    pub token: String,
+    pub error: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub struct ResetPasswordForm {
+    pub token: String,
+    pub password: String,
+    pub confirm_password: String,
+}
+
+pub async fn reset_password_page(
+    Query(query): Query<ConfirmQuery>,
+) -> ResetPasswordPage {
+    ResetPasswordPage {
+        token: query.token.unwrap_or_default(),
+        error: None,
+    }
+}
+
+pub async fn submit_reset_password(
+    State(state): State<AppState>,
+    Form(form): Form<ResetPasswordForm>,
+) -> Response {
+    if form.password != form.confirm_password {
+        return ResetPasswordPage {
+            token: form.token,
+            error: Some("The passwords do not match".to_string()),
+        }
+        .into_response();
+    }
+
+    match service::reset_password(&state.db, &form.token, &form.password).await {
+        Ok(()) => Redirect::to("/sign-in").into_response(),
+        Err(err) => ResetPasswordPage {
+            token: form.token,
+            error: Some(err.to_string()),
+        }
+        .into_response(),
+    }
+}
