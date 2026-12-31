@@ -227,27 +227,24 @@ pub async fn insert_google_user(
     .await
 }
 
-
 pub async fn update_password(
     pool: &PgPool,
     user_id: Uuid,
     password_hash: &str,
-) -> Result<(), sqlx::Error> {
-    sqlx::query(
+) -> Result<User, sqlx::Error> {
+    sqlx::query_as::<_, User>(
         "UPDATE users
          SET password_hash = $2,
              email_verified_at = COALESCE(email_verified_at, NOW()),
              updated_at = NOW()
-         WHERE user_id = $1",
+         WHERE user_id = $1
+         RETURNING *",
     )
     .bind(user_id)
     .bind(password_hash)
-    .execute(pool)
-    .await?;
-
-    Ok(())
+    .fetch_one(pool)
+    .await
 }
-
 
 pub async fn delete_user_sessions(
     pool: &PgPool,

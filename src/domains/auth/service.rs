@@ -392,7 +392,7 @@ pub async fn reset_password(
         .map_err(internal)?
         .ok_or(ResetError::BadLink)?;
 
-    repo::update_password(pool, found.user_id, &password_hash)
+    let user = repo::update_password(pool, found.user_id, &password_hash)
         .await
         .map_err(internal)?;
     repo::invalidate_user_tokens(pool, found.user_id, tokens::PASSWORD_RESET)
@@ -401,6 +401,13 @@ pub async fn reset_password(
     repo::delete_user_sessions(pool, found.user_id)
         .await
         .map_err(internal)?;
+
+    let body = format!(
+    "Hi {},\n\nYour TradeLogs password was just changed.\n\nIf this was not you, use \"Forgot password?\" on the sign-in page to set a new one.",
+    user.first_name
+    );
+
+    email::send_email(&user.email, "Your TradeLogs password was changed", &body).await;
 
     Ok(())
 }
