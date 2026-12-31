@@ -258,6 +258,8 @@ async fn verify_password(password: String, stored_hash: String) -> bool {
     .unwrap_or(false)
 }
 
+const MAX_FAILED_LOGINS: i32 = 5;
+const LOCK_MINUTES: i32 = 15;
 
 pub async fn login_user(
     pool: &PgPool,
@@ -267,12 +269,14 @@ pub async fn login_user(
 ) -> Result<String, LoginError> {
     let email = email.trim().to_lowercase();
 
+    let internal = |err: sqlx::Error| {
+        eprintln!("login_user failed: {err}");
+        LoginError::Internal
+    };
+
     let user = repo::find_user_by_email(pool, &email)
         .await
-        .map_err(|err| {
-            eprintln!("login_user lookup failed: {err}");
-            LoginError::Internal
-        })?;
+        .map_err(internal)?;
 
     let real_hash = user.as_ref().and_then(|u| u.password_hash.clone());
     let has_hash = real_hash.is_some();
@@ -281,18 +285,42 @@ pub async fn login_user(
     let password_ok = verify_password(password.to_string(), stored_hash).await;
 
     let user = match user {
-        Some(u) if has_hash && password_ok => u,
+        Some(u) if has_hash => u,
         _ => return Err(LoginError::InvalidCredentials),
     };
+
+    if user.locked_until.is_some_and(|until| until > Utc::now()) {
+        return Err(LoginError::InvalidCredentials);
+    }
+
+    if !password_ok {
+        let locked_now =
+            repo::record_failed_login(pool, user.user_id, MAX_FAILED_LOGINS, LOCK_MINUTES)
+                .await
+                .map_err(internal)?;
+
+        if locked_now {
+            let body = format!(
+                "Hi {},\n\nWe paused sign-in to your TradeLogs account for {} minutes after {} wrong password attempts.\n\nIf this was you, wait or use \"Forgot password?\".\n\nIf it wasn't you, nobody got in through these attempts. If your password is weak or you use it elsewhere, change it with \"Forgot password?\".",
+                user.first_name, LOCK_MINUTES, MAX_FAILED_LOGINS
+            );
+            email::send_email(&user.email, "TradeLogs sign-in paused", &body).await;
+        }
+
+        return Err(LoginError::InvalidCredentials);
+    }
+
+    repo::clear_failed_logins(pool, user.user_id)
+        .await
+        .map_err(internal)?;
 
     if user.email_verified_at.is_none() {
         return Err(LoginError::EmailNotVerified);
     }
 
-    create_session(pool, user.user_id, remember).await.map_err(|err| {
-        eprintln!("login_user create_session failed: {err}");
-        LoginError::Internal
-    })
+    create_session(pool, user.user_id, remember)
+        .await
+        .map_err(internal)
 }
 
 pub async fn user_from_session(
