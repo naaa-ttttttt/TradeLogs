@@ -5,6 +5,7 @@ use tower_http::services::ServeDir;
 mod domains;
 mod state;
 mod email;
+mod csrf;
 
 use state::AppState;
 
@@ -68,10 +69,11 @@ async fn main() {
     // 5. the whole app: private + public + static files
     let app = Router::new()
         .merge(private_routes)
-        .merge(domains::auth::routes::routes(state))
-        .nest_service("/static", ServeDir::new("static"));
+        .merge(domains::auth::routes::routes(state.clone()))
+        .nest_service("/static", ServeDir::new("static"))
+        .layer(middleware::from_fn_with_state(state, csrf::check_origin));
 
-    // 6. open the door on port 3030 and start serving
+            // 6. open the door on port 3030 and start serving
     let listener = tokio::net::TcpListener::bind("127.0.0.1:3030")
         .await
         .unwrap();
