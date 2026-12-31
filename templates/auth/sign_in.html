@@ -19,7 +19,7 @@
         {% call ui::password("password", "Password", "current-password") %}
         <div class="flex items-center justify-between text-body-sm">
           <label class="flex items-center gap-sm text-text-muted"><input type="checkbox" name="remember"> Remember this device</label>
-          <a href="#" class="text-primary font-semibold hover:underline">Forgot password?</a>
+          <a href="/forgot-password" class="text-primary font-semibold hover:underline">Forgot password?</a>
         </div>
         {% call ui::submit("Sign in") %}
       </form>
