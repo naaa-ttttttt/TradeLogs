@@ -257,3 +257,37 @@ pub async fn delete_user_sessions(
 
     Ok(())
 }
+
+
+// returns true when this failure locks the account
+pub async fn record_failed_login(
+    pool: &PgPool,
+    user_id: Uuid,
+    max_tries: i32,
+    lock_minutes: i32,
+) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar::<_, bool>(
+        "UPDATE users
+         SET failed_logins = CASE WHEN failed_logins + 1 >= $2 THEN 0
+                                  ELSE failed_logins + 1 END,
+             locked_until = CASE WHEN failed_logins + 1 >= $2
+                                 THEN NOW() + make_interval(mins => $3)
+                                 ELSE locked_until END
+         WHERE user_id = $1
+         RETURNING COALESCE(locked_until > NOW(), false)",
+    )
+    .bind(user_id)
+    .bind(max_tries)
+    .bind(lock_minutes)
+    .fetch_one(pool)
+    .await
+}
+
+pub async fn clear_failed_logins(pool: &PgPool, user_id: Uuid) -> Result<(), sqlx::Error> {
+    sqlx::query("UPDATE users SET failed_logins = 0, locked_until = NULL WHERE user_id = $1")
+        .bind(user_id)
+        .execute(pool)
+        .await?;
+
+    Ok(())
+}
