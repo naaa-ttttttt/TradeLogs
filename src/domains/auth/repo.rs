@@ -235,6 +235,7 @@ pub async fn update_password(
     sqlx::query_as::<_, User>(
         "UPDATE users
          SET password_hash = $2,
+         failed_logins = 0, locked_until = NULL,
              email_verified_at = COALESCE(email_verified_at, NOW()),
              updated_at = NOW()
          WHERE user_id = $1
