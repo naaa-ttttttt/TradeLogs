@@ -219,6 +219,16 @@ pub async fn request_password_reset(
 }
 
 #[derive(Debug, Error)]
+pub enum ResetError {
+    #[error("{0}")]
+    Invalid(String),
+    #[error("This reset link is invalid or has expired")]
+    BadLink,
+    #[error("Something went wrong, please try again")]
+    Internal,
+}
+
+#[derive(Debug, Error)]
 pub enum LoginError {
     #[error("Incorrect email or password")]
     InvalidCredentials,
@@ -359,4 +369,38 @@ pub async fn sign_in_google_user(pool: &PgPool, google: GoogleUser) -> Result<St
         eprintln!("google create_session failed: {err}");
         LoginError::Internal
     })
+}
+
+pub async fn reset_password(
+    pool: &PgPool,
+    token: &str,
+    password: &str,
+) -> Result<(), ResetError> {
+    check_password(password).map_err(|err| ResetError::Invalid(err.to_string()))?;
+
+    let password_hash = hash_password(password.to_string())
+        .await
+        .map_err(|_| ResetError::Internal)?;
+
+    let internal = |err: sqlx::Error| {
+        eprintln!("reset_password failed: {err}");
+        ResetError::Internal
+    };
+
+    let found = repo::consume_token(pool, &tokens::hash_token(token), tokens::PASSWORD_RESET)
+        .await
+        .map_err(internal)?
+        .ok_or(ResetError::BadLink)?;
+
+    repo::update_password(pool, found.user_id, &password_hash)
+        .await
+        .map_err(internal)?;
+    repo::invalidate_user_tokens(pool, found.user_id, tokens::PASSWORD_RESET)
+        .await
+        .map_err(internal)?;
+    repo::delete_user_sessions(pool, found.user_id)
+        .await
+        .map_err(internal)?;
+
+    Ok(())
 }
