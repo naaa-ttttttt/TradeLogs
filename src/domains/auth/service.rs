@@ -463,3 +463,34 @@ fn normalise_phone(input: &str) -> Result<Option<String>, &'static str> {
 
     Ok(Some(phone))
 }
+
+
+#[derive(Debug, Error)]
+pub enum ProfileError {
+    #[error("{0}")]
+    Invalid(String),
+    #[error("Something went wrong, please try again")]
+    Internal,
+}
+
+pub async fn update_user_profile(
+    pool: &PgPool,
+    user_id: Uuid,
+    first_name: &str,
+    last_name: &str,
+    phone_number: &str,
+) -> Result<(), ProfileError> {
+    let first_name = clean_name(first_name, "First name")
+        .map_err(|err| ProfileError::Invalid(err.to_string()))?;
+    let last_name = clean_name(last_name, "Last name")
+        .map_err(|err| ProfileError::Invalid(err.to_string()))?;
+    let phone_number = normalise_phone(phone_number)
+        .map_err(|msg| ProfileError::Invalid(msg.to_string()))?;
+
+    repo::update_profile(pool, user_id, &first_name, &last_name, phone_number.as_deref())
+        .await
+        .map_err(|err| {
+            eprintln!("update_user_profile failed: {err}");
+            ProfileError::Internal
+        })
+}
