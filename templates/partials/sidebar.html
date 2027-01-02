@@ -85,9 +85,9 @@
   <!-- user card at the bottom -->
   <div class="p-md md:p-sm xl:p-md bg-sidebar-deep">
     <div class="flex items-center gap-sm p-sm rounded-lg bg-sidebar/50 md:justify-center xl:justify-start">
-      <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label text-label font-bold shrink-0">AO</div>
+            <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label text-label font-bold shrink-0">{{ crate::domains::auth::current_user::initials() }}</div>
       <div class="flex flex-col min-w-0 flex-1 md:hidden xl:flex">
-        <span class="font-body-sm text-body-sm text-dark-text truncate font-semibold">Adaeze Obi</span>
+                <span class="font-body-sm text-body-sm text-dark-text truncate font-semibold">{{ crate::domains::auth::current_user::full_name() }}</span>
         <span class="font-label text-label text-dark-text-muted">Owner</span>
       </div>
       <span class="material-symbols-outlined text-dark-text-muted text-[18px] md:hidden xl:inline">verified_user</span>

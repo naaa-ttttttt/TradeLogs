@@ -52,9 +52,9 @@
     <!-- signed in user -->
     <div class="relative">
       <button type="button" data-menu-button="user-menu" aria-label="Account menu" class="h-11 flex items-center gap-sm px-xs rounded-lg hover:bg-surface-container">
-        <span class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label text-label font-bold">AO</span>
+       <span class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label text-label font-bold">{{ crate::domains::auth::current_user::initials() }}</span>
         <span class="hidden md:flex flex-col text-left">
-          <span class="font-body-sm text-body-sm font-semibold text-text">Adaeze Obi</span>
+                    <span class="font-body-sm text-body-sm font-semibold text-text">{{ crate::domains::auth::current_user::full_name() }}</span>
           <span class="font-label text-label text-text-muted">Owner</span>
         </span>
         <span class="material-symbols-outlined text-text-muted text-[18px]">expand_more</span>
