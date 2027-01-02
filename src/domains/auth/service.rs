@@ -495,3 +495,61 @@ pub async fn update_user_profile(
             ProfileError::Internal
         })
 }
+
+#[derive(Debug, Error)]
+pub enum ChangePasswordError {
+    #[error("{0}")]
+    Invalid(String),
+    #[error("Your current password is incorrect")]
+    WrongPassword,
+    #[error("You have no password yet. Sign out and use \"Forgot password?\"")]
+    NoPassword,
+    #[error("Too many wrong attempts, try again later")]
+    Locked,
+    #[error("Something went wrong, please try again")]
+    Internal,
+}
+
+// returns a new session token for this device
+pub async fn change_password(
+    pool: &PgPool,
+    user: &User,
+    current: &str,
+    new: &str,
+) -> Result<String, ChangePasswordError> {
+    let internal = |err: sqlx::Error| {
+        eprintln!("change_password failed: {err}");
+        ChangePasswordError::Internal
+    };
+
+    let Some(stored_hash) = user.password_hash.clone() else {
+        return Err(ChangePasswordError::NoPassword);
+    };
+    if user.locked_until.is_some_and(|until| until > Utc::now()) {
+        return Err(ChangePasswordError::Locked);
+    }
+    check_password(new).map_err(|err| ChangePasswordError::Invalid(err.to_string()))?;
+
+    if !verify_password(current.to_string(), stored_hash).await {
+        repo::record_failed_login(pool, user.user_id, MAX_FAILED_LOGINS, LOCK_MINUTES)
+            .await
+            .map_err(internal)?;
+        return Err(ChangePasswordError::WrongPassword);
+    }
+
+    let password_hash = hash_password(new.to_string())
+        .await
+        .map_err(|_| ChangePasswordError::Internal)?;
+
+    repo::update_password(pool, user.user_id, &password_hash).await.map_err(internal)?;
+    repo::invalidate_user_tokens(pool, user.user_id, tokens::PASSWORD_RESET).await.map_err(internal)?;
+    repo::delete_user_sessions(pool, user.user_id).await.map_err(internal)?;
+
+    let body = format!(
+        "Hi {},\n\nYour TradeLogs password was just changed.\n\nIf this was not you, use \"Forgot password?\" on the sign-in page.",
+        user.first_name
+    );
+    email::send_email(&user.email, "Your TradeLogs password was changed", &body).await;
+
+    create_session(pool, user.user_id, false).await.map_err(internal)
+}
