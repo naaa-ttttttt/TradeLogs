@@ -16,7 +16,7 @@
           <h1 class="font-headline-lg text-headline-lg text-text">Dashboard</h1>
           <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-accent-soft text-on-tertiary-fixed font-label text-label font-semibold">{{ organisation_name }}</span>
         </div>
-        <p class="font-body-md text-body-md text-text-muted">Welcome back, {{ user_name }} · Here is your organisation summary</p>
+              <p class="font-body-md text-body-md text-text-muted">Welcome back, {{ crate::domains::auth::current_user::full_name() }} · Here is your organisation summary</p>
       </div>
     </div>
 

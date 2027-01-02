@@ -66,7 +66,6 @@ pub struct Activity {
 pub struct DashboardPage {
     pub active: &'static str,
     pub organisation_name: &'static str,
-    pub user_name: &'static str,
     pub stats: Vec<StatCard>,
     pub attention: Vec<AttentionCard>,
     pub bars: Vec<DayBar>,
@@ -170,7 +169,6 @@ pub async fn dashboard_page() -> DashboardPage {
     let page = DashboardPage {
         active: "dashboard",
         organisation_name: "Ade Stores",
-        user_name: "Adaeze Obi",
         stats: build_stats(),
         attention: build_attention(),
         bars: build_bars(),
