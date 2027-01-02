@@ -12,7 +12,7 @@ use crate::state::AppState;
 pub async fn require_sign_in(
     State(state): State<AppState>,
     jar: CookieJar,
-    request: Request,
+    mut request: Request,
     next: Next,
 ) -> Response {
     // no session cookie: go to sign-in
@@ -22,7 +22,9 @@ pub async fn require_sign_in(
 
     // ask the database if the session is still alive
     match service::user_from_session(&state.db, cookie.value()).await {
-        Ok(Some(_)) => {}
+        Ok(Some(user)) => {
+            request.extensions_mut().insert(user);
+        }
         Ok(None) => return Redirect::to("/sign-in").into_response(),
         Err(err) => {
             eprintln!("require_sign_in failed: {err}");
