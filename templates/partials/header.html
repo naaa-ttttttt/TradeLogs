@@ -60,19 +60,22 @@
         <span class="material-symbols-outlined text-text-muted text-[18px]">expand_more</span>
       </button>
 
-      <div id="user-menu" data-menu class="hidden absolute right-0 mt-2 w-56 rounded-xl bg-surface border border-border shadow-lg p-xs z-50">
+          <div id="user-menu" data-menu class="hidden absolute right-0 mt-2 w-56 rounded-xl bg-surface border border-border shadow-lg p-xs z-50">
+        <a href="/profile" class="h-11 px-md rounded-lg flex items-center gap-sm text-body-md text-text hover:bg-surface-container-low">
+          <span class="material-symbols-outlined text-[20px]">account_circle</span>Your profile
+        </a>
         <a href="/settings" class="h-11 px-md rounded-lg flex items-center gap-sm text-body-md text-text hover:bg-surface-container-low">
           <span class="material-symbols-outlined text-[20px]">settings</span>Settings
         </a>
         <a href="/settings/users" class="h-11 px-md rounded-lg flex items-center gap-sm text-body-md text-text hover:bg-surface-container-low">
           <span class="material-symbols-outlined text-[20px]">group</span>Users
         </a>
-         <form method="post" action="/sign-out">
+        <form method="post" action="/sign-out">
           <button type="submit" class="w-full h-11 px-md rounded-lg flex items-center gap-sm text-body-md text-error hover:bg-surface-container-low">
             <span class="material-symbols-outlined text-[20px]">logout</span>Sign out
           </button>
         </form>
-        </div>
+      </div>
     </div>
   </div>
 </header>
