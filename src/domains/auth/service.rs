@@ -161,6 +161,7 @@ pub async fn verify_email(pool: &PgPool, token: &str) -> Result<bool, sqlx::Erro
 }
 
 
+const EMAIL_COOLDOWN_MINUTES: i32 = 5;
 pub async fn resend_verification(
     pool: &PgPool,
     app_url: &str,
@@ -169,9 +170,9 @@ pub async fn resend_verification(
     let email = email.trim().to_lowercase();
 
     if let Some(user) = repo::find_user_by_email(pool, &email).await? {
-        if user.email_verified_at.is_none() {
-            send_verification_email(pool, app_url, &user).await?;
-        }
+        if user.email_verified_at.is_none()
+            && !repo::has_recent_token(pool, user.user_id, tokens::EMAIL_VERIFICATION, EMAIL_COOLDOWN_MINUTES).await?
+        {
     }
 
     Ok(())
