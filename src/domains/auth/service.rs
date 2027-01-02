@@ -439,3 +439,27 @@ pub async fn reset_password(
 
     Ok(())
 }
+
+// None means no number was given
+fn normalise_phone(input: &str) -> Result<Option<String>, &'static str> {
+    let phone: String = input
+        .chars()
+        .filter(|c| !c.is_whitespace() && *c != '-')
+        .collect();
+
+    if phone.is_empty() {
+        return Ok(None);
+    }
+
+    let digits = phone.strip_prefix('+').unwrap_or(&phone);
+
+    if !digits.chars().all(|c| c.is_ascii_digit()) {
+        return Err("The phone number can only contain digits");
+    }
+
+    if digits.len() < 7 || digits.len() > 15 {
+        return Err("The phone number must have 7 to 15 digits");
+    }
+
+    Ok(Some(phone))
+}
