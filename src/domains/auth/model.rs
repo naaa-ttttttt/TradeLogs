@@ -14,6 +14,7 @@ pub struct User {
     pub updated_at: DateTime<Utc>,
     pub google_id: Option<String>,
     pub locked_until: Option<DateTime<Utc>>,
+    pub phone_number: Option<String>,
 }
 
 #[derive(Debug, Clone, FromRow)]
