@@ -5,9 +5,10 @@ use axum::{
 
 use super::google::{finish_google_sign_in, start_google_sign_in};
 use super::handlers::{
-    check_email_page, confirm_email, forgot_password_page, onboarding_page, register_page,
-    reset_password_page, sign_in_page, sign_out, submit_account_sign_in,
-    submit_forgot_password, submit_register, submit_resend, submit_reset_password,
+    check_email_page, confirm_email, forgot_password_page, onboarding_page, profile_page,
+    register_page, reset_password_page, sign_in_page, sign_out, submit_account_sign_in,
+    submit_forgot_password, submit_profile, submit_register, submit_resend,
+    submit_reset_password,
 };
 use crate::state::AppState;
 
@@ -25,5 +26,12 @@ pub fn routes(state: AppState) -> Router {
         .route("/auth/google/callback", get(finish_google_sign_in))
         .route("/forgot-password", get(forgot_password_page).post(submit_forgot_password))
         .route("/reset-password", get(reset_password_page).post(submit_reset_password))
+        .with_state(state)
+}
+
+// private: main.rs puts the sign-in guard in front of this
+pub fn profile_routes(state: AppState) -> Router {
+    Router::new()
+        .route("/profile", get(profile_page).post(submit_profile))
         .with_state(state)
 }

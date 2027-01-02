@@ -61,6 +61,7 @@ async fn main() {
         .merge(domains::finance::routes::routes())
         .merge(domains::payroll::routes::routes())
         .merge(domains::organisations::routes::routes())
+        .merge(domains::auth::routes::profile_routes(state.clone()))
         .route_layer(middleware::from_fn_with_state(
             state.clone(),
             domains::auth::guard::require_sign_in,
