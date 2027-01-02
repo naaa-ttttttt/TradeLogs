@@ -292,3 +292,26 @@ pub async fn clear_failed_logins(pool: &PgPool, user_id: Uuid) -> Result<(), sql
 
     Ok(())
 }
+
+
+pub async fn update_profile(
+    pool: &PgPool,
+    user_id: Uuid,
+    first_name: &str,
+    last_name: &str,
+    phone_number: Option<&str>,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "UPDATE users
+         SET first_name = $2, last_name = $3, phone_number = $4, updated_at = NOW()
+         WHERE user_id = $1",
+    )
+    .bind(user_id)
+    .bind(first_name)
+    .bind(last_name)
+    .bind(phone_number)
+    .execute(pool)
+    .await?;
+
+    Ok(())
+}
