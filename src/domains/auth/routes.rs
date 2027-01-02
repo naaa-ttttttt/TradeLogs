@@ -33,5 +33,6 @@ pub fn routes(state: AppState) -> Router {
 pub fn profile_routes(state: AppState) -> Router {
     Router::new()
         .route("/profile", get(profile_page).post(submit_profile))
+        .route("/profile/password", get(change_password_page).post(submit_change_password))
         .with_state(state)
 }
