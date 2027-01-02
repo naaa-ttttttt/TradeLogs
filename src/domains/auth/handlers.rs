@@ -2,11 +2,12 @@ use askama_axum::Template;
 use axum::{
     extract::{Query, State},
     response::{IntoResponse, Redirect, Response},
-    Form,
+    Extension, Form,
 };
 use serde::Deserialize;
 use axum_extra::extract::cookie::CookieJar;
 
+use super::model::User;
 use super::{service, session};
 use crate::state::AppState;
 
@@ -331,6 +332,74 @@ pub async fn submit_reset_password(
         Ok(()) => Redirect::to("/sign-in").into_response(),
         Err(err) => ResetPasswordPage {
             token: form.token,
+            error: Some(err.to_string()),
+        }
+        .into_response(),
+    }
+}
+
+
+#[derive(Template)]
+#[template(path = "auth/profile.html")]
+pub struct ProfilePage {
+    pub active: &'static str,
+    pub first_name: String,
+    pub last_name: String,
+    pub email: String,
+    pub phone_number: String,
+    pub saved: bool,
+    pub error: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub struct ProfileQuery {
+    pub saved: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub struct ProfileForm {
+    pub first_name: String,
+    pub last_name: String,
+    pub phone_number: String,
+}
+
+pub async fn profile_page(
+    Extension(user): Extension<User>,
+    Query(query): Query<ProfileQuery>,
+) -> ProfilePage {
+    ProfilePage {
+        active: "profile",
+        first_name: user.first_name,
+        last_name: user.last_name,
+        email: user.email,
+        phone_number: user.phone_number.unwrap_or_default(),
+        saved: query.saved.is_some(),
+        error: None,
+    }
+}
+
+pub async fn submit_profile(
+    State(state): State<AppState>,
+    Extension(user): Extension<User>,
+    Form(form): Form<ProfileForm>,
+) -> Response {
+    match service::update_user_profile(
+        &state.db,
+        user.user_id,
+        &form.first_name,
+        &form.last_name,
+        &form.phone_number,
+    )
+    .await
+    {
+        Ok(()) => Redirect::to("/profile?saved=1").into_response(),
+        Err(err) => ProfilePage {
+            active: "profile",
+            first_name: form.first_name,
+            last_name: form.last_name,
+            email: user.email,
+            phone_number: form.phone_number,
+            saved: false,
             error: Some(err.to_string()),
         }
         .into_response(),
