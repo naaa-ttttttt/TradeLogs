@@ -5,10 +5,10 @@ use axum::{
 
 use super::google::{finish_google_sign_in, start_google_sign_in};
 use super::handlers::{
-    check_email_page, confirm_email, forgot_password_page, onboarding_page, profile_page,
-    register_page, reset_password_page, sign_in_page, sign_out, submit_account_sign_in,
-    submit_forgot_password, submit_profile, submit_register, submit_resend,
-    submit_reset_password,
+    change_password_page, check_email_page, confirm_email, forgot_password_page,
+    onboarding_page, profile_page, register_page, reset_password_page, sign_in_page,
+    sign_out, submit_account_sign_in, submit_change_password, submit_forgot_password,
+    submit_profile, submit_register, submit_resend, submit_reset_password,
 };
 use crate::state::AppState;
 

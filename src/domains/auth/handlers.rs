@@ -405,3 +405,43 @@ pub async fn submit_profile(
         .into_response(),
     }
 }
+
+#[derive(Template)]
+#[template(path = "auth/change_password.html")]
+pub struct ChangePasswordPage {
+    pub active: &'static str,
+    pub error: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub struct ChangePasswordForm {
+    pub current_password: String,
+    pub password: String,
+    pub confirm_password: String,
+}
+
+pub async fn change_password_page() -> ChangePasswordPage {
+    ChangePasswordPage { active: "profile", error: None }
+}
+
+pub async fn submit_change_password(
+    State(state): State<AppState>,
+    Extension(user): Extension<User>,
+    jar: CookieJar,
+    Form(form): Form<ChangePasswordForm>,
+) -> Response {
+    let error = if form.password != form.confirm_password {
+        "The passwords do not match".to_string()
+    } else {
+        match service::change_password(&state.db, &user, &form.current_password, &form.password).await {
+            Ok(token) => {
+                let secure = state.app_url.starts_with("https://");
+                let jar = jar.add(session::session_cookie(token, false, secure));
+                return (jar, Redirect::to("/profile?saved=1")).into_response();
+            }
+            Err(err) => err.to_string(),
+        }
+    };
+
+    ChangePasswordPage { active: "profile", error: Some(error) }.into_response()
+}

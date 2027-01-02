@@ -173,11 +173,12 @@ pub async fn resend_verification(
         if user.email_verified_at.is_none()
             && !repo::has_recent_token(pool, user.user_id, tokens::EMAIL_VERIFICATION, EMAIL_COOLDOWN_MINUTES).await?
         {
+            send_verification_email(pool, app_url, &user).await?;
+        }
     }
 
     Ok(())
 }
-
 
 pub async fn request_password_reset(
     pool: &PgPool,

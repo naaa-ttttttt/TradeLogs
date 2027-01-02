@@ -315,3 +315,22 @@ pub async fn update_profile(
 
     Ok(())
 }
+
+
+pub async fn has_recent_token(
+    pool: &PgPool,
+    user_id: Uuid,
+    purpose: &str,
+    minutes: i32,
+) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar::<_, bool>(
+        "SELECT EXISTS (SELECT 1 FROM auth_tokens
+         WHERE user_id = $1 AND purpose = $2
+           AND created_at > NOW() - make_interval(mins => $3))",
+    )
+    .bind(user_id)
+    .bind(purpose)
+    .bind(minutes)
+    .fetch_one(pool)
+    .await
+}
